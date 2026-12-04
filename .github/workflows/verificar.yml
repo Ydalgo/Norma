@@ -1,0 +1,45 @@
+name: Verificar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar herramienta
+        working-directory: NORMA
+        run: python -m pip install -e .
+
+      - name: Compilar
+        working-directory: NORMA
+        run: python -m compileall norma
+
+      - name: Auditar documentacion
+        run: norma --modo vibecoding auditar documentacion --repo .
+
+      - name: Auditar seguridad
+        run: norma --modo vibecoding auditar seguridad --repo .
+
+      - name: Escaneo basico de secretos
+        run: |
+          patron='(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |OPENSSH )?PRIVATE KEY-----)'
+          if grep -rInE "$patron" --exclude-dir=.git --exclude-dir=__pycache__ .; then
+            echo "Posible secreto detectado en el repositorio"
+            exit 1
+          fi
+          echo "Sin secretos detectados"

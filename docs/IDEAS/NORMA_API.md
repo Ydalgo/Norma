@@ -1,0 +1,71 @@
+# NORMA API - Formalizacion de la API de normas (v1)
+
+## 1. Proposito
+
+Definir el contrato formal con el que la herramienta NORMA expone operaciones a agentes de desarrollo (Codex, Antigravity y otros), ya sea mediante comandos CLI o herramientas MCP, garantizando salidas deterministas y consumibles sin ambiguedad.
+
+## 2. Principio rector
+
+- Toda operacion emite el **esquema canonico v1**, siempre con la misma forma.
+- El agente recibe JSON minimo y determinista; el informe completo a archivo es responsabilidad de fases posteriores.
+
+## 3. Esquema canonico v1
+
+```json
+{
+  "version": 1,
+  "tipo": "cambios|contexto|verificacion|documentacion|seguridad|diagnostico|pruebas|generacion|estado|preparacion|comparacion|personalizacion",
+  "estado": "ok|incidencias|error",
+  "resumen": {
+    "verificados": 0,
+    "superados": 0,
+    "fallidos": 0,
+    "advertencias": 0
+  },
+  "incidencias": [
+    {
+      "identificador": "XXX-###",
+      "tipo": "...",
+      "severidad": "error|advertencia",
+      "referencia": "...",
+      "detalle": "..."
+    }
+  ],
+  "evidencia": "..."
+}
+```
+
+## 4. Operaciones y mapeo
+
+| Operacion | Comando CLI | Tool MCP | Tipo canonico | Descripcion |
+|---|---|---|---|---|
+| Analisis de cambios | `cambios` | `cambios` | cambios | Estado git y archivos con cambios. |
+| Contexto | `contexto` | `contexto` | contexto | Contexto resumido del proyecto. |
+| Verificacion | `verificar` | `verificar` | verificacion | Veredicto de cambios (esquema v1). |
+| Documentacion | `auditar documentacion` | `auditar_documentacion` | documentacion | Integridad documental. |
+| Seguridad | `auditar seguridad` | `auditar_seguridad` | seguridad | Escaneo de secretos. |
+| Diagnostico | `diagnostico` | `diagnostico` | diagnostico | Analisis de errores/logs. |
+| Pruebas | `pruebas` | `pruebas` | pruebas | Ejecucion de baterias. |
+| Generacion | `generar documento` | `generar_documento` | generacion | Generacion de documentos. |
+| Estado | `estado` | `estado` | estado | Reporte de estado del repositorio. |
+| Preparacion | `preparar entrega` | `preparar_entrega` | preparacion | Gate de entrega (verificar + documentacion + seguridad). |
+| Comparacion | `comparar` | `comparar` | comparacion | Comparacion entre dos puntos git. |
+| Personalizacion | `personalizar` | `personalizar` | personalizacion | Configuracion de capa por proyecto. |
+
+## 5. Reglas de interoperabilidad
+
+- Toda operacion emite el envelope canonico v1.
+- `estado` permitido: `ok`, `incidencias`, `error`.
+- `severidad` permitido: `error`, `advertencia`.
+- Prefijos de identificador por familia: GIT, DOC, SEC, EST, ERR, BAT, GEN, CMP, ENT, PER.
+- Exit codes: `0` para `ok`/`incidencias`; `1` para `error`.
+
+## 6. Versionado
+
+- Version `1` actual. Cualquier cambio breaking en el envelope o tipos requiere version `2`.
+
+## 7. Estado actual
+
+- Envelope canonico implementado y validado.
+- MCP expone las 13 herramientas correspondientes a las operaciones definidas.
+- Operaciones CLI implementadas: 12 comandos + renombrar.

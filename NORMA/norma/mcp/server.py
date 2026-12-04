@@ -1,0 +1,259 @@
+"""Servidor MCP (stdio) para DevTools/Norma.
+
+Expone las herramientas de verificacion y analisis como herramientas MCP,
+permitiendo que agentes como Antigravity y Codex consuman `norma` de forma nativa.
+"""
+
+import json
+import sys
+
+from ..contexto import generar_contexto
+from ..core.output import build_result
+from ..personalizar import personalizar
+from ..comparar import comparar
+from ..documentar import documentar
+from ..runners.entrega import preparar_entrega
+from ..analyzers.estado import estado
+from ..generadores.documento import generar_documento
+from ..analyzers.changes import analyze
+from ..analyzers.documentation import auditar_documentacion
+from ..analyzers.diagnostico import diagnosticar
+from ..analyzers.security import auditar_seguridad
+from ..renombrar import renombrar
+from ..runners.baterias import ejecutar_bateria
+from ..verificar import verificar
+
+SERVER_INFO = {"name": "norma", "version": "0.1.0"}
+PROTOCOL_VERSION = "2024-11-05"
+
+TOOLS = [
+    {
+        "name": "cambios",
+        "description": "Analiza los cambios con git y emite el esquema v1.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "contexto",
+        "description": "Genera contexto resumido del proyecto.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "verificar",
+        "description": "Verifica los cambios y emite el veredicto (esquema v1).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "auditar_documentacion",
+        "description": "Audita la integridad documental.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "auditar_seguridad",
+        "description": "Audita seguridad del repositorio.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "diagnostico",
+        "description": "Analiza errores y logs.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"log": {"type": "string", "required": True}, "repo": {"type": "string", "default": "."}},
+            "required": ["log"],
+        },
+    },
+    {
+        "name": "pruebas",
+        "description": "Ejecuta una bateria predefinida.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"bateria": {"type": "string", "required": True}, "repo": {"type": "string", "default": "."}},
+            "required": ["bateria"],
+        },
+    },
+    {
+        "name": "generar_documento",
+        "description": "Genera un documento desde plantilla.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "tipo": {"type": "string", "required": True},
+                "destino": {"type": "string", "default": "docs/"},
+                "contexto": {"type": "string", "default": ""},
+            },
+            "required": ["tipo"],
+        },
+    },
+    {
+        "name": "estado",
+        "description": "Reporta el estado del repositorio.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "preparar_entrega",
+        "description": "Ejecuta el gate de entrega (verificar + documentacion + seguridad).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "documentar",
+        "description": "Genera y audita la documentacion del proyecto.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "comparar",
+        "description": "Compara cambios entre dos puntos del repositorio.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}, "base": {"type": "string", "default": "HEAD"}, "head": {"type": "string", "default": "HEAD"}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "personalizar",
+        "description": "Configura la capa de personalizacion por proyecto.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"proyecto": {"type": "string", "default": "proyecto"}, "repo": {"type": "string", "default": "."}, "config": {"type": "object", "default": {}}},
+            "required": ["proyecto"],
+        },
+    },
+]
+
+
+def _ejecutar_tool(name: str, args: dict) -> dict:
+    if name == "cambios":
+        return analyze(args.get("repo", "."))
+    if name == "contexto":
+        return generar_contexto(args.get("repo", "."))
+    if name == "verificar":
+        return verificar(args.get("repo", "."))
+    if name == "auditar_documentacion":
+        return auditar_documentacion(args.get("repo", "."))
+    if name == "auditar_seguridad":
+        return auditar_seguridad(args.get("repo", "."))
+    if name == "diagnostico":
+        return diagnosticar(args.get("log"))
+    if name == "pruebas":
+        return ejecutar_bateria(args.get("bateria", "CAMBIOS"), args.get("repo", "."))
+    if name == "generar_documento":
+        return generar_documento(args.get("tipo", ""), args.get("destino", "docs/"), args.get("contexto", ""))
+    if name == "estado":
+        return estado(args.get("repo", "."))
+    if name == "preparar_entrega":
+        return preparar_entrega(args.get("repo", "."))
+    if name == "documentar":
+        return documentar(args.get("repo", "."))
+    if name == "comparar":
+        return comparar(args.get("repo", "."), args.get("base", "HEAD"), args.get("head", "HEAD"))
+    if name == "personalizar":
+        return personalizar(args.get("proyecto", "proyecto"), args.get("repo", "."), args.get("config") or {})
+    return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
+
+
+def _handle(request: dict) -> dict:
+    method = request.get("method")
+    rid = request.get("id")
+
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": rid,
+            "result": {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {}},
+                "serverInfo": SERVER_INFO,
+            },
+        }
+    if method == "notifications/initialized":
+        return None
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        name = request.get("params", {}).get("name")
+        args = request.get("params", {}).get("arguments") or {}
+        try:
+            resultado = _ejecutar_tool(name, args)
+        except Exception as exc:  # noqa: BLE001 - el servidor no debe caerse
+            resultado = build_result(
+                tipo="error",
+                estado="error",
+                resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+                incidencias=[
+                    {
+                        "identificador": "MCP-002",
+                        "tipo": "error",
+                        "severidad": "error",
+                        "referencia": str(name),
+                        "detalle": f"error interno: {exc}",
+                    }
+                ],
+                evidencia="mcp",
+            )
+        return {
+            "jsonrpc": "2.0",
+            "id": rid,
+            "result": {
+                "content": [{"type": "text", "text": json.dumps(resultado)}],
+                "isError": resultado.get("estado") == "error",
+            },
+        }
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": rid, "result": {}}
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+
+def run_server() -> int:
+    for line in sys.stdin:
+        linea = line.strip()
+        if not linea:
+            continue
+        if len(linea) > 1_000_000:
+            continue
+        try:
+            mensaje = json.loads(linea)
+        except json.JSONDecodeError:
+            continue
+        if mensaje.get("method") in ("shutdown", "exit"):
+            break
+        if "id" not in mensaje or "method" not in mensaje:
+            continue
+        respuesta = _handle(mensaje)
+        if respuesta is not None:
+            sys.stdout.write(json.dumps(respuesta) + "\n")
+            sys.stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_server())

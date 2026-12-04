@@ -1,0 +1,13 @@
+[project]
+name = "norma"
+version = "0.1.0"
+description = "Herramientas de eficiencia y verificacion para agentes de desarrollo"
+requires-python = ">=3.9"
+
+[project.scripts]
+norma = "norma.cli:main"
+norma-mcp = "norma.mcp.server:run_server"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
