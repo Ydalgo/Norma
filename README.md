@@ -112,6 +112,12 @@ Uso basico:
 
 Si no hay sesion activa, `start` inicia la autorizacion por codigo de dispositivo.
 Si el proyecto usa un perfil propio, se asocia una sola vez con `bind <perfil>`.
+El metodo habitual es una GitHub App acotada por repositorio (`gtm app token --repo <owner/repo>`);
+la sesion local caduca a la hora (`GTM_SESSION_TTL`) y antes de comandos destructivos
+`gtm exec` sincroniza un respaldo local append-only (`gtm backup`).
+En proyectos colaborativos cada persona usa sus propias credenciales y firma sus
+commits con DCO; consulta
+[Proyectos colaborativos](UNIVERSALES/seguridad.md#proyectos-colaborativos).
 
 ## Personalizacion por proyecto
 

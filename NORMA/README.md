@@ -87,7 +87,11 @@ Herramientas disponibles: `cambios`, `contexto`, `verificar`, `auditar_documenta
 - No almacenar secretos en `.norma/config.json`, logs ni en la documentacion.
 - `renombrar` valida que origen y destino permanezcan dentro del proyecto.
 - Para `git`/`gh` contra GitHub se recomienda
-  [GitHub Token Manager](https://github.com/Ydalgo/GitHub-Token-Manager).
+  [GitHub Token Manager](https://github.com/Ydalgo/GitHub-Token-Manager):
+  GitHub App acotada por repositorio como metodo habitual, sesion local cifrada
+  con caducidad (`GTM_SESSION_TTL`), respaldo local append-only (`gtm backup`)
+  y, en proyectos colaborativos, credenciales personales por persona con DCO
+  (ver [UNIVERSALES/seguridad.md](../UNIVERSALES/seguridad.md#proyectos-colaborativos)).
 
 ## Licencia y créditos
 

@@ -175,6 +175,15 @@ git commit -s -m "Descripcion del cambio"
 
 Si la olvidaste: `git commit --amend -s --no-edit` o `git rebase --signoff <base>`.
 
+Antes de contribuir, comprueba el requisito del repositorio:
+
+```bash
+"<ruta-gtm>/lanzador.cmd" git contrib-check
+```
+
+Si detecta CLA en lugar de DCO, solo la persona fisica puede firmar el CLA;
+un agente nunca firma un CLA en nombre de nadie.
+
 ## Verificacion antes de enviar
 
 ```bash

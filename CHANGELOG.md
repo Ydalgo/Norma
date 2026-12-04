@@ -21,6 +21,14 @@ y el proyecto usa versionado semantico.
 - Verificación automática de la firma DCO en pull requests y script
   `scripts/verificar_dco.py`.
 - Badge DCO 1.1 en el README y plantilla de pull request con checklist DCO.
+- Sección **Proyectos colaborativos** en `UNIVERSALES/seguridad.md`: credenciales
+  personales e intransferibles, GitHub App acotada por repositorio como método
+  habitual, un perfil GTM por proyecto y persona, sesiones de corta duración,
+  DCO por persona con `gtm git contrib-check` (un agente nunca firma un CLA),
+  revisión de accesos al salir un colaborador y respaldos locales por máquina.
+- La sección de autenticación con GitHub documenta las nuevas mecanicas de GTM:
+  caducidad de sesión (`GTM_SESSION_TTL`), respaldo local doble append-only
+  (`gtm backup`, ADR-0007), asistente `gtm setup` y App acotada (`gtm app token`).
 - Normas universales `UNIVERSALES/licencias.md`, `UNIVERSALES/repositorio.md` y
   `UNIVERSALES/criptografia.md` (PQC obligatoria en almacenamiento y
   transmision/recepcion de datos).

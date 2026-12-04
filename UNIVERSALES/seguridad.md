@@ -21,10 +21,19 @@ Establecer las obligaciones universales de seguridad.
 Para operaciones `git` y `gh` contra GitHub se recomienda
 [GitHub Token Manager](https://github.com/Ydalgo/GitHub-Token-Manager):
 
-- Centraliza la autorizacion OAuth mediante codigo de dispositivo.
 - Ejecuta los comandos sin exponer credenciales al agente ni al historial.
+- **Método habitual: GitHub App acotada por repositorio** con permisos mínimos
+  (`gtm app token --repo <owner/repo> --perm contents=write`). El OAuth de
+  cuenta completa (`start` / `login`) abarca todos los repositorios de la
+  cuenta; GTM avisa de ese riesgo y lo reserva a la configuración inicial.
+- La sesión local se guarda cifrada (DPAPI) fuera del repositorio y **caduca**
+  (1 hora por defecto, `GTM_SESSION_TTL`); al caducar se reautoriza con `start`.
 - Permite asociar un perfil por proyecto con `bind`.
-- Si la sesion no existe o faltan permisos, se inicia con `start` y se autoriza en el navegador.
+- Antes de comandos destructivos, `gtm exec` sincroniza un **respaldo local
+  doble append-only** (`gtm backup`: copia corta de 7 días y larga de 45 días);
+  `gtm backup list|diff|restore` permite recuperar ficheros o ramas por error.
+- `gtm setup` guía la primera configuración (GitHub App y copias de respaldo).
+- `gtm git contrib-check` detecta si un repositorio exige DCO o CLA.
 
 Flujo recomendado:
 
@@ -33,6 +42,37 @@ Flujo recomendado:
 2. Si devuelve un error de configuracion, ejecutar `"<ruta>/lanzador.cmd" start`.
 3. Mostrar al usuario la URL y el codigo de dispositivo; esperar la autorizacion.
 4. No leer archivos de sesion, `.git/config` ni variables de entorno buscando credenciales.
+
+## Proyectos colaborativos
+
+Cuando varias personas (y agentes) trabajan en el mismo repositorio:
+
+- **Credenciales personales e intransferibles.** Cada colaborador usa su propia
+  instalacion de GTM, su propia sesion y sus propios perfiles. Nunca se
+  comparten tokens, archivos `session*.dat`, claves `.pem` ni copias de respaldo
+  entre personas o maquinas. Lo unico potencialmente compartible es el respaldo
+  remoto cifrado de extremo a extremo (ADR-0008 de GTM), solo si la politica del
+  equipo lo permite y cumple la norma postcuantica.
+- **Minimo privilegio por proyecto.** La GitHub App se instala por
+  organizacion/repositorio con los permisos minimos; el token de instalacion
+  acotado es el metodo habitual de trabajo.
+- **Un perfil por proyecto y persona.** Cada colaborador asocia la carpeta del
+  proyecto a su perfil con `gtm bind <perfil>`; la asociacion es local
+  (`projects.json`) y no contiene secretos.
+- **Sesiones de corta duracion.** No se alarga el TTL de sesion en proyectos
+  compartidos; al caducar, cada persona reautoriza con `start`.
+- **DCO por persona.** Cada commit de un colaborador lleva su propia firma
+  `Signed-off-by` (`git commit -s`). Antes de contribuir se ejecuta
+  `gtm git contrib-check`: si el repositorio exige DCO, se firma con `-s`; si
+  exige CLA, solo la persona fisica puede firmarlo, nunca un agente en su
+  nombre.
+- **Bajas y revision de accesos.** Al salir un colaborador se le retira de la
+  instalacion de la GitHub App, se revocan sus tokens (`gtm app revoke`) y se
+  revisan los permisos del repositorio.
+- **Respaldo local por maquina.** Las instantaneas de `gtm backup` son locales
+  a cada equipo; no se suben a repositorios compartidos salvo como respaldo
+  cifrado E2EE con criptografia postcuantica (ver
+  [UNIVERSALES/criptografia.md](criptografia.md)).
 
 ## Documentos relacionados
 - [CHECKLIST.md](../CHECKLIST.md)

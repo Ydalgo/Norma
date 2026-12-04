@@ -11,7 +11,8 @@ Estandar de estructura y formatos de git y GitHub para todo proyecto.
 
 ## Reglas
 - La rama principal es `main`; los cambios entran por pull request con el CI en verde.
-- Todo commit de contribucion lleva `Signed-off-by` (DCO).
+- Todo commit de contribucion lleva `Signed-off-by` (DCO); antes de contribuir se comprueba con `gtm git contrib-check` si el repositorio exige DCO o CLA, y un CLA solo lo firma la persona fisica, nunca un agente.
+- En proyectos colaborativos cada persona usa sus propias credenciales de GitHub (ver [UNIVERSALES/seguridad.md](seguridad.md#proyectos-colaborativos)).
 - Ficheros base en la raiz: `README.md`, `CHANGELOG.md`, `LICENSE`/`LICENSING.md`, `CONTRIBUTING.md`, `DCO`, `.gitignore`, `.gitattributes`, `.editorconfig`.
 - `.github/` contiene `workflows/verificar.yml` y `PULL_REQUEST_TEMPLATE.md`; `FUNDING.yml` es opcional.
 - El pipeline verifica la firma DCO en pull requests, las auditorias documental y de seguridad, y el escaneo de secretos.
