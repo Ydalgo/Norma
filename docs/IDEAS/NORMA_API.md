@@ -14,7 +14,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 ```json
 {
   "version": 1,
-  "tipo": "cambios|contexto|verificacion|documentacion|seguridad|diagnostico|pruebas|generacion|estado|preparacion|comparacion|personalizacion",
+  "tipo": "cambios|contexto|verificacion|documentacion|seguridad|diagnostico|pruebas|generacion|estado|preparacion|comparacion|personalizacion|renombrado|tokens|licencia|estructura|error",
   "estado": "ok|incidencias|error",
   "resumen": {
     "verificados": 0,
@@ -51,14 +51,18 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 | Preparacion | `preparar entrega` | `preparar_entrega` | preparacion | Gate de entrega (verificar + documentacion + seguridad). |
 | Comparacion | `comparar` | `comparar` | comparacion | Comparacion entre dos puntos git. |
 | Personalizacion | `personalizar` | `personalizar` | personalizacion | Configuracion de capa por proyecto. |
+| Renombrado | `renombrar` (solo CLI) | — | renombrado | Renombrado masivo con validacion de rutas. |
+| Tokens | `tokens` | `tokens` | tokens | Ahorro de tokens de una operacion. |
+| Licencia | `licencia listar` / `licencia aplicar` | `licencia` | licencia | Presets de licencia del proyecto. |
+| Estructura | `estructura aplicar` | `estructura` | estructura | Estructura estandar de git y GitHub. |
 
 ## 5. Reglas de interoperabilidad
 
 - Toda operacion emite el envelope canonico v1.
 - `estado` permitido: `ok`, `incidencias`, `error`.
 - `severidad` permitido: `error`, `advertencia`.
-- Prefijos de identificador por familia: GIT, DOC, SEC, EST, ERR, BAT, GEN, CMP, ENT, PER.
-- Exit codes: `0` para `ok`/`incidencias`; `1` para `error`.
+- Prefijos de identificador por familia: GIT, DOC, SEC, EST, ERR, BAT, GEN, CMP, ENT, PER, TOK, LIC, EST, MCP.
+- Exit codes: `0` para `ok`/`incidencias` sin fallidos; `1` para `error` o cuando `resumen.fallidos > 0`; `2` para uso incorrecto de la CLI (argumentos invalidos). `renombrar` devuelve `0` salvo error de lectura del mapa.
 
 ## 6. Versionado
 
@@ -67,5 +71,6 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 ## 7. Estado actual
 
 - Envelope canonico implementado y validado.
-- MCP expone las 13 herramientas correspondientes a las operaciones definidas.
-- Operaciones CLI implementadas: 12 comandos + renombrar.
+- CLI: 16 comandos de nivel superior (18 acciones con subcomandos).
+- MCP expone 16 herramientas (sin `renombrar`, que es exclusivo de CLI por seguridad).
+- Suite de pruebas en `NORMA/tests/` (unittest, solo biblioteca estandar) ejecutada en CI.

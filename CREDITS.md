@@ -13,6 +13,7 @@ del trabajo se realizó con:
 | **OpenCode** | Arnés de desarrollo agéntico utilizado para construir, verificar y publicar el proyecto. |
 | **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
 | **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
+| **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
 
 ## Responsabilidad
 

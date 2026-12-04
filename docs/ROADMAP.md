@@ -39,13 +39,13 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Medir el ahorro de tokens obtenido.
 
 ### Fase 2.1 - Coherencia y pruebas
-- [ ] Restaurar la seccion `Reglas` en `UNIVERSALES/arquitectura.md`.
-- [ ] Sincronizar el recuento de comandos en `README.md`, `NORMA/README.md` y `docs/IDEAS/NORMA_API.md`.
-- [ ] Actualizar `NORMA_API.md`: incluir `tokens`, corregir los tipos canonicos y los exit codes.
-- [ ] Exponer `tokens` en el servidor MCP y actualizar la lista de herramientas.
-- [ ] Crear una suite de pruebas del propio NORMA: esquema v1, exit codes, path traversal, auditorias y MCP.
-- [ ] Ejecutar la suite de pruebas en el pipeline de integracion continua.
-- [ ] Revisar que el roadmap, el changelog y la documentacion reflejen el estado real.
+- [x] Restaurar la seccion `Reglas` en `UNIVERSALES/arquitectura.md`.
+- [x] Sincronizar el recuento de comandos en `README.md`, `NORMA/README.md` y `docs/IDEAS/NORMA_API.md` (18 acciones de CLI / 16 comandos, 16 herramientas MCP).
+- [x] Actualizar `NORMA_API.md`: incluir `tokens`, `licencia`, `estructura` y `renombrar`, corregir los tipos canonicos y los exit codes.
+- [x] Exponer `tokens` en el servidor MCP y actualizar la lista de herramientas.
+- [x] Crear una suite de pruebas del propio NORMA: esquema v1, exit codes, path traversal, auditorias y MCP.
+- [x] Ejecutar la suite de pruebas en el pipeline de integracion continua.
+- [x] Revisar que el roadmap, el changelog y la documentacion reflejen el estado real.
 
 ### Fase 3 - Adopcion
 - [x] Publicar el repositorio en GitHub (Ydalgo/Norma).
@@ -73,7 +73,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ## 3. Estado actual
 
-Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 15 acciones de CLI, MCP, API formal, personalizacion y medicion de tokens). Fase 2.1 en curso: coherencia documental y suite de pruebas. Fase 3 iniciada: repositorio publicado en GitHub; pendiente aplicar el estandar en el primer proyecto real y mantener versiones por proyecto.
+Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 18 acciones de CLI en 16 comandos, 16 herramientas MCP, API formal, personalizacion y medicion de tokens). Fase 2.1 completada: seccion `Reglas` restaurada en arquitectura, recuentos sincronizados, `tokens` expuesto en MCP y suite de pruebas (24 tests) en el CI. Fase 3 iniciada: repositorio publicado en GitHub; pendiente aplicar el estandar en el primer proyecto real y mantener versiones por proyecto.
 
 ## 4. Documentos relacionados
 

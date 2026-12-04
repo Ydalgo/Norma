@@ -1,0 +1,192 @@
+# SPDX-FileCopyrightText: 2026 Ydalgo
+# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+"""Suite de pruebas de NORMA: esquema v1, exit codes, path traversal, auditorias, MCP, licencia y estructura."""
+
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from norma.cli import _codigo_salida, main as cli_main
+from norma.core.output import build_result, emit
+from norma.renombrar import renombrar
+from norma.analyzers.security import auditar_seguridad
+from norma.tokens import medir_tokens
+from norma.licencias import aplicar_licencia, listar_presets
+from norma.estructura import aplicar_estructura
+from norma.mcp import server as mcp
+
+CAMPOS_V1 = {"version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
+CAMPOS_RESUMEN = {"verificados", "superados", "fallidos", "advertencias"}
+
+
+def _repo_tmp():
+    tmp = tempfile.TemporaryDirectory()
+    root = Path(tmp.name)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+    (root / "README.md").write_text("# test\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "inicial"], cwd=root, check=True)
+    return tmp
+
+
+class TestEsquemaV1(unittest.TestCase):
+    def test_build_result_estructura(self):
+        r = build_result("prueba", "ok", {"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0}, [], "ev")
+        self.assertEqual(set(r), CAMPOS_V1)
+        self.assertEqual(r["version"], 1)
+        self.assertEqual(set(r["resumen"]), CAMPOS_RESUMEN)
+
+    def test_emit_json_valido(self):
+        r = build_result("prueba", "ok", {"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, [], "ev")
+        datos = json.loads(emit(r))
+        self.assertEqual(datos["tipo"], "prueba")
+
+
+class TestExitCodes(unittest.TestCase):
+    def _r(self, estado, fallidos=0):
+        return {"estado": estado, "resumen": {"verificados": 0, "superados": 0, "fallidos": fallidos, "advertencias": 0}}
+
+    def test_ok_devuelve_0(self):
+        self.assertEqual(_codigo_salida(self._r("ok")), 0)
+
+    def test_incidencias_sin_fallidos_devuelve_0(self):
+        self.assertEqual(_codigo_salida(self._r("incidencias")), 0)
+
+    def test_fallidos_devuelve_1(self):
+        self.assertEqual(_codigo_salida(self._r("incidencias", fallidos=2)), 1)
+
+    def test_error_devuelve_1(self):
+        self.assertEqual(_codigo_salida(self._r("error")), 1)
+
+    def test_cli_comando_invalido_devuelve_2(self):
+        with self.assertRaises(SystemExit) as ctx:
+            cli_main(["--modo", "vibecoding", "noexiste"])
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_cli_tokens_operacion_invalida_devuelve_1(self):
+        with _repo_tmp() as tmp:
+            codigo = cli_main(["tokens", "--repo", tmp, "--operacion", "inventada"])
+        self.assertEqual(codigo, 1)
+
+
+class TestPathTraversal(unittest.TestCase):
+    def test_ruta_invalida_rechazada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            informe = renombrar(tmp, [{"anterior": "..", "nuevo": "x"}], dry_run=True)
+        self.assertFalse(informe["renombres"][0]["aplicado"])
+        self.assertEqual(informe["renombres"][0]["motivo"], "ruta no valida")
+
+    def test_escape_del_proyecto_rechazado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "sub").mkdir()
+            informe = renombrar(tmp, [{"anterior": "sub", "nuevo": "../fuera"}], dry_run=True)
+        self.assertFalse(informe["renombres"][0]["aplicado"])
+        self.assertEqual(informe["renombres"][0]["motivo"], "ruta fuera del proyecto")
+        self.assertFalse((Path(tmp).parent / "fuera").exists())
+
+
+class TestAuditoriaSeguridad(unittest.TestCase):
+    def test_secreto_detectado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clave = "AKIA" + "IOSFODNN7EXAMPLE"  # patron de ejemplo, ensamblado para no trip la auditoria
+            (Path(tmp) / "config.py").write_text(f"clave = '{clave}'\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+        self.assertGreater(r["resumen"]["fallidos"], 0)
+        self.assertEqual(r["estado"], "incidencias")
+
+    def test_pqc_no_declarada_avisa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "README.md").write_text("# x\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+        self.assertTrue(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
+
+    def test_pqc_declarada_sin_aviso(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            uni = Path(tmp) / "UNIVERSALES"
+            uni.mkdir()
+            (uni / "criptografia.md").write_text("# PQC\n", encoding="utf-8")
+            (Path(tmp) / "README.md").write_text("# x\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+        self.assertFalse(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
+
+
+class TestTokens(unittest.TestCase):
+    def test_operacion_valida(self):
+        with _repo_tmp() as tmp:
+            r = medir_tokens(tmp, "contexto")
+        self.assertEqual(r["estado"], "ok")
+        self.assertEqual(r["tipo"], "tokens")
+
+    def test_operacion_invalida_error(self):
+        with _repo_tmp() as tmp:
+            r = medir_tokens(tmp, "inventada")
+        self.assertEqual(r["estado"], "error")
+        self.assertEqual(r["incidencias"][0]["identificador"], "TOK-001")
+
+
+class TestLicenciaYEstructura(unittest.TestCase):
+    def test_listar_presets(self):
+        r = listar_presets(".")
+        self.assertEqual(r["estado"], "ok")
+        self.assertGreaterEqual(r["resumen"]["verificados"], 4)
+
+    def test_preset_desconocido_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = aplicar_licencia("inventada", tmp)
+        self.assertEqual(r["estado"], "error")
+        self.assertEqual(r["incidencias"][0]["identificador"], "LIC-001")
+
+    def test_aplicar_licencia_dual(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = aplicar_licencia("dual-eupl-agpl", tmp)
+            self.assertEqual(r["estado"], "ok")
+            for nombre in ("LICENSE", "LICENSING.md", "NOTICE", "ATTRIBUTION.md", "TRADEMARK.md", "LICENSE-EUPL-1.2.txt", "LICENSE-AGPL-3.0.txt"):
+                self.assertTrue((Path(tmp) / nombre).exists(), nombre)
+            self.assertTrue((Path(tmp) / ".norma" / "config.json").exists())
+
+    def test_aplicar_estructura(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = aplicar_estructura(tmp)
+            self.assertEqual(r["estado"], "ok")
+            for nombre in (".gitignore", ".gitattributes", ".editorconfig", "CONTRIBUTING.md", "DCO", "scripts/verificar_dco.py", ".github/workflows/verificar.yml", ".github/PULL_REQUEST_TEMPLATE.md"):
+                self.assertTrue((Path(tmp) / nombre).exists(), nombre)
+
+    def test_estructura_conserva_existentes_sin_force(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / ".gitignore").write_text("# propio\n", encoding="utf-8")
+            r = aplicar_estructura(tmp)
+            self.assertEqual((Path(tmp) / ".gitignore").read_text(encoding="utf-8"), "# propio\n")
+            self.assertGreater(r["resumen"]["advertencias"], 0)
+
+
+class TestMCP(unittest.TestCase):
+    def test_tools_list_16(self):
+        resp = mcp._handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        nombres = [t["name"] for t in resp["result"]["tools"]]
+        self.assertEqual(len(nombres), 16)
+        self.assertIn("tokens", nombres)
+        self.assertNotIn("renombrar", nombres)
+
+    def test_tools_call_tokens_invalido(self):
+        with _repo_tmp() as tmp:
+            resp = mcp._handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "tokens", "arguments": {"repo": tmp, "operacion": "inventada"}}})
+        datos = json.loads(resp["result"]["content"][0]["text"])
+        self.assertTrue(resp["result"]["isError"])
+        self.assertEqual(datos["incidencias"][0]["identificador"], "TOK-001")
+
+    def test_tools_call_desconocida(self):
+        resp = mcp._handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "noexiste", "arguments": {}}})
+        datos = json.loads(resp["result"]["content"][0]["text"])
+        self.assertEqual(datos["incidencias"][0]["identificador"], "MCP-001")
+
+    def test_initialize(self):
+        resp = mcp._handle({"jsonrpc": "2.0", "id": 4, "method": "initialize"})
+        self.assertEqual(resp["result"]["serverInfo"]["name"], "norma")
+
+
+if __name__ == "__main__":
+    unittest.main()

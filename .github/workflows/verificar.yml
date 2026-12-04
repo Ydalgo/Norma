@@ -38,6 +38,10 @@ jobs:
         working-directory: NORMA
         run: python -m compileall norma
 
+      - name: Ejecutar pruebas
+        working-directory: NORMA
+        run: python -m unittest discover -s tests
+
       - name: Auditar documentacion
         run: norma --modo vibecoding auditar documentacion --repo .
 

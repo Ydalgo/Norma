@@ -25,6 +25,7 @@ from ..analyzers.security import auditar_seguridad
 from ..renombrar import renombrar
 from ..runners.baterias import ejecutar_bateria
 from ..verificar import verificar
+from ..tokens import medir_tokens
 from ..licencias import aplicar_licencia, listar_presets
 from ..estructura import aplicar_estructura
 
@@ -180,6 +181,18 @@ TOOLS = [
             "required": ["accion"],
         },
     },
+    {
+        "name": "tokens",
+        "description": "Mide el ahorro de tokens de una operacion (contexto, cambios, verificacion).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "default": "."},
+                "operacion": {"type": "string", "enum": ["contexto", "cambios", "verificacion"], "default": "contexto"},
+            },
+            "required": ["repo"],
+        },
+    },
 ]
 
 
@@ -217,6 +230,8 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
     if name == "estructura":
         if args.get("accion", "aplicar") == "aplicar":
             return aplicar_estructura(args.get("repo", "."), force=bool(args.get("force", False)))
+    if name == "tokens":
+        return medir_tokens(args.get("repo", "."), args.get("operacion", "contexto"))
     return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
 
 

@@ -26,6 +26,13 @@ y el proyecto usa versionado semantico.
   habitual, un perfil GTM por proyecto y persona, sesiones de corta duración,
   DCO por persona con `gtm git contrib-check` (un agente nunca firma un CLA),
   revisión de accesos al salir un colaborador y respaldos locales por máquina.
+- Fase 2.1 completada: sección `Reglas` restaurada en `UNIVERSALES/arquitectura.md`;
+  `tokens` expuesto en el MCP (16 herramientas); `NORMA_API.md` sincronizado
+  (tipos canónicos, exit codes 0/1/2, tabla completa); recuentos corregidos en
+  ambos README (18 acciones de CLI en 16 comandos); suite de pruebas en
+  `NORMA/tests/` (24 tests: esquema v1, exit codes, path traversal, auditorías,
+  licencia, estructura y MCP) ejecutada en el CI.
+- **Kimi K3** añadido a los créditos como modelo de apoyo en la Fase 2.1.
 - La sección de autenticación con GitHub documenta las nuevas mecanicas de GTM:
   caducidad de sesión (`GTM_SESSION_TTL`), respaldo local doble append-only
   (`gtm backup`, ADR-0007), asistente `gtm setup` y App acotada (`gtm app token`).

@@ -145,7 +145,7 @@ Los presets de licencia son `dual-eupl-agpl` (estándar por defecto), `agpl-3.0`
 
 - Fase 0 (fundacion): completada.
 - Fase 1 (contenido semilla): completada.
-- Fase 2 (funciones de normas): completada, con 17 acciones de CLI, MCP, API formal, personalizacion y medicion de tokens.
+- Fase 2 (funciones de normas): completada, con 18 acciones de CLI (16 comandos), 16 herramientas MCP, API formal, personalizacion y medicion de tokens.
 - Fase 2.1 (coherencia y pruebas): en curso.
 - Fase 3 (adopcion): iniciada; repositorio publicado y pendiente el primer proyecto real.
 
@@ -197,6 +197,7 @@ Las herramientas y modelos principales han sido:
 | **OpenCode** | Arnés de desarrollo agéntico utilizado para construir, verificar y publicar el proyecto. |
 | **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
 | **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
+| **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
 
 El diseño, las decisiones y la responsabilidad del proyecto corresponden a **Ydalgo**.
 Consulta [CREDITS.md](CREDITS.md) para el detalle.
