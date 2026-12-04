@@ -107,8 +107,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         return 1
 
-    unidad = "commit" if total == 1 else "commits"
-    print(f"DCO: {total} {unidad} verificados, todos con Signed-off-by.")
+    if total == 1:
+        print("DCO: 1 commit verificado con Signed-off-by.")
+    else:
+        print(f"DCO: {total} commits verificados, todos con Signed-off-by.")
     return 0
 
 
