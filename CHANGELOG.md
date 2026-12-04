@@ -5,6 +5,12 @@ Todas las modificaciones relevantes de NORMA se registran en este documento.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa versionado semantico.
 
+## [Unreleased]
+
+### Cambiado
+
+- Roadmap actualizado con las fases 2.1 (coherencia y pruebas), 3 (adopcion) y 4 (consolidacion).
+
 ## [0.1.0] - 2026-12-04
 
 ### Anadido

@@ -20,37 +20,61 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ### Fase 2 - Funciones de normas
 - [x] Formalizar esquema de salida determinista y diseno de memoria de runs.
-- [x] Implementar el primer script (cambios) con el esquema v1.
-- [x] Implementar el segundo script (contexto) con el esquema v1.
-- [x] Implementar el tercer script (verificar) con el esquema v1.
-- [x] Implementar el cuarto script (auditar documentacion) con el esquema v1.
-- [x] Implementar el quinto script (diagnostico) con el esquema v1.
-- [x] Implementar la auditoria de seguridad con el esquema v1.
-- [x] Implementar el sexto script (pruebas/baterias) con el esquema v1.
-- [x] Implementar el septimo script (generar documento) con el esquema v1.
+- [x] Implementar el analisis de cambios (`cambios`) con el esquema v1.
+- [x] Implementar el contexto del proyecto (`contexto`) con el esquema v1.
+- [x] Implementar la verificacion (`verificar`) con el esquema v1.
+- [x] Implementar la auditoria documental (`auditar documentacion`) con el esquema v1.
+- [x] Implementar el diagnostico de logs (`diagnostico`) con el esquema v1.
+- [x] Implementar la auditoria de seguridad (`auditar seguridad`) con el esquema v1.
+- [x] Implementar las baterias (`pruebas`) con el esquema v1.
+- [x] Implementar la generacion de documentos (`generar documento`) con el esquema v1.
+- [x] Implementar el estado del repositorio (`estado`) con el esquema v1.
+- [x] Implementar la preparacion de entrega (`preparar entrega`) con el esquema v1.
+- [x] Implementar la documentacion (`documentar`) con el esquema v1.
+- [x] Implementar la comparacion (`comparar`) con el esquema v1.
+- [x] Implementar el renombrado seguro (`renombrar`).
 - [x] Integrar herramientas como servidor MCP (stdio) para Antigravity y Codex.
-- [x] Implementar el octavo script (estado) con el esquema v1.
-- [x] Implementar el noveno script (preparar entrega) con el esquema v1.
-- [x] Implementar el undecimo script (documentar) con el esquema v1.
-- [x] Implementar el duodecimo script (comparar) con el esquema v1.
 - [x] Disenar funciones y scripts como API de normas.
 - [x] Disenar funciones de personalizacion por proyecto (glosario, estructuras, criterios).
 - [x] Medir el ahorro de tokens obtenido.
+
+### Fase 2.1 - Coherencia y pruebas
+- [ ] Restaurar la seccion `Reglas` en `UNIVERSALES/arquitectura.md`.
+- [ ] Sincronizar el recuento de comandos en `README.md`, `NORMA/README.md` y `docs/IDEAS/NORMA_API.md`.
+- [ ] Actualizar `NORMA_API.md`: incluir `tokens`, corregir los tipos canonicos y los exit codes.
+- [ ] Exponer `tokens` en el servidor MCP y actualizar la lista de herramientas.
+- [ ] Crear una suite de pruebas del propio NORMA: esquema v1, exit codes, path traversal, auditorias y MCP.
+- [ ] Ejecutar la suite de pruebas en el pipeline de integracion continua.
+- [ ] Revisar que el roadmap, el changelog y la documentacion reflejen el estado real.
 
 ### Fase 3 - Adopcion
 - [x] Publicar el repositorio en GitHub (Ydalgo/Norma).
 - [ ] Aplicar el estandar en el primer proyecto real.
 - [ ] Mantener modelo central con versiones por proyecto.
+- [ ] Leer y aplicar `.norma/config.json` en `contexto`, `verificar`, `auditar` y `documentar` (glosario, estructuras y criterios).
+- [ ] Implementar la memoria de runs definida en `docs/IDEAS/NORMA_MEMORIA.md` (registro, retencion y exportacion).
+- [ ] Ampliar `preparar entrega` con pruebas, build, changelog y presupuesto de tokens.
+- [ ] Validar el flujo completo en un proyecto real y registrar las evidencias.
 
 ### Fase 4 - Consolidacion
-- [ ] Completar baterias y trazabilidad de evidencias.
+- [ ] Implementar las baterias completas del SIVP, incluidas `DATOS`, `DESPLIEGUE`, `INTEGRACION`, `RENDIMIENTO`, `CUMPLIMIENTO` y las demas.
+- [ ] Convertir `verificar` en una verificacion real: pruebas, lint, build e impacto de cambios.
+- [ ] Completar `generar documento` y `documentar` con plantillas reales y uso del contexto.
+- [ ] Mejorar `diagnostico`: agrupacion de stack traces y analisis de multiples logs.
+- [ ] Registrar evidencias de ejecucion y trazabilidad en `docs/PRUEBAS`.
+- [ ] Documentar modulos y algoritmos en `docs/MODULOS` y `docs/ALGORITMOS`.
+- [ ] Crear ADRs de las decisiones estructurales en `docs/DECISIONES`.
+- [ ] Ampliar el contenido semilla de `UNIVERSALES`, `TECNOLOGIAS` y `PROCEDIMIENTOS`.
+- [ ] Incorporar escaneo de dependencias y vulnerabilidades al pipeline de integracion continua.
 
 ## 3. Estado actual
 
-Fase 0 completada. Contenido de Fase 1 completado. Fase 2 completada (esquema v1, 13 scripts, MCP, API formal, personalizacion y medicion de tokens). Fase 3 iniciada: repositorio publicado en GitHub; pendiente aplicar el estandar en el primer proyecto real y mantener versiones por proyecto.
+Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 15 acciones de CLI, MCP, API formal, personalizacion y medicion de tokens). Fase 2.1 en curso: coherencia documental y suite de pruebas. Fase 3 iniciada: repositorio publicado en GitHub; pendiente aplicar el estandar en el primer proyecto real y mantener versiones por proyecto.
 
 ## 4. Documentos relacionados
 
 - [PLANTILLAS/FICHA_ROADMAP.md](PLANTILLAS/FICHA_ROADMAP.md)
+- [IDEAS/NORMA_MEMORIA.md](IDEAS/NORMA_MEMORIA.md)
+- [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md)
 - [SIVP.md](../SIVP.md)
 - [CHECKLIST.md](../CHECKLIST.md)
