@@ -14,6 +14,7 @@ Establecer las obligaciones universales de seguridad.
 - Toda autenticacion y permiso debe ser verificable.
 - Escaneos de vulnerabilidades en el pipeline.
 - Las credenciales nunca se escriben en codigo, documentacion, informes ni historial de comandos.
+- Todo almacenamiento y toda transmision/recepcion de datos debe usar criptografia postcuantica (ver [UNIVERSALES/criptografia.md](criptografia.md)).
 
 ## Autenticacion con GitHub
 
@@ -36,4 +37,5 @@ Flujo recomendado:
 ## Documentos relacionados
 - [CHECKLIST.md](../CHECKLIST.md)
 - [SIVP.md](../SIVP.md)
+- [UNIVERSALES/criptografia.md](criptografia.md)
 - [PROCEDIMIENTOS/publicar.md](../PROCEDIMIENTOS/publicar.md)

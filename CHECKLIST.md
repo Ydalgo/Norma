@@ -12,6 +12,9 @@ Lista de verificación aplicable al estándar universal antes de commit o public
 - La suite de pruebas debe estar en verde.
 - Roadmap y CHANGELOG actualizados.
 - Sin secretos en el repositorio.
+- La licencia del proyecto está declarada y los avisos de atribución presentes.
+- Los commits de contribuciones llevan firma DCO.
+- El almacenamiento y la transmisión/recepción declaran criptografía postcuántica o un plan de migración vigente.
 
 ## 3. Verificación
 

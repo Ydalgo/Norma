@@ -21,8 +21,20 @@ y el proyecto usa versionado semantico.
 - Verificación automática de la firma DCO en pull requests y script
   `scripts/verificar_dco.py`.
 - Badge DCO 1.1 en el README y plantilla de pull request con checklist DCO.
+- Normas universales `UNIVERSALES/licencias.md`, `UNIVERSALES/repositorio.md` y
+  `UNIVERSALES/criptografia.md` (PQC obligatoria en almacenamiento y
+  transmision/recepcion de datos).
+- Nuevas acciones `norma licencia` (listar/aplicar presets) y
+  `norma estructura` (aplicar), tambien expuestas en MCP.
+- Presets de licencia empaquetados: EUPL-1.2, AGPL-3.0 y MIT.
+- Auditoria de seguridad ampliada: criptografia debil (md5/sha1, TLS antiguo),
+  HTTP plano en configuracion y declaracion PQC.
 
 ### Cambiado
+
+- `INDICE.md`, `AGENTS.md`, `CHECKLIST.md`, `AREAS.md` y
+  `UNIVERSALES/seguridad.md` actualizados con las nuevas normas.
+- Conteo de acciones: 17 en CLI y 15 herramientas MCP.
 
 - Roadmap actualizado con las fases 2.1 (coherencia y pruebas), 3 (adopcion) y 4 (consolidacion).
 - Recuento de comandos sincronizado con las 15 acciones reales.

@@ -21,7 +21,12 @@ norma = "norma.cli:main"
 norma-mcp = "norma.mcp.server:run_server"
 
 [tool.setuptools]
+include-package-data = true
 license-files = ["../LICENSE", "../LICENSE-*.txt", "../NOTICE"]
+
+[tool.setuptools.package-data]
+"norma.plantillas" = ["DCO", "verificar_dco.py"]
+"norma.plantillas.licencias" = ["*.txt"]
 
 [build-system]
 requires = ["setuptools>=61"]

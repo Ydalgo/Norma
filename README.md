@@ -123,11 +123,23 @@ norma --modo vibecoding personalizar --proyecto "Equipo Sueco" --config config.j
 
 La capa admite glosario, estructuras y criterios propios sin modificar el modelo central.
 
+La licencia y la estructura del repositorio también son configurables:
+
+```bash
+norma --modo vibecoding licencia listar
+norma --modo vibecoding licencia aplicar dual-eupl-agpl --repo .
+norma --modo vibecoding estructura aplicar --repo .
+```
+
+Los presets de licencia son `dual-eupl-agpl` (estándar por defecto), `agpl-3.0`,
+`eupl-1.2` y `mit`. La norma de criptografía postcuántica está en
+[UNIVERSALES/criptografia.md](UNIVERSALES/criptografia.md).
+
 ## Estado
 
 - Fase 0 (fundacion): completada.
 - Fase 1 (contenido semilla): completada.
-- Fase 2 (funciones de normas): completada, con 15 acciones de CLI, MCP, API formal, personalizacion y medicion de tokens.
+- Fase 2 (funciones de normas): completada, con 17 acciones de CLI, MCP, API formal, personalizacion y medicion de tokens.
 - Fase 2.1 (coherencia y pruebas): en curso.
 - Fase 3 (adopcion): iniciada; repositorio publicado y pendiente el primer proyecto real.
 

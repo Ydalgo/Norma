@@ -25,6 +25,8 @@ from ..analyzers.security import auditar_seguridad
 from ..renombrar import renombrar
 from ..runners.baterias import ejecutar_bateria
 from ..verificar import verificar
+from ..licencias import aplicar_licencia, listar_presets
+from ..estructura import aplicar_estructura
 
 SERVER_INFO = {"name": "norma", "version": "0.1.0"}
 PROTOCOL_VERSION = "2024-11-05"
@@ -151,6 +153,33 @@ TOOLS = [
             "required": ["proyecto"],
         },
     },
+    {
+        "name": "licencia",
+        "description": "Lista o aplica presets de licencia del proyecto.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {"type": "string", "enum": ["listar", "aplicar"], "default": "listar"},
+                "preset": {"type": "string", "default": "dual-eupl-agpl"},
+                "repo": {"type": "string", "default": "."},
+                "force": {"type": "boolean", "default": False},
+            },
+            "required": ["accion"],
+        },
+    },
+    {
+        "name": "estructura",
+        "description": "Aplica la estructura estandar de git y GitHub al repositorio.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {"type": "string", "enum": ["aplicar"], "default": "aplicar"},
+                "repo": {"type": "string", "default": "."},
+                "force": {"type": "boolean", "default": False},
+            },
+            "required": ["accion"],
+        },
+    },
 ]
 
 
@@ -181,6 +210,13 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
         return comparar(args.get("repo", "."), args.get("base", "HEAD"), args.get("head", "HEAD"))
     if name == "personalizar":
         return personalizar(args.get("proyecto", "proyecto"), args.get("repo", "."), args.get("config") or {})
+    if name == "licencia":
+        if args.get("accion", "listar") == "aplicar":
+            return aplicar_licencia(args.get("preset", "dual-eupl-agpl"), args.get("repo", "."), force=bool(args.get("force", False)))
+        return listar_presets(args.get("repo", "."))
+    if name == "estructura":
+        if args.get("accion", "aplicar") == "aplicar":
+            return aplicar_estructura(args.get("repo", "."), force=bool(args.get("force", False)))
     return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
 
 

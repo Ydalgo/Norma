@@ -50,6 +50,8 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 ### Fase 3 - Adopcion
 - [x] Publicar el repositorio en GitHub (Ydalgo/Norma).
 - [x] Definir el flujo de contribuciones con DCO y verificarlo en pull requests.
+- [x] Normas universales de licencias, repositorio git/GitHub y criptografia postcuantica (PQC).
+- [x] Herramientas `norma licencia` y `norma estructura` para aplicar el estandar y personalizarlo por proyecto.
 - [ ] Aplicar el estandar en el primer proyecto real.
 - [ ] Mantener modelo central con versiones por proyecto.
 - [ ] Leer y aplicar `.norma/config.json` en `contexto`, `verificar`, `auditar` y `documentar` (glosario, estructuras y criterios).

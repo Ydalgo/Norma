@@ -21,6 +21,8 @@ from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
 from .documentar import documentar
 from .verificar import verificar
+from .licencias import aplicar_licencia, listar_presets
+from .estructura import aplicar_estructura
 
 MODOS = ("vibecoding", "governance")
 
@@ -143,6 +145,31 @@ def main(argv=None):
     parser_tokens.add_argument("--repo", default=".")
     parser_tokens.add_argument("--operacion", default="contexto")
 
+    parser_licencia = subparsers.add_parser(
+        "licencia", help="Gestiona la licencia del proyecto (presets)"
+    )
+    sub_licencia = parser_licencia.add_subparsers(dest="accion")
+    parser_licencia_listar = sub_licencia.add_parser(
+        "listar", help="Lista los presets de licencia disponibles"
+    )
+    parser_licencia_listar.add_argument("--repo", default=".")
+    parser_licencia_aplicar = sub_licencia.add_parser(
+        "aplicar", help="Aplica un preset de licencia al repositorio"
+    )
+    parser_licencia_aplicar.add_argument("preset")
+    parser_licencia_aplicar.add_argument("--repo", default=".")
+    parser_licencia_aplicar.add_argument("--force", action="store_true")
+
+    parser_estructura = subparsers.add_parser(
+        "estructura", help="Estructura estandar de git y GitHub"
+    )
+    sub_estructura = parser_estructura.add_subparsers(dest="accion")
+    parser_estructura_aplicar = sub_estructura.add_parser(
+        "aplicar", help="Crea los ficheros base del repositorio"
+    )
+    parser_estructura_aplicar.add_argument("--repo", default=".")
+    parser_estructura_aplicar.add_argument("--force", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.comando == "cambios":
@@ -221,6 +248,21 @@ def main(argv=None):
 
     if args.comando == "tokens":
         resultado = medir_tokens(args.repo, args.operacion)
+        print(emit(resultado))
+        return _codigo_salida(resultado)
+
+    if args.comando == "licencia" and args.accion == "listar":
+        resultado = listar_presets(args.repo)
+        print(emit(resultado))
+        return _codigo_salida(resultado)
+
+    if args.comando == "licencia" and args.accion == "aplicar":
+        resultado = aplicar_licencia(args.preset, args.repo, force=args.force)
+        print(emit(resultado))
+        return _codigo_salida(resultado)
+
+    if args.comando == "estructura" and args.accion == "aplicar":
+        resultado = aplicar_estructura(args.repo, force=args.force)
         print(emit(resultado))
         return _codigo_salida(resultado)
 

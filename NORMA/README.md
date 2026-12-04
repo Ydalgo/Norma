@@ -7,7 +7,7 @@ deterministas para que el agente gaste tokens razonando, no inspeccionando.
 
 ## Estado
 
-Fase 2 completada: esquema de salida v1, 15 acciones de CLI, servidor MCP, API formal,
+Fase 2 completada: esquema de salida v1, 17 acciones de CLI, servidor MCP, API formal,
 personalizacion por proyecto y medicion de tokens. Fase 2.1 en curso: coherencia y pruebas.
 
 ## Instalacion
@@ -78,7 +78,7 @@ desde agentes como Antigravity o Codex:
 python -m norma.mcp.server
 ```
 
-Herramientas disponibles: `cambios`, `contexto`, `verificar`, `auditar_documentacion`, `auditar_seguridad`, `diagnostico`, `pruebas`, `generar_documento`, `estado`, `preparar_entrega`, `documentar`, `comparar`, `personalizar`.
+Herramientas disponibles: `cambios`, `contexto`, `verificar`, `auditar_documentacion`, `auditar_seguridad`, `diagnostico`, `pruebas`, `generar_documento`, `estado`, `preparar_entrega`, `documentar`, `comparar`, `personalizar`, `licencia`, `estructura`.
 
 ## Seguridad
 

@@ -22,6 +22,8 @@ Consultar [`INDICE.md`](INDICE.md) y cargar exclusivamente las normas aplicables
 
 - Arquitectura: cambios estructurales.
 - Seguridad: autenticación, permisos, datos y secretos.
+- Criptografía: almacenamiento y transmisión/recepción postcuántica.
+- Licencias y repositorio: licencias de software y estructura/formato de git y GitHub.
 - Datos: modelos, persistencia y migraciones.
 - Documentación: creación y modificación documental.
 - Pruebas: modificaciones y verificaciones.

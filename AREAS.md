@@ -36,6 +36,7 @@ Ejemplo: seguridad — estática (requisitos de cifrado), dinámica (implementac
 
 - Seguridad y protección de datos.
 - Ciberseguridad y privacidad.
+- Criptografía postcuántica (almacenamiento y transmisión).
 - Normativa europea y española, IA europea, documentación oficial exigible.
 
 ### IV. Operación e infraestructura
@@ -49,6 +50,7 @@ Ejemplo: seguridad — estática (requisitos de cifrado), dinámica (implementac
 ### V. Control y gobernanza
 
 - Git y control de versiones.
+- Licencias de software y estructura de repositorio.
 - Documentación.
 - Trazabilidad y replicación.
 - Auditoría, pruebas y validación.
