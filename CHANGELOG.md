@@ -20,6 +20,7 @@ y el proyecto usa versionado semantico.
   contribuciones bajo la licencia dual sin CLA.
 - Verificación automática de la firma DCO en pull requests y script
   `scripts/verificar_dco.py`.
+- Badge DCO 1.1 en el README y plantilla de pull request con checklist DCO.
 
 ### Cambiado
 

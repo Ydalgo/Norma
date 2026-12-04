@@ -5,6 +5,7 @@
 Estandar universal y propio de ingenieria de software para iniciar proyectos, unificar criterios y verificar el trabajo de personas y agentes de IA con el minimo gasto de tokens.
 
 [![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+[![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
 ![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
 [![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
 
@@ -142,7 +143,8 @@ git commit -s -m "Descripcion del cambio"
 ```
 
 Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo completo y [DCO](DCO)
-para el texto de la certificación.
+para el texto de la certificación. Al abrir un pull request, GitHub muestra la
+plantilla con el checklist, incluida la firma DCO.
 
 ## Licencia
 
@@ -192,5 +194,6 @@ invitarme a un café:
 ---
 
 [![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+[![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
 ![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
 [![Volver arriba](https://img.shields.io/badge/%E2%AC%86%EF%B8%8F%20Volver%20arriba-Inicio-555555)](#norma)
