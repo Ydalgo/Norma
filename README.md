@@ -34,6 +34,8 @@ El principio de diseno es claro: **los tokens se usan para razonar, no para ejec
 - `CREDITS.md`: creditos y agradecimientos del proyecto.
 - `LICENSING.md`: licencia dual EUPL-1.2 / AGPL-3.0 y comparacion.
 - `ATTRIBUTION.md`, `NOTICE` y `TRADEMARK.md`: atribucion, avisos y marcas.
+- `CONTRIBUTING.md`: flujo de contribucion y firma DCO.
+- `DCO`: certificacion de origen de las contribuciones.
 
 ## Inicio rapido
 
@@ -129,6 +131,18 @@ La capa admite glosario, estructuras y criterios propios sin modificar el modelo
 - Fase 3 (adopcion): iniciada; repositorio publicado y pendiente el primer proyecto real.
 
 Consulta el [roadmap](docs/ROADMAP.md) y la [auditoria de seguridad](docs/AUDITORIA_SEGURIDAD.md).
+
+## Contribuir
+
+Las contribuciones son bienvenidas y se aceptan bajo la licencia dual del
+proyecto. Cada commit debe incluir la certificación DCO:
+
+```bash
+git commit -s -m "Descripcion del cambio"
+```
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo completo y [DCO](DCO)
+para el texto de la certificación.
 
 ## Licencia
 

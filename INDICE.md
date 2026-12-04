@@ -58,3 +58,5 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - [ATTRIBUTION.md](ATTRIBUTION.md)
 - [TRADEMARK.md](TRADEMARK.md)
 - [CREDITS.md](CREDITS.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [DCO](DCO)

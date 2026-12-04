@@ -51,10 +51,12 @@ de los nombres y marcas en [`TRADEMARK.md`](TRADEMARK.md).
 ## Contribuciones
 
 Las contribuciones se aceptan bajo la misma licencia dual. Al enviar una
-contribución aceptas que pueda distribuirse bajo **EUPL-1.2 o
-AGPL-3.0-or-later**, a elección del usuario, y que Ydalgo pueda mantener esa
-doble licencia. Si tu aportación incluye código de terceros, debes indicarlo y
-asegurarte de que su licencia es compatible.
+contribución certificas su origen y la licencias bajo **EUPL-1.2 o
+AGPL-3.0-or-later**, a elección del usuario, mediante el
+[Developer Certificate of Origin (DCO)](DCO). Añade la firma con
+`git commit -s`; el flujo completo está en [CONTRIBUTING.md](CONTRIBUTING.md).
+Si tu aportación incluye código de terceros, debes indicarlo y asegurarte de
+que su licencia es compatible.
 
 ## Garantía
 

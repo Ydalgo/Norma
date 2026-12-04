@@ -16,6 +16,10 @@ y el proyecto usa versionado semantico.
   `LICENSE-EUPL-1.2.txt` y `LICENSE-AGPL-3.0.txt`.
 - `LICENSING.md`, `NOTICE`, `ATTRIBUTION.md` y `TRADEMARK.md` con la elección de
   licencia, la atribución y la política de marcas.
+- `CONTRIBUTING.md` y `DCO` (Developer Certificate of Origin 1.1) para aceptar
+  contribuciones bajo la licencia dual sin CLA.
+- Verificación automática de la firma DCO en pull requests y script
+  `scripts/verificar_dco.py`.
 
 ### Cambiado
 
