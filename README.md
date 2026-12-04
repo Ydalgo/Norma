@@ -4,6 +4,10 @@
 
 Estandar universal y propio de ingenieria de software para iniciar proyectos, unificar criterios y verificar el trabajo de personas y agentes de IA con el minimo gasto de tokens.
 
+[![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
+[![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
+
 ## Que es
 
 NORMA combina dos piezas complementarias:
@@ -27,6 +31,9 @@ El principio de diseno es claro: **los tokens se usan para razonar, no para ejec
 - `VERIFICACION/`: catalogo de pruebas, baterias y criterios de aceptacion.
 - `NORMA/`: herramienta Python (CLI + MCP) con el esquema de salida determinista v1.
 - `docs/`: roadmap, auditoria de seguridad, ideas de diseno y plantillas.
+- `CREDITS.md`: creditos y agradecimientos del proyecto.
+- `LICENSING.md`: licencia dual EUPL-1.2 / AGPL-3.0 y comparacion.
+- `ATTRIBUTION.md`, `NOTICE` y `TRADEMARK.md`: atribucion, avisos y marcas.
 
 ## Inicio rapido
 
@@ -117,11 +124,55 @@ La capa admite glosario, estructuras y criterios propios sin modificar el modelo
 
 - Fase 0 (fundacion): completada.
 - Fase 1 (contenido semilla): completada.
-- Fase 2 (funciones de normas): completada, con 13 comandos, MCP, API formal, personalizacion y medicion de tokens.
-- Fase 3 (adopcion): en curso.
+- Fase 2 (funciones de normas): completada, con 15 acciones de CLI, MCP, API formal, personalizacion y medicion de tokens.
+- Fase 2.1 (coherencia y pruebas): en curso.
+- Fase 3 (adopcion): iniciada; repositorio publicado y pendiente el primer proyecto real.
 
 Consulta el [roadmap](docs/ROADMAP.md) y la [auditoria de seguridad](docs/AUDITORIA_SEGURIDAD.md).
 
 ## Licencia
 
-GNU Affero General Public License v3.0. Consulta [LICENSE](LICENSE).
+NORMA se distribuye bajo **licencia dual**. El usuario puede elegir, para cada
+uso, una de estas dos licencias de software libre:
+
+- **EUPL-1.2** — Licencia Pública de la Unión Europea. Texto oficial en español,
+  compatible con GPLv3/AGPLv3 y sin cláusula de red.
+- **AGPL-3.0-or-later** — GNU Affero General Public License v3.0 o posterior.
+  Añade la cláusula de red: quien ofrezca una versión modificada como servicio
+  debe ofrecer su código fuente a los usuarios.
+
+Ambas son *copyleft*: los derivados distribuidos deben mantener la licencia y
+publicar su código fuente. La diferencia práctica es la protección frente al
+SaaS. El proyecto es y será siempre OpenSource.
+
+Consulta [LICENSING.md](LICENSING.md) para la comparación y la elección, y los
+textos completos en [LICENSE-EUPL-1.2.txt](LICENSE-EUPL-1.2.txt) y
+[LICENSE-AGPL-3.0.txt](LICENSE-AGPL-3.0.txt). La atribución se detalla en
+[ATTRIBUTION.md](ATTRIBUTION.md) y [NOTICE](NOTICE); el uso de nombres y marcas,
+en [TRADEMARK.md](TRADEMARK.md).
+
+[![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+
+## Créditos y agradecimientos
+
+Este proyecto se ha construido y evolucionado con desarrollo asistido por IA.
+Las herramientas y modelos principales han sido:
+
+| Herramienta / modelo | Aporte |
+|---|---|
+| **OpenCode** | Arnés de desarrollo agéntico utilizado para construir, verificar y publicar el proyecto. |
+| **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
+| **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
+
+El diseño, las decisiones y la responsabilidad del proyecto corresponden a **Ydalgo**.
+Consulta [CREDITS.md](CREDITS.md) para el detalle.
+
+## Invítame a un café
+
+NORMA es software libre (EUPL-1.2 o AGPL-3.0), local y sin telemetría. Si el proyecto te resulta
+útil y quieres apoyar de forma voluntaria su desarrollo y las pruebas, puedes
+invitarme a un café:
+
+[![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
+
+[![Volver arriba](https://img.shields.io/badge/%E2%AC%86%EF%B8%8F%20Volver%20arriba-Inicio-555555)](#norma)

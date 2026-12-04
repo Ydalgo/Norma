@@ -54,3 +54,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - [AGENTS.md](AGENTS.md)
 - [SIVP.md](SIVP.md)
 - [CHECKLIST.md](CHECKLIST.md)
+- [LICENSING.md](LICENSING.md)
+- [ATTRIBUTION.md](ATTRIBUTION.md)
+- [TRADEMARK.md](TRADEMARK.md)
+- [CREDITS.md](CREDITS.md)

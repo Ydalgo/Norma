@@ -190,6 +190,34 @@ La prosa se redacta en castellano. Los términos técnicos se consideran de uso 
 - **Uso en prosa:** Se mantiene en inglés.
 - **Uso como identificador:** Se emplea como nombre de la versión.
 
+### Licencia dual
+
+- **Categoría:** Término legal.
+- **Definición:** Modelo por el que el licenciatario puede elegir, para cada uso, una de dos licencias de software libre.
+- **Uso en prosa:** «NORMA usa licencia dual EUPL-1.2 / AGPL-3.0».
+- **Uso como identificador:** `AGPL-3.0-or-later OR EUPL-1.2`.
+
+### EUPL-1.2
+
+- **Categoría:** Término legal.
+- **Definición:** Licencia Pública de la Unión Europea v. 1.2, copyleft, con texto oficial en español y sin cláusula de red.
+- **Uso en prosa:** Se escribe `EUPL-1.2`.
+- **Uso como identificador:** `EUPL-1.2`.
+
+### AGPL-3.0
+
+- **Categoría:** Término legal.
+- **Definición:** GNU Affero General Public License v3.0 o posterior; añade a la GPLv3 la cláusula de red de la sección 13.
+- **Uso en prosa:** Se escribe `AGPL-3.0-or-later` o «AGPL-3.0».
+- **Uso como identificador:** `AGPL-3.0-or-later`.
+
+### Atribución
+
+- **Categoría:** Término legal.
+- **Definición:** Reconocimiento del autor y del origen de una obra, mediante avisos de copyright, `NOTICE` y mención de las modificaciones.
+- **Uso en prosa:** «Conservar la atribución de Ydalgo».
+- **Uso como identificador:** `ATTRIBUTION.md`.
+
 ### Sprint
 
 - **Categoría:** Término técnico.

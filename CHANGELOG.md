@@ -7,9 +7,22 @@ y el proyecto usa versionado semantico.
 
 ## [Unreleased]
 
+### Añadido
+
+- Sección de licencia, créditos e invitación a un café en el README.
+- `CREDITS.md` y `.github/FUNDING.yml`.
+- Metadatos de autor, licencia y URLs en `pyproject.toml`.
+- Licencia dual **EUPL-1.2 / AGPL-3.0-or-later**, con los textos oficiales en
+  `LICENSE-EUPL-1.2.txt` y `LICENSE-AGPL-3.0.txt`.
+- `LICENSING.md`, `NOTICE`, `ATTRIBUTION.md` y `TRADEMARK.md` con la elección de
+  licencia, la atribución y la política de marcas.
+
 ### Cambiado
 
 - Roadmap actualizado con las fases 2.1 (coherencia y pruebas), 3 (adopcion) y 4 (consolidacion).
+- Recuento de comandos sincronizado con las 15 acciones reales.
+- `LICENSE`, README, `CREDITS.md`, `NORMA/README.md` y metadatos del paquete
+  actualizados a la licencia dual.
 
 ## [0.1.0] - 2026-12-04
 

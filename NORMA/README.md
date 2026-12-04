@@ -7,8 +7,8 @@ deterministas para que el agente gaste tokens razonando, no inspeccionando.
 
 ## Estado
 
-Fase 2 completada: esquema de salida v1, 13 comandos, servidor MCP, API formal,
-personalizacion por proyecto y medicion de tokens. Siguiente fase: adopcion.
+Fase 2 completada: esquema de salida v1, 15 acciones de CLI, servidor MCP, API formal,
+personalizacion por proyecto y medicion de tokens. Fase 2.1 en curso: coherencia y pruebas.
 
 ## Instalacion
 
@@ -88,6 +88,18 @@ Herramientas disponibles: `cambios`, `contexto`, `verificar`, `auditar_documenta
 - `renombrar` valida que origen y destino permanezcan dentro del proyecto.
 - Para `git`/`gh` contra GitHub se recomienda
   [GitHub Token Manager](https://github.com/Ydalgo/GitHub-Token-Manager).
+
+## Licencia y créditos
+
+NORMA se distribuye bajo **licencia dual EUPL-1.2 o AGPL-3.0-or-later**.
+Consulta [LICENSING.md](../LICENSING.md), [ATTRIBUTION.md](../ATTRIBUTION.md)
+y [TRADEMARK.md](../TRADEMARK.md).
+
+Desarrollo asistido por IA con **OpenCode**, **Flint40b Free** y
+**DeepSeekV4.1 Flash Free**. Consulta [CREDITS.md](../CREDITS.md) y el
+[README principal](../README.md).
+
+[![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
 
 ## Documentos relacionados
 

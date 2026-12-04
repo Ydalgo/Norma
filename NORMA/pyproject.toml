@@ -2,11 +2,26 @@
 name = "norma"
 version = "0.1.0"
 description = "Herramientas de eficiencia y verificacion para agentes de desarrollo"
+readme = "README.md"
 requires-python = ">=3.9"
+authors = [{ name = "Ydalgo" }]
+license = { text = "AGPL-3.0-or-later OR EUPL-1.2" }
+classifiers = [
+    "License :: OSI Approved :: European Union Public Licence 1.2 (EUPL 1.2)",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+]
+
+[project.urls]
+Homepage = "https://github.com/Ydalgo/Norma"
+Repository = "https://github.com/Ydalgo/Norma"
+Issues = "https://github.com/Ydalgo/Norma/issues"
 
 [project.scripts]
 norma = "norma.cli:main"
 norma-mcp = "norma.mcp.server:run_server"
+
+[tool.setuptools]
+license-files = ["../LICENSE", "../LICENSE-*.txt", "../NOTICE"]
 
 [build-system]
 requires = ["setuptools>=61"]
