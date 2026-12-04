@@ -23,8 +23,8 @@ y el proyecto usa versionado semantico.
 - Recuento de comandos sincronizado con las 15 acciones reales.
 - `LICENSE`, README, `CREDITS.md`, `NORMA/README.md` y metadatos del paquete
   actualizados a la licencia dual.
-- Badges de licencia, estado y café repetidos al pie del README, antes de
-  «Volver arriba».
+- Badges de licencia y estado repetidos al pie del README, con «Volver arriba»
+  justo al lado.
 
 ## [0.1.0] - 2026-12-04
 
