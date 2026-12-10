@@ -16,6 +16,16 @@ y el proyecto usa versionado semantico.
   hay preset configurado; las cabeceras SPDX de `adoptar` adoptan la expresión
   `EUPL-1.2 OR AGPL-3.0-only`. El preset clásico `dual-eupl-agpl` sigue
   disponible. Pruebas: 28 tests.
+- Migración documental del primer proyecto real (Fase 3): PR
+  [Ydalgo/GitHub-Token-Manager#2](https://github.com/Ydalgo/GitHub-Token-Manager/pull/2)
+  mueve la documentación de GTM a las zonas (`UNIVERSALES/`, `PROCEDIMIENTOS/`,
+  `VERIFICACION/`, obligatorios de raíz, `docs/ROADMAP.md`) y activa
+  `.github/workflows/verificar.yml`; `norma auditar documentacion` sobre GTM
+  pasa de 16 fallidos a 21/21 ok y la suite de GTM sigue 106/106. Hallazgo: el
+  auditor de seguridad marca los identificadores `token`/`secret` como secretos
+  en un gestor de tokens (~90 falsos positivos); en GTM la auditoría de
+  seguridad queda asesora y bloquea el escaneo de patrones reales — refinado
+  del auditor pendiente en NORMA. Commit `330f030` con DCO; pendiente de merge.
 - Sección de licencia, créditos e invitación a un café en el README.
 - `CREDITS.md` y `.github/FUNDING.yml`.
 - Metadatos de autor, licencia y URLs en `pyproject.toml`.
