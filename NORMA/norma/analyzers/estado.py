@@ -3,6 +3,7 @@
 
 """Analizador de estado del repositorio para DevTools."""
 
+import json
 from pathlib import Path
 
 from ..core.git import run_git as _run_git
@@ -77,5 +78,8 @@ def estado(repo: str = ".") -> dict:
         estado="incidencias" if incidencias else "ok",
         resumen=_resumen(total, advertencias=len(sin_agregar)),
         incidencias=incidencias,
-        evidencia=f"git: {rama}",
+        evidencia=json.dumps(
+            {"rama": rama, "cambios": cambios, "sin_agregar": sin_agregar},
+            ensure_ascii=False,
+        ),
     )

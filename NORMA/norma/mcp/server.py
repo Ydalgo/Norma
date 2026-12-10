@@ -10,25 +10,24 @@ permitiendo que agentes como Antigravity y Codex consuman `norma` de forma nativ
 import json
 import sys
 
+from ..adoptar import adoptar
+from ..analyzers.changes import analyze
+from ..analyzers.diagnostico import diagnosticar
+from ..analyzers.documentation import auditar_documentacion
+from ..analyzers.estado import estado
+from ..analyzers.security import auditar_seguridad
+from ..comparar import comparar
 from ..contexto import generar_contexto
 from ..core.output import build_result, compactar
-from ..personalizar import personalizar
-from ..comparar import comparar
 from ..documentar import documentar
-from ..runners.entrega import preparar_entrega
-from ..analyzers.estado import estado
-from ..generadores.documento import generar_documento
-from ..analyzers.changes import analyze
-from ..analyzers.documentation import auditar_documentacion
-from ..analyzers.diagnostico import diagnosticar
-from ..analyzers.security import auditar_seguridad
-from ..renombrar import renombrar
-from ..runners.baterias import ejecutar_bateria
-from ..verificar import verificar
-from ..tokens import medir_tokens
-from ..licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
 from ..estructura import aplicar_estructura
-from ..adoptar import adoptar
+from ..generadores.documento import generar_documento
+from ..licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
+from ..personalizar import personalizar
+from ..runners.baterias import ejecutar_bateria
+from ..runners.entrega import preparar_entrega
+from ..tokens import medir_tokens
+from ..verificar import verificar
 
 SERVER_INFO = {"name": "norma", "version": "0.1.0"}
 PROTOCOL_VERSION = "2024-11-05"
@@ -244,6 +243,21 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
     if name == "estructura":
         if args.get("accion", "aplicar") == "aplicar":
             return aplicar_estructura(args.get("repo", "."), force=bool(args.get("force", False)))
+        return build_result(
+            tipo="error",
+            estado="error",
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+            incidencias=[
+                {
+                    "identificador": "MCP-003",
+                    "tipo": "error",
+                    "severidad": "error",
+                    "referencia": "estructura",
+                    "detalle": "accion no soportada; usa aplicar",
+                }
+            ],
+            evidencia="estructura",
+        )
     if name == "tokens":
         return medir_tokens(args.get("repo", "."), args.get("operacion", "contexto"))
     if name == "adoptar":
@@ -295,7 +309,8 @@ def _handle(request: dict) -> dict:
             "id": rid,
             "result": {
                 "content": [{"type": "text", "text": json.dumps(resultado)}],
-                "isError": resultado.get("estado") == "error",
+                "isError": resultado.get("estado") == "error"
+                or resultado.get("resumen", {}).get("fallidos", 0) > 0,
             },
         }
     if method == "ping":
@@ -313,6 +328,8 @@ def run_server() -> int:
         try:
             mensaje = json.loads(linea)
         except json.JSONDecodeError:
+            continue
+        if not isinstance(mensaje, dict):
             continue
         if mensaje.get("method") in ("shutdown", "exit"):
             break

@@ -3,9 +3,9 @@
 
 """Preparador de entrega para DevTools."""
 
-from ..core.output import build_result
 from ..analyzers.documentation import auditar_documentacion
 from ..analyzers.security import auditar_seguridad
+from ..core.output import build_result
 from ..verificar import verificar
 
 TIPO = "preparacion"

@@ -37,7 +37,7 @@ def _tokens_baseline(root: Path, operacion: str) -> int:
                     continue
                 try:
                     total += len((root / f).read_bytes())
-                except Exception:
+                except OSError:
                     total += len(f.encode("utf-8"))
         return max(1, int(total / 4))
     return 200

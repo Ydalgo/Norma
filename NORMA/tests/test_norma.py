@@ -9,23 +9,25 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from norma.cli import _codigo_salida, main as cli_main
-from norma.core.output import build_result, compactar, emit
-from norma.renombrar import renombrar
-from norma.analyzers.security import auditar_seguridad
-from norma.analyzers.documentation import OBLIGATORIOS_BASICOS, auditar_documentacion
-from norma.core.config import guardar_config, leer_config, nivel_estructura
+from norma.adoptar import adoptar
 from norma.analyzers.diagnostico import diagnosticar
+from norma.analyzers.documentation import OBLIGATORIOS_BASICOS, auditar_documentacion
+from norma.analyzers.security import auditar_seguridad
+from norma.cli import _codigo_salida
+from norma.cli import main as cli_main
 from norma.contexto import generar_contexto
+from norma.core.config import guardar_config, leer_config, nivel_estructura
+from norma.core.output import build_result, compactar, emit
+from norma.estructura import aplicar_estructura
 from norma.generadores.documento import generar_documento
+from norma.licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
+from norma.mcp import server as mcp
 from norma.personalizar import personalizar
+from norma.renombrar import renombrar
 from norma.runners.baterias import ejecutar_bateria
 from norma.tokens import medir_tokens
-from norma.licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
-from norma.estructura import aplicar_estructura
-from norma.adoptar import adoptar
-from norma.mcp import server as mcp
 
 CAMPOS_V1 = {"version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
 CAMPOS_RESUMEN = {"verificados", "superados", "fallidos", "advertencias"}
@@ -549,6 +551,121 @@ class TestPerfilesYConfig(unittest.TestCase):
             self.assertEqual(leer_config(tmp)["licencia"]["preset"], "mit")
             ruta.write_text("{no json", encoding="utf-8")
             self.assertEqual(leer_config(tmp), {})
+
+
+class TestP3ListasSpdxMcpRenombrar(unittest.TestCase):
+    """Regresiones P3: listas en evidencia, SPDX tras shebang/cookie, rutas relativas, MCP y renombrar v1."""
+
+    def test_cambios_y_estado_emiten_listas(self):
+        with _repo_tmp() as tmp:
+            root = Path(tmp)
+            (root / "README.md").write_text("# cambiado\n", encoding="utf-8")
+            (root / "nuevo.txt").write_text("nuevo\n", encoding="utf-8")
+            from norma.analyzers.changes import analyze
+            from norma.analyzers.estado import estado
+
+            ev_cambios = json.loads(analyze(tmp)["evidencia"])
+            self.assertIn("README.md", ev_cambios["modificados"])
+            self.assertIn("nuevo.txt", ev_cambios["modificados"])
+            ev_estado = json.loads(estado(tmp)["evidencia"])
+            self.assertIn("rama", ev_estado)
+            self.assertIn("README.md", ev_estado["cambios"])
+            self.assertIn("nuevo.txt", ev_estado["sin_agregar"])
+
+    def test_adoptar_spdx_tras_shebang_y_cookie(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "tool.py"
+            script.write_text("#!/usr/bin/env python3\nprint('x')\n", encoding="utf-8")
+            cookie = root / "cook.py"
+            cookie.write_text("# -*- coding: utf-8 -*-\nprint('y')\n", encoding="utf-8")
+            adoptar(tmp)
+            lineas = script.read_text(encoding="utf-8").splitlines()
+            self.assertTrue(lineas[0].startswith("#!"))
+            self.assertIn("SPDX-FileCopyrightText", lineas[1])
+            self.assertIn("SPDX-License-Identifier", lineas[2])
+            compile(script.read_text(encoding="utf-8"), "tool.py", "exec")
+            lineas2 = cookie.read_text(encoding="utf-8").splitlines()
+            self.assertIn("coding:", lineas2[0])
+            self.assertIn("SPDX-FileCopyrightText", lineas2[1])
+            self.assertIn("SPDX-License-Identifier", lineas2[2])
+
+    def test_seguridad_referencia_relativa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clave = "AKIA" + "IOSFODNN7EXAMPLE"
+            (Path(tmp) / "bad.py").write_text(f"c = '{clave}'\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            errores = [i for i in r["incidencias"] if i["severidad"] == "error"]
+            self.assertEqual([i["referencia"] for i in errores], ["bad.py"])
+
+    def test_mcp_estructura_accion_invalida_e_iserror(self):
+        resp = mcp._handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": "estructura", "arguments": {"accion": "listar", "repo": "."}},
+            }
+        )
+        datos = json.loads(resp["result"]["content"][0]["text"])
+        self.assertTrue(resp["result"]["isError"])
+        self.assertEqual(datos["incidencias"][0]["identificador"], "MCP-003")
+        with tempfile.TemporaryDirectory() as tmp:
+            clave = "AKIA" + "IOSFODNN7EXAMPLE"
+            (Path(tmp) / "bad.py").write_text(f"c = '{clave}'\n", encoding="utf-8")
+            resp2 = mcp._handle(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {"name": "auditar_seguridad", "arguments": {"repo": tmp}},
+                }
+            )
+            datos2 = json.loads(resp2["result"]["content"][0]["text"])
+            self.assertEqual(datos2["resumen"]["fallidos"], 1)
+            self.assertTrue(resp2["result"]["isError"])
+
+    def test_mcp_run_server_tolera_no_objetos(self):
+        entrada = io.StringIO('["no objeto"]\n{"jsonrpc": "2.0", "id": 7, "method": "tools/list"}\n')
+        salida = io.StringIO()
+        with patch("sys.stdin", entrada), contextlib.redirect_stdout(salida):
+            codigo = mcp.run_server()
+        self.assertEqual(codigo, 0)
+        self.assertIn('"id": 7', salida.getvalue())
+
+    def test_renombrar_fichero_y_referencias_globales(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "viejo.md").write_text("# Viejo\n", encoding="utf-8")
+            (root / "ref.md").write_text("ver [x](docs/viejo.md)\n", encoding="utf-8")
+            informe = renombrar(tmp, [{"anterior": "docs/viejo.md", "nuevo": "docs/nuevo.md"}])
+            self.assertTrue(informe["renombres"][0]["aplicado"])
+            self.assertFalse((root / "docs" / "viejo.md").exists())
+            self.assertTrue((root / "docs" / "nuevo.md").exists())
+            self.assertIn("docs/nuevo.md", (root / "ref.md").read_text(encoding="utf-8"))
+
+    def test_renombrar_cli_esquema_v1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.txt").write_text("hola\n", encoding="utf-8")
+            mapa = root / "mapa.json"
+            mapa.write_text(json.dumps([{"anterior": "a.txt", "nuevo": "b.txt"}]), encoding="utf-8")
+            salida = io.StringIO()
+            with contextlib.redirect_stdout(salida):
+                codigo = cli_main(["renombrar", "--map", str(mapa), "--root", tmp])
+            datos = json.loads(salida.getvalue())
+            self.assertEqual(codigo, 0)
+            self.assertEqual(datos["version"], 1)
+            self.assertEqual(datos["tipo"], "renombrado")
+            self.assertEqual(datos["resumen"]["superados"], 1)
+            mapa.write_text(json.dumps([{"anterior": "no.txt", "nuevo": "x.txt"}]), encoding="utf-8")
+            salida2 = io.StringIO()
+            with contextlib.redirect_stdout(salida2):
+                codigo2 = cli_main(["renombrar", "--map", str(mapa), "--root", tmp])
+            datos2 = json.loads(salida2.getvalue())
+            self.assertEqual(codigo2, 1)
+            self.assertEqual(datos2["resumen"]["fallidos"], 1)
 
 
 if __name__ == "__main__":

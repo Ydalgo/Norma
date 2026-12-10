@@ -3,7 +3,6 @@
 """Estructura estandar de git y GitHub para proyectos que adoptan el estandar."""
 
 import json
-import shutil
 from datetime import date
 from pathlib import Path
 
@@ -126,12 +125,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           fetch-depth: 0
 
       - name: Configurar Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
         with:
           python-version: "3.12"
 
@@ -283,7 +282,7 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
     config["estructura"].update(
         {"nivel": "basica", "aplicada": date.today().isoformat()}
     )
-    ruta_config = _guardar_config(root, config)
+    _guardar_config(root, config)
 
     total = len(archivos) + 1
     return build_result(
@@ -306,7 +305,7 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
             for i, nombre in enumerate(omitidos)
         ],
         evidencia=json.dumps(
-            {"nivel": "basica", "creados": creados, "omitidos": omitidos, "config": str(ruta_config)},
+            {"nivel": "basica", "creados": creados, "omitidos": omitidos, "config": ".norma/config.json"},
             ensure_ascii=False,
         ),
     )

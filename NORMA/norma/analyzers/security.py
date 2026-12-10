@@ -125,7 +125,7 @@ def auditar_seguridad(root: str = ".") -> dict:
                         "identificador": f"SEC-{len(incidencias) + 1:03d}",
                         "tipo": TIPO,
                         "severidad": "error" if es_error else "advertencia",
-                        "referencia": str(ruta),
+                        "referencia": rel,
                         "detalle": f"se detecto un secreto ({nombre_patron}) en la linea {linea}; valor redactado",
                     }
                 )
@@ -139,7 +139,7 @@ def auditar_seguridad(root: str = ".") -> dict:
                             "identificador": f"SEC-{len(incidencias) + 1:03d}",
                             "tipo": TIPO,
                             "severidad": "advertencia",
-                            "referencia": str(ruta),
+                            "referencia": rel,
                             "detalle": f"criptografia clasica debil (pre-postcuantica): {coincidencia.group(0)[:60]}",
                         }
                     )
@@ -152,7 +152,7 @@ def auditar_seguridad(root: str = ".") -> dict:
                         "identificador": f"SEC-{len(incidencias) + 1:03d}",
                         "tipo": TIPO,
                         "severidad": "advertencia",
-                        "referencia": str(ruta),
+                        "referencia": rel,
                         "detalle": f"URL http:// sin TLS (transmision no cifrada): {coincidencia.group(0)[:60]}",
                     }
                 )

@@ -3,7 +3,6 @@
 
 """Motor de renombrado masivo de rutas para DevTools."""
 
-import json
 import os
 import shutil
 from pathlib import Path
@@ -52,7 +51,7 @@ def _dentro_de(root: Path, candidato: Path) -> bool:
 
 
 def renombrar(root, operaciones, dry_run: bool = False) -> dict:
-    """Aplica renombres de ruta y recodifica referencias en archivos de texto."""
+    """Aplica renombres de ficheros o directorios y recodifica referencias en todo el proyecto."""
 
     root = Path(root)
     raiz = root.resolve()
@@ -79,31 +78,34 @@ def renombrar(root, operaciones, dry_run: bool = False) -> dict:
                 }
             )
             continue
-        if not origen.is_dir():
-            informe["renombres"].append({"anterior": anterior, "nuevo": nuevo, "aplicado": False})
+        if not origen.exists():
+            informe["renombres"].append(
+                {"anterior": anterior, "nuevo": nuevo, "aplicado": False, "motivo": "origen no encontrado"}
+            )
             continue
 
-        bloqueado = _es_ancestro(modulo_actual, origen)
-        if bloqueado:
-            if not dry_run:
-                destino = root / nuevo
-                destino.parent.mkdir(parents=True, exist_ok=True)
+        es_dir = origen.is_dir()
+
+        # Recodificar referencias en todo el proyecto, antes del movimiento.
+        for ruta in _archivos_texto(raiz):
+            if ruta.resolve() == origen.resolve():
+                continue
+            contenido = ruta.read_text(encoding="utf-8", errors="ignore")
+            nuevo_contenido = contenido.replace(anterior, nuevo)
+            if nuevo_contenido != contenido:
+                if not dry_run:
+                    ruta.write_text(nuevo_contenido, encoding="utf-8")
+                informe["archivos_actualizados"].append(str(ruta))
+
+        if not dry_run:
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            if es_dir and _es_ancestro(modulo_actual, origen):
                 shutil.copytree(origen, destino)
                 shutil.rmtree(origen)
-            informe["renombres"].append(
-                {"anterior": anterior, "nuevo": nuevo, "aplicado": True, "via": "copia-eliminacion"}
-            )
-        else:
-            for ruta in _archivos_texto(origen):
-                contenido = ruta.read_text(encoding="utf-8", errors="ignore")
-                nuevo_contenido = contenido.replace(anterior, nuevo)
-                if nuevo_contenido != contenido and not dry_run:
-                    ruta.write_text(nuevo_contenido, encoding="utf-8")
-                    informe["archivos_actualizados"].append(str(ruta))
-            if not dry_run:
-                destino = root / nuevo
-                destino.parent.mkdir(parents=True, exist_ok=True)
+            elif es_dir:
                 os.rename(origen, destino)
-            informe["renombres"].append({"anterior": anterior, "nuevo": nuevo, "aplicado": True})
+            else:
+                shutil.move(str(origen), str(destino))
+        informe["renombres"].append({"anterior": anterior, "nuevo": nuevo, "aplicado": True})
 
     return informe

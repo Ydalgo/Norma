@@ -63,7 +63,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 - `estado` permitido: `ok`, `incidencias`, `error`.
 - `severidad` permitido: `error`, `advertencia`.
 - Prefijos de identificador por familia: GIT, DOC, SEC, EST, ERR, BAT, GEN, CMP, ENT, PER, TOK, LIC, EST, MCP, ADP, CTX.
-- Exit codes: `0` para `ok`/`incidencias` sin fallidos; `1` para `error` o cuando `resumen.fallidos > 0`; `2` para uso incorrecto de la CLI (argumentos invalidos). `renombrar` devuelve `0` salvo error de lectura del mapa.
+- Exit codes: `0` para `ok`/`incidencias` sin fallidos; `1` para `error` o cuando `resumen.fallidos > 0`; `2` para uso incorrecto de la CLI (argumentos invalidos). `renombrar` (solo CLI) emite el envelope v1 de tipo `renombrado` y sale con `1` si alguna operación no se aplica o si el mapa no se puede leer.
 - Modo por defecto `vibecoding`: si una salida supera 20 incidencias, se emiten las 20 primeras y la `evidencia` incluye `resumen_compacto` (total, mostradas y grupos por detalle normalizado con cantidades y ejemplos); `tipo`, `estado` y `resumen` no cambian. `--modo governance` emite la lista completa. El servidor MCP aplica siempre la compactacion `vibecoding`.
 - La auditoria documental aplica el perfil segun `estructura.nivel` en `.norma/config.json`: `basica` exige 12 documentos obligatorios; `completa` (o ausente/desconocido) exige los 21.
 

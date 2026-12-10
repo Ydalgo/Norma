@@ -3,6 +3,8 @@
 
 """Personalizador de capas por proyecto para DevTools."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 from .core.config import guardar_config, leer_config
@@ -11,7 +13,7 @@ from .core.output import build_result
 TIPO = "personalizacion"
 
 
-def personalizar(proyecto: str, repo: str = ".", config: dict = None) -> dict:
+def personalizar(proyecto: str, repo: str = ".", config: dict | None = None) -> dict:
     root = Path(repo).resolve()
 
     def _error(identificador: str, referencia: str, detalle: str) -> dict:
@@ -46,12 +48,12 @@ def personalizar(proyecto: str, repo: str = ".", config: dict = None) -> dict:
     datos["estructuras"] = (config or {}).get("estructuras") or existentes.get("estructuras") or []
     datos["criterios"] = (config or {}).get("criterios") or existentes.get("criterios") or []
 
-    config_path = guardar_config(root, datos)
+    guardar_config(root, datos)
 
     return build_result(
         tipo=TIPO,
         estado="ok",
         resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
         incidencias=[],
-        evidencia=str(config_path),
+        evidencia=".norma/config.json",
     )

@@ -133,6 +133,16 @@ y el proyecto usa versionado semantico.
   Módulo único de configuración (`norma/core/config.py`: `leer_config`,
   `guardar_config`, `nivel_estructura`) usado por licencias, estructura,
   adoptar, seguridad y personalizar. Suite ampliada a 51 pruebas.
+- Paquete P3 de la auditoría completa: `cambios` y `estado` emiten sus listas
+  calculadas en la evidencia; `adoptar` inserta el SPDX tras el shebang y la
+  cookie de encoding (y solo detecta cabecera en las primeras líneas); las
+  salidas usan rutas relativas al repositorio; el MCP marca `isError` también
+  ante fallidos, tolera mensajes no-objeto y responde `MCP-003` ante acciones
+  no soportadas; `renombrar` renombra también ficheros, recodifica
+  referencias en todo el proyecto y emite esquema v1 con exit code según las
+  operaciones fallidas. Lint con ruff en el CI propio (0 errores tras corregir
+  23 hallazgos) y acciones fijadas por SHA en el workflow propio y en la
+  plantilla de `estructura`. Suite ampliada a 58 pruebas.
 
 ### Cambiado
 

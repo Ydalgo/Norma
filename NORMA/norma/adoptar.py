@@ -12,12 +12,12 @@ import json
 from datetime import date
 from pathlib import Path
 
+from .analyzers.documentation import auditar_documentacion
+from .analyzers.security import auditar_seguridad
 from .core.config import leer_config
 from .core.output import build_result
 from .estructura import aplicar_estructura
-from .licencias import aplicar_licencia, PRESETS, PRESET_POR_DEFECTO
-from .analyzers.documentation import auditar_documentacion
-from .analyzers.security import auditar_seguridad
+from .licencias import PRESET_POR_DEFECTO, PRESETS, aplicar_licencia
 
 TIPO = "adopcion"
 
@@ -51,7 +51,8 @@ def _python_sin_spdx(root: Path) -> list:
             contenido = ruta.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        if "SPDX-License-Identifier" not in contenido:
+        cabecera = contenido.splitlines()[:5]
+        if not any("SPDX-License-Identifier" in linea for linea in cabecera):
             faltan.append(ruta)
     return faltan
 
@@ -102,10 +103,16 @@ def _aplicar(root: Path, plan: list, config: dict, dry_run: bool, force: bool) -
             item["estado"] = "aplicado"
         elif acc == "spdx":
             ruta = root / item["detalle"]
-            with ruta.open("r+", encoding="utf-8") as fh:
-                contenido = fh.read()
-                fh.seek(0)
-                fh.write(spdx + contenido)
+            lineas = ruta.read_text(encoding="utf-8").splitlines(keepends=True)
+            idx = 0
+            if lineas and lineas[0].startswith("#!"):
+                idx = 1
+            while idx < len(lineas) and idx < 2 and ("coding:" in lineas[idx] or "coding=" in lineas[idx]):
+                idx += 1
+            ruta.write_text(
+                "".join(lineas[:idx]) + spdx + "".join(lineas[idx:]),
+                encoding="utf-8",
+            )
             item["estado"] = "aplicado"
         elif acc == "aplicar-licencia":
             aplicar_licencia(preset, str(root), force=force)

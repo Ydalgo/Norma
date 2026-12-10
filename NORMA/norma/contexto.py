@@ -70,7 +70,7 @@ def _comandos(root: Path):
 
         datos = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
         scripts = list(datos.get("project", {}).get("scripts", {}).keys())
-    except Exception:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         scripts = []
     return scripts
 

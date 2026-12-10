@@ -381,7 +381,7 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
     )
     if url:
         config["licencia"]["repositorio_url"] = url
-    ruta_config = _guardar_config(root, config)
+    _guardar_config(root, config)
 
     total = len(archivos) + 1
     return build_result(
@@ -404,7 +404,7 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
             for i, nombre in enumerate(omitidos)
         ],
         evidencia=json.dumps(
-            {"preset": preset, "creados": creados, "omitidos": omitidos, "config": str(ruta_config)},
+            {"preset": preset, "creados": creados, "omitidos": omitidos, "config": ".norma/config.json"},
             ensure_ascii=False,
         ),
     )

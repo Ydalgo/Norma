@@ -3,6 +3,8 @@
 
 """Analizador de cambios basico para DevTools."""
 
+import json
+
 from ..core.git import run_git as _run_git
 from ..core.output import build_result
 
@@ -58,5 +60,8 @@ def analyze(repo: str = ".") -> dict:
         estado="ok",
         resumen=_resumen(total),
         incidencias=[],
-        evidencia="informe: analisis de cambios",
+        evidencia=json.dumps(
+            {"modificados": modificados, "anadidos": anadidos, "eliminados": eliminados},
+            ensure_ascii=False,
+        ),
     )

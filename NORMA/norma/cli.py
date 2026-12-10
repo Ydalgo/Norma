@@ -5,25 +5,25 @@ import argparse
 import json
 from pathlib import Path
 
+from .adoptar import adoptar
 from .analyzers.changes import analyze
-from .analyzers.documentation import auditar_documentacion
 from .analyzers.diagnostico import diagnosticar
-from .analyzers.security import auditar_seguridad
+from .analyzers.documentation import auditar_documentacion
 from .analyzers.estado import estado
+from .analyzers.security import auditar_seguridad
 from .comparar import comparar
-from .personalizar import personalizar
-from .tokens import medir_tokens
 from .contexto import generar_contexto
-from .generadores.documento import generar_documento
 from .core.output import build_result, compactar, emit
+from .documentar import documentar
+from .estructura import aplicar_estructura
+from .generadores.documento import generar_documento
+from .licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
+from .personalizar import personalizar
 from .renombrar import renombrar
 from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
-from .documentar import documentar
+from .tokens import medir_tokens
 from .verificar import verificar
-from .licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
-from .estructura import aplicar_estructura
-from .adoptar import adoptar
 
 MODOS = ("vibecoding", "governance")
 
@@ -228,8 +228,21 @@ def main(argv=None):
         informe = renombrar(args.root, operaciones, dry_run=args.dry_run)
         if args.out:
             Path(args.out).write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(json.dumps(informe, ensure_ascii=False, indent=2))
-        return 0
+        aplicados = sum(1 for r in informe["renombres"] if r["aplicado"])
+        total_ops = len(informe["renombres"])
+        resultado = build_result(
+            tipo="renombrado",
+            estado="ok" if aplicados == total_ops else "incidencias",
+            resumen={
+                "verificados": total_ops,
+                "superados": aplicados,
+                "fallidos": total_ops - aplicados,
+                "advertencias": 0,
+            },
+            incidencias=[],
+            evidencia=json.dumps(informe, ensure_ascii=False),
+        )
+        return _salida(resultado, args.modo)
 
     if args.comando == "auditar":
         if args.area == "documentacion":
