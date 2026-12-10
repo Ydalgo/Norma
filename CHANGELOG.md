@@ -33,6 +33,13 @@ y el proyecto usa versionado semantico.
   `NORMA/tests/` (24 tests: esquema v1, exit codes, path traversal, auditorías,
   licencia, estructura y MCP) ejecutada en el CI.
 - **Kimi K3** añadido a los créditos como modelo de apoyo en la Fase 2.1.
+- Nueva acción `norma adoptar` (CLI y MCP, 17 herramientas): normaliza un proyecto
+  ya empezado hacia el estándar. Emite un plan determinista en esquema v1
+  (zonas que faltan, `LICENSE`, estructura base, cabeceras SPDX pendientes,
+  README sin licencia), aplica de forma no destructiva salvo `--force`
+  (`--dry-run` para previsualizar) y re-ejecuta las auditorías mostrando el
+  delta antes/después. Probado en dry-run sobre una copia de GitHub Token
+  Manager: plan de 62 puntos detectado sin modificar nada.
 - La sección de autenticación con GitHub documenta las nuevas mecanicas de GTM:
   caducidad de sesión (`GTM_SESSION_TTL`), respaldo local doble append-only
   (`gtm backup`, ADR-0007), asistente `gtm setup` y App acotada (`gtm app token`).

@@ -15,6 +15,7 @@ from norma.analyzers.security import auditar_seguridad
 from norma.tokens import medir_tokens
 from norma.licencias import aplicar_licencia, listar_presets
 from norma.estructura import aplicar_estructura
+from norma.adoptar import adoptar
 from norma.mcp import server as mcp
 
 CAMPOS_V1 = {"version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
@@ -164,11 +165,12 @@ class TestLicenciaYEstructura(unittest.TestCase):
 
 
 class TestMCP(unittest.TestCase):
-    def test_tools_list_16(self):
+    def test_tools_list_17(self):
         resp = mcp._handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         nombres = [t["name"] for t in resp["result"]["tools"]]
-        self.assertEqual(len(nombres), 16)
+        self.assertEqual(len(nombres), 17)
         self.assertIn("tokens", nombres)
+        self.assertIn("adoptar", nombres)
         self.assertNotIn("renombrar", nombres)
 
     def test_tools_call_tokens_invalido(self):
@@ -186,6 +188,41 @@ class TestMCP(unittest.TestCase):
     def test_initialize(self):
         resp = mcp._handle({"jsonrpc": "2.0", "id": 4, "method": "initialize"})
         self.assertEqual(resp["result"]["serverInfo"]["name"], "norma")
+
+
+class TestAdoptar(unittest.TestCase):
+    def _tmp_proyecto(self):
+        tmp = tempfile.TemporaryDirectory()
+        root = Path(tmp.name)
+        (root / "src").mkdir()
+        (root / "src" / "mod.py").write_text("print('hola')\n", encoding="utf-8")
+        (root / "README.md").write_text("# Proyecto viejo\n", encoding="utf-8")
+        return tmp
+
+    def test_dry_run_no_toca_nada(self):
+        with self._tmp_proyecto() as tmp:
+            r = adoptar(tmp, dry_run=True)
+            self.assertEqual(r["tipo"], "adopcion")
+            plan = json.loads(r["evidencia"])["plan"]
+            self.assertTrue(any(i["accion"] == "spdx" for i in plan))
+            self.assertFalse((Path(tmp) / "LICENSE").exists())
+            self.assertFalse((Path(tmp) / "src" / "mod.py").read_text(encoding="utf-8").startswith("# SPDX"))
+
+    def test_aplicar_crea_estructura_licencia_y_spdx(self):
+        with self._tmp_proyecto() as tmp:
+            r = adoptar(tmp, dry_run=False)
+            self.assertIn(r["estado"], ("ok", "incidencias"))
+            self.assertTrue((Path(tmp) / "LICENSE").exists())
+            self.assertTrue((Path(tmp) / ".github" / "workflows" / "verificar.yml").exists())
+            self.assertTrue((Path(tmp) / "src" / "mod.py").read_text(encoding="utf-8").startswith("# SPDX"))
+            self.assertIn("## Licencia", (Path(tmp) / "README.md").read_text(encoding="utf-8"))
+
+    def test_idempotente_segunda_ejecucion(self):
+        with self._tmp_proyecto() as tmp:
+            adoptar(tmp, dry_run=False)
+            r2 = adoptar(tmp, dry_run=True)
+            plan = json.loads(r2["evidencia"])["plan"]
+            self.assertFalse(any(i["accion"] == "spdx" and i["estado"] == "pendiente" for i in plan))
 
 
 if __name__ == "__main__":

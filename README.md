@@ -145,7 +145,7 @@ Los presets de licencia son `dual-eupl-agpl` (estándar por defecto), `agpl-3.0`
 
 - Fase 0 (fundacion): completada.
 - Fase 1 (contenido semilla): completada.
-- Fase 2 (funciones de normas): completada, con 18 acciones de CLI (16 comandos), 16 herramientas MCP, API formal, personalizacion y medicion de tokens.
+- Fase 2 (funciones de normas): completada, con 19 acciones de CLI (17 comandos), 17 herramientas MCP, API formal, personalizacion, medicion de tokens y adopcion de proyectos existentes.
 - Fase 2.1 (coherencia y pruebas): en curso.
 - Fase 3 (adopcion): iniciada; repositorio publicado y pendiente el primer proyecto real.
 

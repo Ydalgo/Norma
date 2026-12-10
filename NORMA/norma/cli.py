@@ -23,6 +23,7 @@ from .documentar import documentar
 from .verificar import verificar
 from .licencias import aplicar_licencia, listar_presets
 from .estructura import aplicar_estructura
+from .adoptar import adoptar
 
 MODOS = ("vibecoding", "governance")
 
@@ -170,6 +171,13 @@ def main(argv=None):
     parser_estructura_aplicar.add_argument("--repo", default=".")
     parser_estructura_aplicar.add_argument("--force", action="store_true")
 
+    parser_adoptar = subparsers.add_parser(
+        "adoptar", help="Normaliza un proyecto ya empezado hacia el estandar NORMA"
+    )
+    parser_adoptar.add_argument("--repo", default=".")
+    parser_adoptar.add_argument("--dry-run", action="store_true")
+    parser_adoptar.add_argument("--force", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.comando == "cambios":
@@ -263,6 +271,11 @@ def main(argv=None):
 
     if args.comando == "estructura" and args.accion == "aplicar":
         resultado = aplicar_estructura(args.repo, force=args.force)
+        print(emit(resultado))
+        return _codigo_salida(resultado)
+
+    if args.comando == "adoptar":
+        resultado = adoptar(args.repo, dry_run=args.dry_run, force=args.force)
         print(emit(resultado))
         return _codigo_salida(resultado)
 

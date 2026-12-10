@@ -28,6 +28,7 @@ from ..verificar import verificar
 from ..tokens import medir_tokens
 from ..licencias import aplicar_licencia, listar_presets
 from ..estructura import aplicar_estructura
+from ..adoptar import adoptar
 
 SERVER_INFO = {"name": "norma", "version": "0.1.0"}
 PROTOCOL_VERSION = "2024-11-05"
@@ -193,6 +194,19 @@ TOOLS = [
             "required": ["repo"],
         },
     },
+    {
+        "name": "adoptar",
+        "description": "Normaliza un proyecto ya empezado hacia el estandar NORMA (plan v1, no destructivo salvo --force).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "default": "."},
+                "dry_run": {"type": "boolean", "default": True},
+                "force": {"type": "boolean", "default": False},
+            },
+            "required": ["repo"],
+        },
+    },
 ]
 
 
@@ -232,6 +246,8 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
             return aplicar_estructura(args.get("repo", "."), force=bool(args.get("force", False)))
     if name == "tokens":
         return medir_tokens(args.get("repo", "."), args.get("operacion", "contexto"))
+    if name == "adoptar":
+        return adoptar(args.get("repo", "."), dry_run=bool(args.get("dry_run", True)), force=bool(args.get("force", False)))
     return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
 
 
