@@ -82,10 +82,10 @@ Patrón a corregir: toda acción devuelve esquema v1 también en error de entrad
 ## 4. Seguridad
 
 ### S1. Falsos positivos masivos del auditor de secretos — ALTA (confirmado en adopción)
-Patrones `api[_-]?key` (la palabra, en cualquier contexto) y `(password|passwd|secret|token)\s*[:=]\s*\S+` (captura anotaciones `token: str`, kwargs, asignaciones de variables). En GTM: ~90 hallazgos, casi todos falsos positivos; el workflow de GTM tuvo que degradar la auditoría a asesora. **Mejora:** exigir formato de secreto real (patrones `ghp_`, `github_pat_`, `gho_`, `AKIA…`, `sk-…`, `BEGIN … PRIVATE KEY`, JWT) o valor citado con longitud/entropía mínima; exclusiones configurables (`tests/`, fixtures); menor severidad en prosa `.md` que en código.
+Patrones `api[_-]?key` (la palabra, en cualquier contexto) y `(password|passwd|secret|token)\s*[:=]\s*\S+` (captura anotaciones con tipo — `token` seguido de `:` y del tipo —, kwargs, asignaciones de variables). En GTM: ~90 hallazgos, casi todos falsos positivos; el workflow de GTM tuvo que degradar la auditoría a asesora. **Mejora:** exigir formato de secreto real (patrones `ghp_`, `github_pat_`, `gho_`, `AKIA…`, `sk-…`, `BEGIN … PRIVATE KEY`, JWT) o valor citado con longitud/entropía mínima; exclusiones configurables (`tests/`, fixtures); menor severidad en prosa `.md` que en código.
 
 ### S2. El detalle de la incidencia incluye el secreto detectado
-`security.py:91` incluye `coincidencia.group(0)[:60]`: un secreto real detectado en CI se imprimiría en los logs del pipeline. **Mejora:** reportar patrón + fichero + línea, nunca el valor (o redactado tipo `token=***`).
+`security.py:91` incluye `coincidencia.group(0)[:60]`: un secreto real detectado en CI se imprimiría en los logs del pipeline. **Mejora:** reportar patrón + fichero + línea, nunca el valor (o redactado con el nombre de la variable y asteriscos).
 
 ### S3. Falsos negativos y divergencia con el workflow
 El auditor no busca `github_pat_`, `gho_`/OAuth tokens, claves privadas PEM ni JWT (el grep del workflow `verificar.yml` sí busca PEM). HTTP plano solo se busca en extensiones de config: `requests.get("http://…")` en `.py` pasa. El patrón de cripto débil `ssl\.PROTOCOL_TLSv1(_2)?\b` también marca `PROTOCOL_TLSv1_2` (TLS 1.2 válido): falso positivo. **Mejora:** fuente única de patrones compartida por auditor y workflow.
