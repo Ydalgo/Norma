@@ -8,7 +8,7 @@ from ..analyzers.documentation import auditar_documentacion
 from ..analyzers.security import auditar_seguridad
 from ..verificar import verificar
 
-TIPO = "entrega"
+TIPO = "preparacion"
 
 
 def preparar_entrega(repo: str = ".") -> dict:

@@ -143,6 +143,17 @@ jobs:
       - name: Auditar seguridad
         run: norma --modo vibecoding auditar seguridad --repo .
 
+      # Patron de formatos sincronizado con norma/analyzers/security.py.
+      # Se excluye tests/ (fixtures falsos de prueba revisados a proposito).
+      - name: Escaneo basico de secretos
+        run: |
+          patron='(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}|-----BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----)'
+          if grep -rInE "$patron" --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=tests .; then
+            echo "Posible secreto detectado en el repositorio"
+            exit 1
+          fi
+          echo "Sin secretos detectados"
+
       - name: Verificar DCO
         if: github.event_name == 'pull_request'
         run: |

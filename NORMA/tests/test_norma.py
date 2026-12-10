@@ -44,15 +44,15 @@ def _repo_tmp():
 
 class TestEsquemaV1(unittest.TestCase):
     def test_build_result_estructura(self):
-        r = build_result("prueba", "ok", {"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0}, [], "ev")
+        r = build_result("contexto", "ok", {"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0}, [], "ev")
         self.assertEqual(set(r), CAMPOS_V1)
         self.assertEqual(r["version"], 1)
         self.assertEqual(set(r["resumen"]), CAMPOS_RESUMEN)
 
     def test_emit_json_valido(self):
-        r = build_result("prueba", "ok", {"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, [], "ev")
+        r = build_result("contexto", "ok", {"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, [], "ev")
         datos = json.loads(emit(r))
-        self.assertEqual(datos["tipo"], "prueba")
+        self.assertEqual(datos["tipo"], "contexto")
 
 
 class TestExitCodes(unittest.TestCase):
@@ -327,6 +327,98 @@ class TestCorreccionesP0(unittest.TestCase):
             self.assertEqual(codigo, 1)
             self.assertEqual(datos["incidencias"][0]["identificador"], "ERR-001")
             self.assertEqual(datos["resumen"]["fallidos"], 1)
+
+
+class TestRefinadoSeguridadYTipos(unittest.TestCase):
+    """Regresiones P1 de la auditoría completa: patrones de formato, exclusiones, TLS y tipos canónicos."""
+
+    def test_falsos_positivos_no_detectados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contenido = (
+                "def f(" + "token: str) -> str:\n"
+                "    token = obtener()\n"
+                "    password = obtener()\n"
+                "    # api_key de ejemplo en comentario\n"
+                "    return token\n"
+            )
+            (Path(tmp) / "app.py").write_text(contenido, encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            self.assertEqual(r["resumen"]["fallidos"], 0)
+            self.assertFalse(any(i["severidad"] == "error" for i in r["incidencias"]))
+
+    def test_formatos_reales_detectados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            falso = "ghp_" + "A" * 25
+            (Path(tmp) / "main.py").write_text(f"clave = '{falso}'\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+            self.assertTrue(any("token de GitHub" in i["detalle"] for i in r["incidencias"]))
+
+    def test_exclusiones_configurables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".norma").mkdir()
+            (root / ".norma" / "config.json").write_text(
+                json.dumps({"seguridad": {"excluir": ["tests/**"]}}), encoding="utf-8"
+            )
+            (root / "tests").mkdir()
+            (root / "tests" / "test_x.py").write_text("c = '" + "ghp_" + "B" * 25 + "'\n", encoding="utf-8")
+            (root / "src").mkdir()
+            clave = "AKIA" + "IOSFODNN7EXAMPLE"
+            (root / "src" / "bad.py").write_text(f"c = '{clave}'\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            errores = [i for i in r["incidencias"] if i["severidad"] == "error"]
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+            self.assertTrue(errores)
+            self.assertTrue(all("bad.py" in i["referencia"] for i in errores))
+
+    def test_asignacion_en_markdown_es_advertencia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "README.md").write_text("password = '" + "secreto123" + "'\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            self.assertEqual(r["resumen"]["fallidos"], 0)
+            self.assertTrue(
+                any(
+                    i["severidad"] == "advertencia" and "credencial asignada" in i["detalle"]
+                    for i in r["incidencias"]
+                )
+            )
+
+    def test_tls_12_no_marca_y_11_si(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contenido = "a = ssl.PROTOCOL_" + "TLSv1_2\n" + "b = ssl.PROTOCOL_" + "TLSv1_1\n"
+            (Path(tmp) / "tls.py").write_text(contenido, encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            debiles = [i for i in r["incidencias"] if "criptografia clasica debil" in i["detalle"]]
+            self.assertEqual(len(debiles), 1)
+
+    def test_pqc_exige_true_y_contenido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".norma").mkdir()
+            (root / ".norma" / "config.json").write_text(
+                json.dumps({"criptografia": {"postcuantica": "false"}}), encoding="utf-8"
+            )
+            r = auditar_seguridad(tmp)
+            self.assertTrue(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            uni = Path(tmp) / "UNIVERSALES"
+            uni.mkdir()
+            (uni / "criptografia.md").write_text("", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            self.assertTrue(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
+
+    def test_validacion_tipos_canonicos(self):
+        resumen_ok = {"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0}
+        with self.assertRaises(ValueError):
+            build_result("inventado", "ok", resumen_ok, [], "ev")
+        with self.assertRaises(ValueError):
+            build_result("contexto", "raro", resumen_ok, [], "ev")
+        with _repo_tmp() as tmp:
+            from norma.runners.entrega import preparar_entrega
+
+            r = preparar_entrega(tmp)
+            self.assertEqual(r["tipo"], "preparacion")
 
 
 if __name__ == "__main__":

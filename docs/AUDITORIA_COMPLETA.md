@@ -2,6 +2,8 @@
 
 > **Correcciones P0 aplicadas el 2026-12-10:** fusión de config en `personalizar` (F1), import de la batería SEGURIDAD y detalle de no implementadas (F2/F3), errores estructurados en CLI y `contexto` con helper git único tolerante a timeout/ausencia (F4), `fallidos=1` en errores (F5), semántica de `resumen` en documental y seguridad (F6/F7), redacción de coincidencias (S2) y guardarraíl anti-sobrescritura en `generar_documento` (F9). Suite: 37 pruebas en verde. Los hallazgos siguientes describen el estado auditado.
 
+> **Correcciones P1 aplicadas el 2026-12-10:** auditor de seguridad refinado — patrones de formato real y credenciales asignadas con valor citado/largo (S1), exclusiones configurables `seguridad.excluir` (S1), severidad de advertencia para asignaciones en prosa `.md` (S1), falso positivo de `PROTOCOL_TLSv1_2` corregido (S3), declaración PQC estricta (S4) — y validación central de tipos/estado/resumen en `build_result` con `preparar entrega` emitiendo `preparacion` (E3). El workflow propio y la plantilla de `estructura` comparten el patrón de escaneo con el auditor. Sobre GTM, las incidencias de seguridad bajan de ~90 a 19 (fixtures de `tests/`, excluibles por config). Suite: 44 pruebas.
+
 ## 1. Alcance y método
 
 Auditoría del estándar y de la herramienta `norma` (`NORMA/norma/`), ejecutada tras la adopción en dos proyectos reales (GTM PR #1 mergeado, PR #2 de migración documental). Método: lectura completa del código, ejecución de las acciones sobre NORMA y sobre GTM, demostraciones dirigidas de los fallos sospechados y contrastación código ↔ documentación (`README.md`, `docs/IDEAS/NORMA_API.md`, `docs/ROADMAP.md`).

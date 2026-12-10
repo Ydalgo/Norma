@@ -4,13 +4,23 @@
 """Auditoria de seguridad para DevTools.
 
 Comprueba:
-1. Secretos en ficheros de texto.
+1. Secretos en ficheros de texto: patrones de formato (claves AWS, tokens de
+   GitHub, claves sk-, claves privadas PEM, JWT) y credenciales asignadas con
+   valor citado o largo. Las coincidencias se redactan (patrón y línea, nunca
+   el valor). En prosa `.md`, las asignaciones son advertencia; los formatos,
+   siempre error.
 2. Criptografia clasica debil en codigo (md5/sha1, TLS 1.0/1.1).
 3. HTTP plano (sin TLS) en ficheros de configuracion e infraestructura.
-4. Declaracion de criptografia postcuantica (UNIVERSALES/criptografia.md o
-   `.norma/config.json` con `criptografia.postcuantica: true`).
+4. Declaracion de criptografia postcuantica (UNIVERSALES/criptografia.md no
+   vacio o `.norma/config.json` con `criptografia.postcuantica: true` JSON).
+5. Rutas excluidas por proyecto en `.norma/config.json`
+   (`seguridad.excluir`: lista de patrones glob sobre la ruta relativa).
+
+El resumen cuenta checks (4): `fallidos` = 1 si el check de errores
+(secretos) falló; `advertencias` = checks de advertencia fallados.
 """
 
+import fnmatch
 import json
 import re
 from pathlib import Path
@@ -20,16 +30,26 @@ from ..core.output import build_result
 TIPO = "seguridad"
 
 _PATRONES_SECRETOS = [
-    ("clave de acceso AWS", re.compile(r"AKIA[0-9A-Z]{16}")),
-    ("clave sk-", re.compile(r"sk-[A-Za-z0-9]{20,}")),
-    ("token ghp_", re.compile(r"ghp_[A-Za-z0-9]{20,}")),
-    ("mencion de api key", re.compile(r"api[_-]?key")),
-    ("asignacion de credencial", re.compile(r"(password|passwd|secret|token)\s*[:=]\s*\S+")),
+    ("clave de acceso AWS", re.compile(r"AKIA[0-9A-Z]{16}"), True),
+    ("clave sk-", re.compile(r"sk-[A-Za-z0-9_-]{20,}"), True),
+    ("token de GitHub", re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"), True),
+    ("token github_pat_", re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), True),
+    ("clave privada PEM", re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"), True),
+    ("JWT", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}"), True),
+    ("api key asignada", re.compile(r"api[_-]?key\s*[:=]\s*['\"][^'\"]{8,}['\"]", re.IGNORECASE), False),
+    (
+        "credencial asignada",
+        re.compile(
+            r"(?:password|passwd|secret|token)\s*[:=]\s*(?:['\"][^'\"]{4,}['\"]|[A-Za-z0-9_\-]{12,})",
+            re.IGNORECASE,
+        ),
+        False,
+    ),
 ]
 
 _PATRONES_CRYPTO_DEBIL = [
     re.compile(r"hashlib\s*\.\s*(md5|sha1)\s*\(", re.IGNORECASE),
-    re.compile(r"ssl\.PROTOCOL_TLSv1(_2)?\b"),
+    re.compile(r"ssl\.PROTOCOL_TLSv1(?:_1)?\b"),
 ]
 
 _PATRON_HTTP_PLANO = re.compile(r"http://(?!localhost\b|127\.0\.0\.1\b)")
@@ -46,45 +66,72 @@ def _es_texto(path: Path) -> bool:
     return path.suffix.lower() in _EXT_TEXTO
 
 
-def _declara_pqc(root: Path) -> bool:
-    if (root / "UNIVERSALES" / "criptografia.md").exists():
-        return True
+def _config(root: Path) -> dict:
     ruta = root / ".norma" / "config.json"
-    if not ruta.exists():
-        return False
+    if not ruta.is_file():
+        return {}
     try:
         datos = json.loads(ruta.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
-        return False
-    if not isinstance(datos, dict):
-        return False
+        return {}
+    return datos if isinstance(datos, dict) else {}
+
+
+def _declara_pqc(root: Path) -> bool:
+    declara = root / "UNIVERSALES" / "criptografia.md"
+    if declara.is_file() and declara.stat().st_size > 0:
+        return True
+    datos = _config(root)
     cripto = datos.get("criptografia") or {}
     seguridad = datos.get("seguridad") or {}
-    return bool(cripto.get("postcuantica")) or bool(seguridad.get("postcuantica"))
+    return cripto.get("postcuantica") is True or seguridad.get("postcuantica") is True
+
+
+def _exclusiones(root: Path) -> list:
+    seguridad = _config(root).get("seguridad") or {}
+    excluir = seguridad.get("excluir") if isinstance(seguridad, dict) else None
+    if not isinstance(excluir, list):
+        return []
+    return [p for p in excluir if isinstance(p, str)]
+
+
+def _excluido(rel: str, patrones: list) -> bool:
+    for patron in patrones:
+        if patron.endswith("/") and rel.startswith(patron):
+            return True
+        if fnmatch.fnmatch(rel, patron):
+            return True
+    return False
 
 
 def auditar_seguridad(root: str = ".") -> dict:
     root = Path(root).resolve()
     incidencias = []
     checks_fallados = set()
+    exclusiones = _exclusiones(root)
 
     for ruta in sorted(root.rglob("*")):
         if ".git" in ruta.parts:
             continue
         if not ruta.is_file() or not _es_texto(ruta):
             continue
+        rel = ruta.relative_to(root).as_posix()
+        if _excluido(rel, exclusiones):
+            continue
         contenido = ruta.read_text(encoding="utf-8", errors="ignore")
         sufijo = ruta.suffix.lower()
 
-        for nombre_patron, patron in _PATRONES_SECRETOS:
+        for nombre_patron, patron, es_formato in _PATRONES_SECRETOS:
             for coincidencia in patron.finditer(contenido):
-                checks_fallados.add("secretos")
+                es_error = es_formato or sufijo != ".md"
+                if es_error:
+                    checks_fallados.add("secretos")
                 linea = contenido.count("\n", 0, coincidencia.start()) + 1
                 incidencias.append(
                     {
                         "identificador": f"SEC-{len(incidencias) + 1:03d}",
                         "tipo": TIPO,
-                        "severidad": "error",
+                        "severidad": "error" if es_error else "advertencia",
                         "referencia": str(ruta),
                         "detalle": f"se detecto un secreto ({nombre_patron}) en la linea {linea}; valor redactado",
                     }

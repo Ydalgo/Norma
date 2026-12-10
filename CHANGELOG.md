@@ -105,6 +105,20 @@ y el proyecto usa versionado semantico.
   documental cuenta `verificados=21` con `superados` = documentos existentes.
   `generar documento` ya no sobrescribe destinos existentes (`GEN-002`).
   Suite ampliada a 37 pruebas con regresiones de cada corrección.
+- Auditor de seguridad refinado (P1 de la auditoría completa): patrones de
+  formato real (tokens de GitHub, `github_pat_`, claves privadas PEM, JWT,
+  claves `sk-`) y credenciales asignadas con valor citado o largo, en vez de
+  coincidir con identificadores; exclusiones por proyecto con
+  `seguridad.excluir` en `.norma/config.json`; en prosa `.md` las asignaciones
+  son advertencia; corregido el falso positivo de `PROTOCOL_TLSv1_2` (TLS 1.2
+  válido); la declaración PQC exige booleano JSON `true` o fichero no vacío.
+  Sobre GTM las incidencias bajan de ~90 a 19 (fixtures de `tests/`, excluibles
+  por configuración).
+- `build_result` valida tipos canónicos, estados y las claves exactas del
+  `resumen`; `preparar entrega` emite el tipo canónico `preparacion`. El
+  workflow propio de NORMA y la plantilla de `norma estructura` comparten el
+  patrón de escaneo de secretos con el auditor. Suite
+  ampliada a 44 pruebas.
 
 ### Cambiado
 

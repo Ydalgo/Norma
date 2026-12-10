@@ -48,9 +48,10 @@ jobs:
       - name: Auditar seguridad
         run: norma --modo vibecoding auditar seguridad --repo .
 
+      # Patron de formatos sincronizado con norma/analyzers/security.py.
       - name: Escaneo basico de secretos
         run: |
-          patron='(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |OPENSSH )?PRIVATE KEY-----)'
+          patron='(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----)'
           if grep -rInE "$patron" --exclude-dir=.git --exclude-dir=__pycache__ .; then
             echo "Posible secreto detectado en el repositorio"
             exit 1

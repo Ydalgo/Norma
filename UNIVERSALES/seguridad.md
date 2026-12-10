@@ -74,6 +74,12 @@ Cuando varias personas (y agentes) trabajan en el mismo repositorio:
   cifrado E2EE con criptografia postcuantica (ver
   [UNIVERSALES/criptografia.md](criptografia.md)).
 
+## Verificacion
+- `norma auditar seguridad` busca patrones de formato real (claves de acceso, tokens de GitHub y `github_pat_`, claves `sk-`, claves privadas PEM, JWT) y credenciales asignadas con valor citado o largo; las coincidencias se redactan (patrón y línea, nunca el valor).
+- En prosa `.md`, las asignaciones de credenciales son advertencia (suelen ser ejemplos); los formatos de secreto son siempre error.
+- Las rutas excluidas se configuran por proyecto en `.norma/config.json` (`seguridad.excluir`: patrones glob sobre la ruta relativa, p. ej. fixtures de pruebas).
+- La declaracion PQC exige `UNIVERSALES/criptografia.md` no vacio o `criptografia.postcuantica: true` (booleano JSON estricto).
+
 ## Documentos relacionados
 - [CHECKLIST.md](../CHECKLIST.md)
 - [SIVP.md](../SIVP.md)
