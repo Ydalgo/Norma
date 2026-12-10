@@ -4,6 +4,8 @@
 
 > **Correcciones P1 aplicadas el 2026-12-10:** auditor de seguridad refinado — patrones de formato real y credenciales asignadas con valor citado/largo (S1), exclusiones configurables `seguridad.excluir` (S1), severidad de advertencia para asignaciones en prosa `.md` (S1), falso positivo de `PROTOCOL_TLSv1_2` corregido (S3), declaración PQC estricta (S4) — y validación central de tipos/estado/resumen en `build_result` con `preparar entrega` emitiendo `preparacion` (E3). El workflow propio y la plantilla de `estructura` comparten el patrón de escaneo con el auditor. Sobre GTM, las incidencias de seguridad bajan de ~90 a 19 (fixtures de `tests/`, excluibles por config). Suite: 44 pruebas.
 
+> **Correcciones P2 aplicadas el 2026-12-10:** `contexto` emite los datos calculados en `evidencia` (E1 en su parte de contexto) y `--modo` queda implementado (E2/O1): `vibecoding` compacta las incidencias a 20 conservando `tipo`/`estado`/`resumen` y añade `resumen_compacto` por grupos a la evidencia; `governance` emite la lista completa; MCP aplica la compactación. Suite: 48 pruebas. Sigue pendiente de E1 emitir las listas calculadas por `cambios` y `estado`.
+
 ## 1. Alcance y método
 
 Auditoría del estándar y de la herramienta `norma` (`NORMA/norma/`), ejecutada tras la adopción en dos proyectos reales (GTM PR #1 mergeado, PR #2 de migración documental). Método: lectura completa del código, ejecución de las acciones sobre NORMA y sobre GTM, demostraciones dirigidas de los fallos sospechados y contrastación código ↔ documentación (`README.md`, `docs/IDEAS/NORMA_API.md`, `docs/ROADMAP.md`).

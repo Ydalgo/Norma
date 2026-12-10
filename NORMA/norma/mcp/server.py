@@ -11,7 +11,7 @@ import json
 import sys
 
 from ..contexto import generar_contexto
-from ..core.output import build_result
+from ..core.output import build_result, compactar
 from ..personalizar import personalizar
 from ..comparar import comparar
 from ..documentar import documentar
@@ -273,7 +273,7 @@ def _handle(request: dict) -> dict:
         name = request.get("params", {}).get("name")
         args = request.get("params", {}).get("arguments") or {}
         try:
-            resultado = _ejecutar_tool(name, args)
+            resultado = compactar(_ejecutar_tool(name, args))
         except Exception as exc:  # noqa: BLE001 - el servidor no debe caerse
             resultado = build_result(
                 tipo="error",

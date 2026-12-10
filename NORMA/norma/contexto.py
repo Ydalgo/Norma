@@ -3,6 +3,7 @@
 
 """Generador de contexto del proyecto para DevTools."""
 
+import json
 from pathlib import Path
 
 from .core.git import run_git as _ejecutar
@@ -119,5 +120,15 @@ def generar_contexto(root: str = ".") -> dict:
             "advertencias": 0,
         },
         incidencias=[],
-        evidencia="informe: contexto generado",
+        evidencia=json.dumps(
+            {
+                "estructura": estructura,
+                "tecnologias": tec,
+                "puntos_entrada": entradas,
+                "modulos": modulos,
+                "comandos": comandos,
+                "git": datos_git,
+            },
+            ensure_ascii=False,
+        ),
     )

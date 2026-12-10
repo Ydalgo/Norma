@@ -15,7 +15,7 @@ from .personalizar import personalizar
 from .tokens import medir_tokens
 from .contexto import generar_contexto
 from .generadores.documento import generar_documento
-from .core.output import build_result, emit
+from .core.output import build_result, compactar, emit
 from .renombrar import renombrar
 from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
@@ -35,6 +35,14 @@ def _codigo_salida(resultado: dict) -> int:
     if resultado.get("resumen", {}).get("fallidos", 0) > 0:
         return 1
     return 0
+
+
+def _salida(resultado: dict, modo: str) -> int:
+    """Emite el resultado aplicando el modo (vibecoding compacta las incidencias)."""
+    if modo == "vibecoding":
+        resultado = compactar(resultado)
+    print(emit(resultado))
+    return _codigo_salida(resultado)
 
 
 def main(argv=None):
@@ -182,23 +190,19 @@ def main(argv=None):
 
     if args.comando == "cambios":
         resultado = analyze(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "estado":
         resultado = estado(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "contexto":
         resultado = generar_contexto(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "verificar":
         resultado = verificar(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "renombrar":
         try:
@@ -230,42 +234,34 @@ def main(argv=None):
     if args.comando == "auditar":
         if args.area == "documentacion":
             resultado = auditar_documentacion(args.repo)
-            print(emit(resultado))
-            return _codigo_salida(resultado)
+            return _salida(resultado, args.modo)
         if args.area == "seguridad":
             resultado = auditar_seguridad(args.repo)
-            print(emit(resultado))
-            return _codigo_salida(resultado)
+            return _salida(resultado, args.modo)
 
     if args.comando == "diagnostico":
         resultado = diagnosticar(args.log)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "pruebas":
         resultado = ejecutar_bateria(args.bateria, args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "generar" and args.accion == "documento":
         resultado = generar_documento(args.tipo, args.destino, args.contexto)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "preparar" and args.accion == "entrega":
         resultado = preparar_entrega(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "documentar":
         resultado = documentar(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "comparar":
         resultado = comparar(args.repo, args.base, args.head)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "personalizar":
         configuracion = None
@@ -291,33 +287,27 @@ def main(argv=None):
                 print(emit(resultado))
                 return 1
         resultado = personalizar(args.proyecto, args.repo, configuracion)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "tokens":
         resultado = medir_tokens(args.repo, args.operacion)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "licencia" and args.accion == "listar":
         resultado = listar_presets(args.repo)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "licencia" and args.accion == "aplicar":
         resultado = aplicar_licencia(args.preset, args.repo, force=args.force)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "estructura" and args.accion == "aplicar":
         resultado = aplicar_estructura(args.repo, force=args.force)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     if args.comando == "adoptar":
         resultado = adoptar(args.repo, dry_run=args.dry_run, force=args.force)
-        print(emit(resultado))
-        return _codigo_salida(resultado)
+        return _salida(resultado, args.modo)
 
     parser.print_help()
     return 2

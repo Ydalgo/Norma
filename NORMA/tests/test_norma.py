@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from norma.cli import _codigo_salida, main as cli_main
-from norma.core.output import build_result, emit
+from norma.core.output import build_result, compactar, emit
 from norma.renombrar import renombrar
 from norma.analyzers.security import auditar_seguridad
 from norma.analyzers.documentation import auditar_documentacion
@@ -419,6 +419,88 @@ class TestRefinadoSeguridadYTipos(unittest.TestCase):
 
             r = preparar_entrega(tmp)
             self.assertEqual(r["tipo"], "preparacion")
+
+
+class TestModoYContexto(unittest.TestCase):
+    """P2 de la auditoría: contexto con datos y --modo vibecoding compactado."""
+
+    def test_contexto_emite_datos_calculados(self):
+        with _repo_tmp() as tmp:
+            root = Path(tmp)
+            (root / "pyproject.toml").write_text(
+                '[project]\nname = "x"\n[project.scripts]\nfoo = "x:main"\n', encoding="utf-8"
+            )
+            pkg = root / "src" / "pkg"
+            pkg.mkdir(parents=True)
+            (pkg / "__init__.py").write_text("", encoding="utf-8")
+            r = generar_contexto(tmp)
+            datos = json.loads(r["evidencia"])
+            self.assertIn("python", datos["tecnologias"])
+            self.assertIn("foo", datos["comandos"])
+            self.assertIn("pkg", datos["modulos"])
+            self.assertIn("pyproject.toml", datos["estructura"])
+            self.assertIn("ramo", datos["git"])
+            self.assertIsInstance(datos["git"]["cambios"], int)
+
+    def test_compactar_agrupa_y_capa(self):
+        incidencias = [
+            {
+                "identificador": f"SEC-{i + 1:03d}",
+                "tipo": "seguridad",
+                "severidad": "error",
+                "referencia": f"f{i}.py",
+                "detalle": f"secreto en la linea {i + 1}; valor redactado",
+            }
+            for i in range(50)
+        ]
+        original = build_result(
+            "seguridad",
+            "incidencias",
+            {"verificados": 4, "superados": 3, "fallidos": 1, "advertencias": 1},
+            incidencias,
+            "evidencia larga",
+        )
+        compactado = compactar(original)
+        self.assertEqual(len(compactado["incidencias"]), 20)
+        self.assertEqual(compactado["resumen"], original["resumen"])
+        self.assertEqual(compactado["estado"], original["estado"])
+        resumen = json.loads(compactado["evidencia"])["resumen_compacto"]
+        self.assertEqual(resumen["total_incidencias"], 50)
+        self.assertEqual(resumen["mostradas"], 20)
+        self.assertEqual(resumen["grupos"][0]["cantidad"], 50)
+        self.assertEqual(resumen["grupos"][0]["ejemplos"], ["f0.py", "f1.py", "f2.py"])
+
+    def test_compactar_no_toca_salidas_pequenas(self):
+        incidencias = [
+            {"identificador": "SEC-001", "tipo": "seguridad", "severidad": "error", "referencia": "a.py", "detalle": "x"}
+        ]
+        original = build_result(
+            "seguridad",
+            "incidencias",
+            {"verificados": 4, "superados": 3, "fallidos": 1, "advertencias": 1},
+            incidencias,
+            "evidencia",
+        )
+        self.assertEqual(compactar(original), original)
+
+    def test_cli_modo_vibecoding_vs_governance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lineas = "".join(f"c{i} = 'AKIA{i:016d}'\n" for i in range(30))
+            (Path(tmp) / "bad.py").write_text(lineas, encoding="utf-8")
+            salida_v = io.StringIO()
+            with contextlib.redirect_stdout(salida_v):
+                codigo_v = cli_main(["--modo", "vibecoding", "auditar", "seguridad", "--repo", tmp])
+            datos_v = json.loads(salida_v.getvalue())
+            self.assertEqual(codigo_v, 1)
+            self.assertEqual(len(datos_v["incidencias"]), 20)
+            self.assertEqual(datos_v["resumen"]["fallidos"], 1)
+            salida_g = io.StringIO()
+            with contextlib.redirect_stdout(salida_g):
+                codigo_g = cli_main(["--modo", "governance", "auditar", "seguridad", "--repo", tmp])
+            datos_g = json.loads(salida_g.getvalue())
+            self.assertEqual(codigo_g, 1)
+            # 30 secretos + 1 advertencia de declaración PQC ausente.
+            self.assertEqual(len(datos_g["incidencias"]), 31)
 
 
 if __name__ == "__main__":

@@ -119,6 +119,14 @@ y el proyecto usa versionado semantico.
   workflow propio de NORMA y la plantilla de `norma estructura` comparten el
   patrón de escaneo de secretos con el auditor. Suite
   ampliada a 44 pruebas.
+- `contexto` emite en `evidencia` los datos calculados (estructura,
+  tecnologías, puntos de entrada, módulos, comandos y estado git) e
+  implementado `--modo` (P2 de la auditoría completa): `vibecoding`
+  (defecto) compacta las salidas con más de 20 incidencias a las primeras
+  20 más un `resumen_compacto` por grupos en la evidencia, sin alterar
+  `tipo`, `estado`, `resumen` ni los exit codes; `governance` emite la
+  lista completa. El servidor MCP aplica la compactación. Suite ampliada
+  a 48 pruebas.
 
 ### Cambiado
 
