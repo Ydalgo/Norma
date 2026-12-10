@@ -150,7 +150,7 @@ y `mit`. La norma de criptografía postcuántica está en
 - Fase 1 (contenido semilla): completada.
 - Fase 2 (funciones de normas): completada, con 19 acciones de CLI (17 comandos), 17 herramientas MCP, API formal, personalizacion, medicion de tokens y adopcion de proyectos existentes.
 - Fase 2.1 (coherencia y pruebas): completada.
-- Fase 3 (adopcion): en curso; primer proyecto real mergeado: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) (merge commit `c256269`, 2026-12-10, CI verde); migración documental a las zonas en PR [Ydalgo/GitHub-Token-Manager#2](https://github.com/Ydalgo/GitHub-Token-Manager/pull/2) (pendiente de merge).
+- Fase 3 (adopcion): en curso; primer proyecto real mergeado: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) (merge commit `c256269`, 2026-12-10, CI verde); migración documental a las zonas mergeada en PR [Ydalgo/GitHub-Token-Manager#2](https://github.com/Ydalgo/GitHub-Token-Manager/pull/2) (merge commit `74ee4b8`, 2026-12-10, CI verde).
 
 Consulta el [roadmap](docs/ROADMAP.md) y la [auditoria de seguridad](docs/AUDITORIA_SEGURIDAD.md).
 

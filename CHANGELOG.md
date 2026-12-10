@@ -25,7 +25,20 @@ y el proyecto usa versionado semantico.
   auditor de seguridad marca los identificadores `token`/`secret` como secretos
   en un gestor de tokens (~90 falsos positivos); en GTM la auditoría de
   seguridad queda asesora y bloquea el escaneo de patrones reales — refinado
-  del auditor pendiente en NORMA. Commit `330f030` con DCO; pendiente de merge.
+  del auditor pendiente en NORMA. Commit `330f030` con DCO; **mergeado el
+  2026-12-10** en `main` de GTM (merge commit `74ee4b8`; CI de `main` verde:
+  `ci.yml` run `48555015657`, `verificar.yml` run `48555015742`).
+- Auditoría completa del estándar y la herramienta
+  (`docs/AUDITORIA_COMPLETA.md`, 2026-12-10): fallos demostrados ejecutando
+  (`personalizar` sobrescribe `.norma/config.json` borrando el bloque de
+  licencia, batería SEGURIDAD con `NameError`, crashes sin esquema ante
+  entradas inválidas, `fallidos=0` en errores estructurados), seguridad
+  (falsos positivos masivos del detector de secretos y detalle que expone la
+  coincidencia detectada), estructura (`--modo` sin implementar, acciones que
+  descartan los datos calculados, 21 obligatorios sin perfiles por nivel) y
+  optimizaciones (salidas sin agrupar de hasta ~22 KB, escaneos repetidos del
+  árbol, cobertura de pruebas parcial). Correcciones priorizadas (P0-P3) en el
+  documento y registradas en el roadmap (Fase 4).
 - Sección de licencia, créditos e invitación a un café en el README.
 - `CREDITS.md` y `.github/FUNDING.yml`.
 - Metadatos de autor, licencia y URLs en `pyproject.toml`.
