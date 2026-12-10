@@ -20,7 +20,7 @@ Estandar de estructura y formatos de git y GitHub para todo proyecto.
 - Formatos: UTF-8 y fin de linea LF, salvo `.ps1`, `.cmd` y `.bat` en CRLF (ver `.gitattributes` y `.editorconfig`).
 
 ## Personalizacion
-- `.norma/config.json` admite `estructura: {nivel}` y claves propias del proyecto.
+- `.norma/config.json` admite `estructura: {nivel}` (`basica`: 12 documentos obligatorios; `completa` —defecto—: 21) y claves propias del proyecto. La auditoria documental aplica el perfil configurado.
 - Aplicar la estructura base: `norma estructura aplicar --repo .`.
 - Las zonas y nombres pueden ampliarse por proyecto sin romper los minimos.
 

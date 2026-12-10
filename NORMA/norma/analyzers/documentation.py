@@ -6,6 +6,7 @@
 import re
 from pathlib import Path
 
+from ..core.config import leer_config, nivel_estructura
 from ..core.output import build_result
 
 TIPO = "documentacion"
@@ -33,6 +34,28 @@ OBLIGATORIOS = [
     "PROCEDIMIENTOS/verificar-cambios.md",
     "VERIFICACION/baterias.md",
 ]
+
+OBLIGATORIOS_BASICOS = [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "README.md",
+    "docs/PLANTILLAS/FICHA_TECNICA.md",
+    "docs/PLANTILLAS/FICHA_IDEA.md",
+    "docs/PLANTILLAS/FICHA_ROADMAP.md",
+    "docs/ROADMAP.md",
+    "UNIVERSALES/arquitectura.md",
+    "UNIVERSALES/seguridad.md",
+    "UNIVERSALES/criptografia.md",
+    "UNIVERSALES/licencias.md",
+    "UNIVERSALES/pruebas.md",
+]
+
+
+def obligatorios_para(root: Path) -> list:
+    """Documentos obligatorios según el perfil `estructura.nivel` del proyecto."""
+    if nivel_estructura(leer_config(root)) == "basica":
+        return list(OBLIGATORIOS_BASICOS)
+    return list(OBLIGATORIOS)
 
 
 def _enlaces_markdown(ruta: Path):
@@ -67,8 +90,9 @@ def auditar_documentacion(root: str = ".") -> dict:
     incidencias = []
     existentes = 0
     ausentes = 0
+    perfil = obligatorios_para(root)
 
-    for rel in OBLIGATORIOS:
+    for rel in perfil:
         if (root / rel).exists():
             existentes += 1
         else:
@@ -91,7 +115,7 @@ def auditar_documentacion(root: str = ".") -> dict:
         tipo=TIPO,
         estado=estado,
         resumen={
-            "verificados": len(OBLIGATORIOS),
+            "verificados": len(perfil),
             "superados": existentes,
             "fallidos": ausentes,
             "advertencias": len(enlaces_rotos),

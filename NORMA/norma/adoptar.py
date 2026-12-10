@@ -12,6 +12,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+from .core.config import leer_config
 from .core.output import build_result
 from .estructura import aplicar_estructura
 from .licencias import aplicar_licencia, PRESETS, PRESET_POR_DEFECTO
@@ -26,15 +27,7 @@ _EXCLUIR_DIRS = {".git", ".venv", "venv", "env", "build", "dist", "__pycache__",
 
 
 def _leer_config(root: Path) -> dict:
-    ruta = root / ".norma" / "config.json"
-    if ruta.exists():
-        try:
-            datos = json.loads(ruta.read_text(encoding="utf-8"))
-            if isinstance(datos, dict):
-                return datos
-        except (json.JSONDecodeError, OSError):
-            pass
-    return {}
+    return leer_config(root)
 
 
 def _spdx(config: dict) -> str:

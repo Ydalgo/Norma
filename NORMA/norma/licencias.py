@@ -6,6 +6,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+from .core.config import guardar_config, leer_config
 from .core.output import build_result
 
 TIPO = "licencia"
@@ -252,21 +253,11 @@ de software no conceden derechos de marca.
 
 
 def _leer_config(root: Path) -> dict:
-    ruta = root / ".norma" / "config.json"
-    if ruta.exists():
-        try:
-            return json.loads(ruta.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            return {}
-    return {}
+    return leer_config(root)
 
 
 def _guardar_config(root: Path, datos: dict) -> Path:
-    capa = root / ".norma"
-    capa.mkdir(parents=True, exist_ok=True)
-    ruta = capa / "config.json"
-    ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
-    return ruta
+    return guardar_config(root, datos)
 
 
 def _error(identificador: str, referencia: str, detalle: str) -> dict:

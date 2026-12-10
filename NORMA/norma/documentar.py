@@ -5,7 +5,7 @@
 
 from pathlib import Path
 
-from .analyzers.documentation import OBLIGATORIOS, auditar_documentacion
+from .analyzers.documentation import auditar_documentacion, obligatorios_para
 from .core.output import build_result
 from .generadores.documento import TIPOS, generar_documento
 
@@ -19,7 +19,7 @@ def _slug(nombre: str) -> str:
 def documentar(repo: str = ".") -> dict:
     root = Path(repo).resolve()
 
-    missing = [rel for rel in OBLIGATORIOS if not (root / rel).exists()]
+    missing = [rel for rel in obligatorios_para(root) if not (root / rel).exists()]
 
     generados = []
     for rel in missing:

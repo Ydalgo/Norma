@@ -127,6 +127,12 @@ y el proyecto usa versionado semantico.
   `tipo`, `estado`, `resumen` ni los exit codes; `governance` emite la
   lista completa. El servidor MCP aplica la compactación. Suite ampliada
   a 48 pruebas.
+- Perfiles de documentos obligatorios por nivel (E4/E5 de la auditoría
+  completa): `estructura.nivel: basica` exige 12 documentos y `completa`
+  (defecto) los 21, aplicados por la auditoria documental y por `documentar`.
+  Módulo único de configuración (`norma/core/config.py`: `leer_config`,
+  `guardar_config`, `nivel_estructura`) usado por licencias, estructura,
+  adoptar, seguridad y personalizar. Suite ampliada a 51 pruebas.
 
 ### Cambiado
 

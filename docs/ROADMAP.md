@@ -79,7 +79,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Validación central del esquema v1 en `build_result`: tipos canónicos, estados válidos y claves exactas de `resumen`; `preparar entrega` emite el tipo canónico `preparacion`.
 - [x] `contexto` emite los datos calculados en `evidencia` (estructura, tecnologias, puntos de entrada, modulos, comandos y git) e implementado `--modo`: `vibecoding` compacta las incidencias a 20 con resumen por grupos (sin cambiar `resumen` ni exit codes) y `governance` emite la lista completa; MCP aplica la compactación.
 - [ ] Emitir en `evidencia` las listas calculadas por `cambios` y `estado` (hoy solo contadores), como ya hace `contexto`.
-- [ ] Perfiles de documentos obligatorios por nivel (`config.estructura.nivel`) leídos por la auditoria documental, y módulo único de configuración (carga, fusión, validación).
+- [x] Perfiles de documentos obligatorios por nivel (`config.estructura.nivel`: `basica` 12 documentos, `completa` 21) aplicados por la auditoria documental y `documentar`, con modulo unico de configuración (`norma/core/config.py`) usado por licencias, estructura, adoptar, seguridad y personalizar.
 - [ ] Cobertura de pruebas por acción (incluidas MCP stdio y exit codes via subprocess), lint en el CI y pin por SHA de acciones e instalación de la plantilla de workflow.
 
 ## 3. Estado actual

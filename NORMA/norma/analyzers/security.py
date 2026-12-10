@@ -21,10 +21,10 @@ El resumen cuenta checks (4): `fallidos` = 1 si el check de errores
 """
 
 import fnmatch
-import json
 import re
 from pathlib import Path
 
+from ..core.config import leer_config
 from ..core.output import build_result
 
 TIPO = "seguridad"
@@ -67,14 +67,7 @@ def _es_texto(path: Path) -> bool:
 
 
 def _config(root: Path) -> dict:
-    ruta = root / ".norma" / "config.json"
-    if not ruta.is_file():
-        return {}
-    try:
-        datos = json.loads(ruta.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return {}
-    return datos if isinstance(datos, dict) else {}
+    return leer_config(root)
 
 
 def _declara_pqc(root: Path) -> bool:

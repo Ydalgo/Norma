@@ -14,7 +14,8 @@ from norma.cli import _codigo_salida, main as cli_main
 from norma.core.output import build_result, compactar, emit
 from norma.renombrar import renombrar
 from norma.analyzers.security import auditar_seguridad
-from norma.analyzers.documentation import auditar_documentacion
+from norma.analyzers.documentation import OBLIGATORIOS_BASICOS, auditar_documentacion
+from norma.core.config import guardar_config, leer_config, nivel_estructura
 from norma.analyzers.diagnostico import diagnosticar
 from norma.contexto import generar_contexto
 from norma.generadores.documento import generar_documento
@@ -501,6 +502,53 @@ class TestModoYContexto(unittest.TestCase):
             self.assertEqual(codigo_g, 1)
             # 30 secretos + 1 advertencia de declaración PQC ausente.
             self.assertEqual(len(datos_g["incidencias"]), 31)
+
+
+class TestPerfilesYConfig(unittest.TestCase):
+    """Perfiles de obligatorios por nivel y módulo único de configuración."""
+
+    def test_perfil_basico_12_documentos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            capa = root / ".norma"
+            capa.mkdir()
+            (capa / "config.json").write_text(
+                json.dumps({"estructura": {"nivel": "basica"}}), encoding="utf-8"
+            )
+            r = auditar_documentacion(tmp)
+            self.assertEqual(r["resumen"]["verificados"], 12)
+            self.assertEqual(r["resumen"]["fallidos"], 12)
+            self.assertEqual(r["resumen"]["superados"], 0)
+            for rel in OBLIGATORIOS_BASICOS:
+                ruta = root / rel
+                ruta.parent.mkdir(parents=True, exist_ok=True)
+                ruta.write_text("# doc\n", encoding="utf-8")
+            r2 = auditar_documentacion(tmp)
+            self.assertEqual(r2["estado"], "ok")
+            self.assertEqual(r2["resumen"]["superados"], 12)
+            self.assertEqual(r2["resumen"]["fallidos"], 0)
+
+    def test_nivel_desconocido_es_completa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            capa = root / ".norma"
+            capa.mkdir()
+            (capa / "config.json").write_text(
+                json.dumps({"estructura": {"nivel": "premium"}}), encoding="utf-8"
+            )
+            r = auditar_documentacion(tmp)
+            self.assertEqual(r["resumen"]["verificados"], 21)
+            self.assertEqual(nivel_estructura({"estructura": {"nivel": "premium"}}), "completa")
+            self.assertEqual(nivel_estructura({}), "completa")
+
+    def test_leer_y_guardar_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(leer_config(tmp), {})
+            ruta = guardar_config(tmp, {"proyecto": "X", "licencia": {"preset": "mit"}})
+            self.assertTrue(ruta.is_file())
+            self.assertEqual(leer_config(tmp)["licencia"]["preset"], "mit")
+            ruta.write_text("{no json", encoding="utf-8")
+            self.assertEqual(leer_config(tmp), {})
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@
 
 > **Correcciones P2 aplicadas el 2026-12-10:** `contexto` emite los datos calculados en `evidencia` (E1 en su parte de contexto) y `--modo` queda implementado (E2/O1): `vibecoding` compacta las incidencias a 20 conservando `tipo`/`estado`/`resumen` y añade `resumen_compacto` por grupos a la evidencia; `governance` emite la lista completa; MCP aplica la compactación. Suite: 48 pruebas. Sigue pendiente de E1 emitir las listas calculadas por `cambios` y `estado`.
 
+> **Correcciones E4/E5 aplicadas el 2026-12-10:** perfiles de documentos obligatorios por nivel (`basica`: 12 documentos; `completa` o ausente: 21) aplicados por la auditoria documental y por `documentar`, y modulo unico de configuracion (`norma/core/config.py`: `leer_config`, `guardar_config`, `nivel_estructura`) usado por licencias, estructura, adoptar, seguridad y personalizar. Suite: 51 pruebas.
+
 ## 1. Alcance y método
 
 Auditoría del estándar y de la herramienta `norma` (`NORMA/norma/`), ejecutada tras la adopción en dos proyectos reales (GTM PR #1 mergeado, PR #2 de migración documental). Método: lectura completa del código, ejecución de las acciones sobre NORMA y sobre GTM, demostraciones dirigidas de los fallos sospechados y contrastación código ↔ documentación (`README.md`, `docs/IDEAS/NORMA_API.md`, `docs/ROADMAP.md`).

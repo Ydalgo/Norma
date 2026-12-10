@@ -3,9 +3,9 @@
 
 """Personalizador de capas por proyecto para DevTools."""
 
-import json
 from pathlib import Path
 
+from .core.config import guardar_config, leer_config
 from .core.output import build_result
 
 TIPO = "personalizacion"
@@ -38,27 +38,15 @@ def personalizar(proyecto: str, repo: str = ".", config: dict = None) -> dict:
     if config is not None and not isinstance(config, dict):
         return _error("PER-003", "config", "la configuracion debe ser un objeto JSON")
 
-    capa = root / ".norma"
-    capa.mkdir(parents=True, exist_ok=True)
-
-    config_path = capa / "config.json"
-    existentes = {}
-    if config_path.is_file():
-        try:
-            previos = json.loads(config_path.read_text(encoding="utf-8"))
-            if isinstance(previos, dict):
-                existentes = previos
-        except (json.JSONDecodeError, OSError):
-            existentes = {}
+    existentes = leer_config(root)
 
     datos = dict(existentes)
     datos["proyecto"] = proyecto
     datos["glosario"] = (config or {}).get("glosario") or existentes.get("glosario") or {}
     datos["estructuras"] = (config or {}).get("estructuras") or existentes.get("estructuras") or []
     datos["criterios"] = (config or {}).get("criterios") or existentes.get("criterios") or []
-    config_path.write_text(
-        json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+
+    config_path = guardar_config(root, datos)
 
     return build_result(
         tipo=TIPO,
