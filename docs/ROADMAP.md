@@ -55,7 +55,8 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Herramientas `norma licencia` y `norma estructura` para aplicar el estandar y personalizarlo por proyecto.
 - [x] Reglas de proyectos colaborativos con GitHub Token Manager (perfiles por persona, App acotada, DCO por persona, respaldo local por máquina).
 - [x] `norma adoptar`: normaliza un proyecto ya empezado (plan v1 en dry-run, estructura y licencia no destructivas, SPDX en el código, re-auditoría con delta antes/después).
-- [ ] Aplicar el estandar en el primer proyecto real: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) abierto (rama `adoptar-norma`, commit `3e065e1` firmado con DCO, CI verde en `48484308239`); pendiente de merge.
+- [x] Preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA: `EUPL-1.2 OR AGPL-3.0-only`, textos en `LICENSES/`, aviso `LICENSE` con SPDX y `REUSE.toml`) en `licencia aplicar`, `adoptar` y las cabeceras SPDX; suite ampliada a 28 pruebas.
+- [x] Aplicar el estandar en el primer proyecto real: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) **mergeado el 2026-12-10** (rama `adoptar-norma`, commit `3e065e1` firmado con DCO, CI verde en `48484308239`; merge commit `c256269` en `main`, CI de `main` verde en run `48548998845`, rama borrada tras el merge).
 - [ ] Mantener modelo central con versiones por proyecto.
 - [ ] Leer y aplicar `.norma/config.json` en `contexto`, `verificar`, `auditar` y `documentar` (glosario, estructuras y criterios).
 - [ ] Implementar la memoria de runs definida en `docs/IDEAS/NORMA_MEMORIA.md` (registro, retencion y exportacion).
@@ -75,7 +76,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ## 3. Estado actual
 
-Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 19 acciones de CLI en 17 comandos, 17 herramientas MCP, API formal, personalizacion, medicion de tokens y `adoptar`). Fase 2.1 completada: seccion `Reglas` restaurada en arquitectura, recuentos sincronizados, `tokens` en MCP y suite de pruebas (27 tests) en el CI. Fase 3 iniciada: repositorio publicado en GitHub; pendiente aplicar el estandar en el primer proyecto real y mantener versiones por proyecto.
+Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 19 acciones de CLI en 17 comandos, 17 herramientas MCP, API formal, personalizacion, medicion de tokens y `adoptar`). Fase 2.1 completada: seccion `Reglas` restaurada en arquitectura, recuentos sincronizados, `tokens` en MCP y suite de pruebas (27 tests) en el CI. Fase 3 en curso: repositorio publicado en GitHub; preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA); primer proyecto real mergeado (PR #1 de GTM, merge commit `c256269`, CI verde); pendientes migrar la documentacion de GTM a las zonas y activar alli `verificar.yml`, versiones por proyecto, config en todas las acciones, memoria de runs y validacion completa con evidencias.
 
 ## 4. Documentos relacionados
 

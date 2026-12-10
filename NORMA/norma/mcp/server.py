@@ -26,7 +26,7 @@ from ..renombrar import renombrar
 from ..runners.baterias import ejecutar_bateria
 from ..verificar import verificar
 from ..tokens import medir_tokens
-from ..licencias import aplicar_licencia, listar_presets
+from ..licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
 from ..estructura import aplicar_estructura
 from ..adoptar import adoptar
 
@@ -162,7 +162,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "accion": {"type": "string", "enum": ["listar", "aplicar"], "default": "listar"},
-                "preset": {"type": "string", "default": "dual-eupl-agpl"},
+                "preset": {"type": "string", "default": "dual-eupl-agpl-only"},
                 "repo": {"type": "string", "default": "."},
                 "force": {"type": "boolean", "default": False},
             },
@@ -239,7 +239,7 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
         return personalizar(args.get("proyecto", "proyecto"), args.get("repo", "."), args.get("config") or {})
     if name == "licencia":
         if args.get("accion", "listar") == "aplicar":
-            return aplicar_licencia(args.get("preset", "dual-eupl-agpl"), args.get("repo", "."), force=bool(args.get("force", False)))
+            return aplicar_licencia(args.get("preset", PRESET_POR_DEFECTO), args.get("repo", "."), force=bool(args.get("force", False)))
         return listar_presets(args.get("repo", "."))
     if name == "estructura":
         if args.get("accion", "aplicar") == "aplicar":

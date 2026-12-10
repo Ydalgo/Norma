@@ -53,7 +53,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 | Personalizacion | `personalizar` | `personalizar` | personalizacion | Configuracion de capa por proyecto. |
 | Renombrado | `renombrar` (solo CLI) | — | renombrado | Renombrado masivo con validacion de rutas. |
 | Tokens | `tokens` | `tokens` | tokens | Ahorro de tokens de una operacion. |
-| Licencia | `licencia listar` / `licencia aplicar` | `licencia` | licencia | Presets de licencia del proyecto. |
+| Licencia | `licencia listar` / `licencia aplicar` | `licencia` | licencia | Presets de licencia del proyecto (por defecto `dual-eupl-agpl-only`, estilo GuarIdA). |
 | Estructura | `estructura aplicar` | `estructura` | estructura | Estructura estandar de git y GitHub. |
 | Adopcion | `adoptar` | `adoptar` | adopcion | Normaliza un proyecto ya empezado (plan v1, no destructivo). |
 

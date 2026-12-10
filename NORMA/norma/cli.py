@@ -21,7 +21,7 @@ from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
 from .documentar import documentar
 from .verificar import verificar
-from .licencias import aplicar_licencia, listar_presets
+from .licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
 from .estructura import aplicar_estructura
 from .adoptar import adoptar
 
@@ -157,7 +157,7 @@ def main(argv=None):
     parser_licencia_aplicar = sub_licencia.add_parser(
         "aplicar", help="Aplica un preset de licencia al repositorio"
     )
-    parser_licencia_aplicar.add_argument("preset")
+    parser_licencia_aplicar.add_argument("preset", nargs="?", default=PRESET_POR_DEFECTO)
     parser_licencia_aplicar.add_argument("--repo", default=".")
     parser_licencia_aplicar.add_argument("--force", action="store_true")
 

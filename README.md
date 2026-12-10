@@ -133,12 +133,15 @@ La licencia y la estructura del repositorio también son configurables:
 
 ```bash
 norma --modo vibecoding licencia listar
-norma --modo vibecoding licencia aplicar dual-eupl-agpl --repo .
+norma --modo vibecoding licencia aplicar --repo .
 norma --modo vibecoding estructura aplicar --repo .
 ```
 
-Los presets de licencia son `dual-eupl-agpl` (estándar por defecto), `agpl-3.0`,
-`eupl-1.2` y `mit`. La norma de criptografía postcuántica está en
+`licencia aplicar` sin preset aplica el estándar por defecto:
+`dual-eupl-agpl-only` (doble licencia libre disyuntiva `EUPL-1.2 OR
+AGPL-3.0-only`, estilo GuarIdA: textos en `LICENSES/`, aviso `LICENSE` con
+SPDX y `REUSE.toml`). Otros presets: `dual-eupl-agpl`, `agpl-3.0`, `eupl-1.2`
+y `mit`. La norma de criptografía postcuántica está en
 [UNIVERSALES/criptografia.md](UNIVERSALES/criptografia.md).
 
 ## Estado
@@ -146,8 +149,8 @@ Los presets de licencia son `dual-eupl-agpl` (estándar por defecto), `agpl-3.0`
 - Fase 0 (fundacion): completada.
 - Fase 1 (contenido semilla): completada.
 - Fase 2 (funciones de normas): completada, con 19 acciones de CLI (17 comandos), 17 herramientas MCP, API formal, personalizacion, medicion de tokens y adopcion de proyectos existentes.
-- Fase 2.1 (coherencia y pruebas): en curso.
-- Fase 3 (adopcion): iniciada; repositorio publicado y pendiente el primer proyecto real.
+- Fase 2.1 (coherencia y pruebas): completada.
+- Fase 3 (adopcion): en curso; primer proyecto real mergeado: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) (merge commit `c256269`, 2026-12-10, CI verde).
 
 Consulta el [roadmap](docs/ROADMAP.md) y la [auditoria de seguridad](docs/AUDITORIA_SEGURIDAD.md).
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .core.output import build_result
 from .estructura import aplicar_estructura
-from .licencias import aplicar_licencia, PRESETS
+from .licencias import aplicar_licencia, PRESETS, PRESET_POR_DEFECTO
 from .analyzers.documentation import auditar_documentacion
 from .analyzers.security import auditar_seguridad
 
@@ -41,9 +41,11 @@ def _spdx(config: dict) -> str:
     licencia = config.get("licencia") or {}
     autor = licencia.get("autor") or config.get("autor") or "Autor del proyecto"
     anio = str(licencia.get("anio") or date.today().year)
+    preset = licencia.get("preset") or PRESET_POR_DEFECTO
+    expresion = PRESETS.get(preset, {}).get("spdx", "AGPL-3.0-or-later OR EUPL-1.2")
     return (
         f"# SPDX-FileCopyrightText: {anio} {autor}\n"
-        "# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2\n"
+        f"# SPDX-License-Identifier: {expresion}\n"
     )
 
 
@@ -72,9 +74,9 @@ def _plan(root: Path, config: dict) -> list:
         readme = (root / "README.md").read_text(encoding="utf-8", errors="ignore").lower()
         if "licencia" not in readme and "license" not in readme:
             plan.append({"accion": "readme-sin-licencia", "detalle": "README.md sin seccion de licencia", "estado": "pendiente"})
-    preset = (config.get("licencia") or {}).get("preset") or "dual-eupl-agpl"
+    preset = (config.get("licencia") or {}).get("preset") or PRESET_POR_DEFECTO
     if preset not in PRESETS:
-        preset = "dual-eupl-agpl"
+        preset = PRESET_POR_DEFECTO
     if not (root / "LICENSE").exists():
         plan.append({"accion": "aplicar-licencia", "detalle": f"preset {preset}", "estado": "pendiente"})
     for ruta in _python_sin_spdx(root):
@@ -85,9 +87,9 @@ def _plan(root: Path, config: dict) -> list:
 
 def _aplicar(root: Path, plan: list, config: dict, dry_run: bool, force: bool) -> list:
     spdx = _spdx(config)
-    preset = (config.get("licencia") or {}).get("preset") or "dual-eupl-agpl"
+    preset = (config.get("licencia") or {}).get("preset") or PRESET_POR_DEFECTO
     if preset not in PRESETS:
-        preset = "dual-eupl-agpl"
+        preset = PRESET_POR_DEFECTO
 
     for item in plan:
         if dry_run:

@@ -13,7 +13,7 @@ from norma.core.output import build_result, emit
 from norma.renombrar import renombrar
 from norma.analyzers.security import auditar_seguridad
 from norma.tokens import medir_tokens
-from norma.licencias import aplicar_licencia, listar_presets
+from norma.licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
 from norma.estructura import aplicar_estructura
 from norma.adoptar import adoptar
 from norma.mcp import server as mcp
@@ -134,6 +134,23 @@ class TestLicenciaYEstructura(unittest.TestCase):
         r = listar_presets(".")
         self.assertEqual(r["estado"], "ok")
         self.assertGreaterEqual(r["resumen"]["verificados"], 4)
+        evidencia = json.loads(r["evidencia"])
+        self.assertEqual(evidencia["por_defecto"], "dual-eupl-agpl-only")
+        self.assertIn("dual-eupl-agpl-only", evidencia["presets"])
+
+    def test_aplicar_preset_por_defecto_disyuntiva(self):
+        self.assertEqual(PRESET_POR_DEFECTO, "dual-eupl-agpl-only")
+        with tempfile.TemporaryDirectory() as tmp:
+            r = aplicar_licencia(PRESET_POR_DEFECTO, tmp)
+            self.assertEqual(r["estado"], "ok")
+            for nombre in ("LICENSE", "LICENSING.md", "REUSE.toml", "NOTICE", "ATTRIBUTION.md", "TRADEMARK.md", "LICENSES/EUPL-1.2.txt", "LICENSES/AGPL-3.0-only.txt"):
+                self.assertTrue((Path(tmp) / nombre).exists(), nombre)
+            license_txt = (Path(tmp) / "LICENSE").read_text(encoding="utf-8")
+            self.assertIn("SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only", license_txt)
+            reuse = (Path(tmp) / "REUSE.toml").read_text(encoding="utf-8")
+            self.assertIn('SPDX-License-Identifier = "EUPL-1.2 OR AGPL-3.0-only"', reuse)
+            config = json.loads((Path(tmp) / ".norma" / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual(config["licencia"]["preset"], "dual-eupl-agpl-only")
 
     def test_preset_desconocido_error(self):
         with tempfile.TemporaryDirectory() as tmp:

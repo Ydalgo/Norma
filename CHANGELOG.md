@@ -9,6 +9,13 @@ y el proyecto usa versionado semantico.
 
 ### Añadido
 
+- Nuevo preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA):
+  doble licencia libre disyuntiva `EUPL-1.2 OR AGPL-3.0-only` con textos en
+  `LICENSES/`, aviso `LICENSE` con SPDX, `LICENSING.md` detallado y
+  `REUSE.toml`. `norma licencia aplicar` y `norma adoptar` lo usan cuando no
+  hay preset configurado; las cabeceras SPDX de `adoptar` adoptan la expresión
+  `EUPL-1.2 OR AGPL-3.0-only`. El preset clásico `dual-eupl-agpl` sigue
+  disponible. Pruebas: 28 tests.
 - Sección de licencia, créditos e invitación a un café en el README.
 - `CREDITS.md` y `.github/FUNDING.yml`.
 - Metadatos de autor, licencia y URLs en `pyproject.toml`.
@@ -45,6 +52,9 @@ y el proyecto usa versionado semantico.
   aplica `norma adoptar` sobre GTM (62/62 puntos: SPDX en 57 ficheros Python,
   zonas del estándar, `.gitattributes`/`.editorconfig`/`scripts/verificar_dco.py`/
   `.norma/config.json`); suite de GTM 94/94 OK y CI del PR en verde.
+  **Mergeado el 2026-12-10** en `main` de GTM con merge commit
+  `c256269284be405c8533766e013c367d5fb3ba9c`; CI de `main` en verde
+  (run `48548998845`, sobre `c256269`). Rama `adoptar-norma` eliminada tras el merge.
 - La sección de autenticación con GitHub documenta las nuevas mecanicas de GTM:
   caducidad de sesión (`GTM_SESSION_TTL`), respaldo local doble append-only
   (`gtm backup`, ADR-0007), asistente `gtm setup` y App acotada (`gtm app token`).

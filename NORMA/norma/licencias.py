@@ -12,26 +12,43 @@ TIPO = "licencia"
 
 PLANTILLAS_LICENCIAS = Path(__file__).resolve().parent / "plantillas" / "licencias"
 
+PRESET_POR_DEFECTO = "dual-eupl-agpl-only"
+
 PRESETS = {
+    "dual-eupl-agpl-only": {
+        "descripcion": "Doble licencia libre disyuntiva EUPL-1.2 OR AGPL-3.0-only (modelo GuarIdA): textos en LICENSES/, aviso LICENSE con SPDX y REUSE.toml. Preset por defecto.",
+        "textos": ["LICENSES/EUPL-1.2.txt", "LICENSES/AGPL-3.0-only.txt"],
+        "dual": True,
+        "estilo": "disyuntiva",
+        "spdx": "EUPL-1.2 OR AGPL-3.0-only",
+    },
     "dual-eupl-agpl": {
-        "descripcion": "Licencia dual EUPL-1.2 o AGPL-3.0-or-later (estandar NORMA).",
+        "descripcion": "Licencia dual EUPL-1.2 o AGPL-3.0-or-later (estandar NORMA clasico), textos en la raiz.",
         "textos": ["LICENSE-EUPL-1.2.txt", "LICENSE-AGPL-3.0.txt"],
         "dual": True,
+        "estilo": "clasica",
+        "spdx": "AGPL-3.0-or-later OR EUPL-1.2",
     },
     "agpl-3.0": {
         "descripcion": "GNU Affero General Public License v3.0 o posterior (con clausula de red).",
         "textos": ["LICENSE-AGPL-3.0.txt"],
         "dual": False,
+        "estilo": "clasica",
+        "spdx": "AGPL-3.0-or-later",
     },
     "eupl-1.2": {
         "descripcion": "European Union Public Licence v. 1.2 (texto oficial en espanol, sin clausula de red).",
         "textos": ["LICENSE-EUPL-1.2.txt"],
         "dual": False,
+        "estilo": "clasica",
+        "spdx": "EUPL-1.2",
     },
     "mit": {
         "descripcion": "MIT License (permisiva, sin copyleft).",
         "textos": ["LICENSE-MIT.txt"],
         "dual": False,
+        "estilo": "clasica",
+        "spdx": "MIT",
     },
 }
 
@@ -49,6 +66,116 @@ para cada uso, una de las dos licencias siguientes:
 
 Consulta LICENSING.md para los terminos, NOTICE y ATTRIBUTION.md para la
 atribucion y TRADEMARK.md para el uso de nombres y marcas.
+"""
+
+_LICENSE_DISYUNTIVA = """\
+{proyecto} — Doble Licencia Libre Disyuntiva (EUPL-1.2 OR AGPL-3.0-only)
+==========================================================================
+
+Copyright (c) {titular}
+
+Este software se distribuye bajo una doble licencia libre disyuntiva.
+Puedes elegir utilizar, modificar y redistribuir esta obra bajo los terminos de
+CUALQUIERA de las siguientes dos licencias alternativas:
+
+1. European Union Public Licence v. 1.2 (EUPL-1.2)
+   Texto completo en: LICENSES/EUPL-1.2.txt
+
+2. GNU Affero General Public License v3.0 (AGPL-3.0-only)
+   Texto completo en: LICENSES/AGPL-3.0-only.txt
+
+SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
+
+Todas las contribuciones aceptadas se incorporan bajo ambas licencias
+alternativas y requieren certificacion de origen mediante el Developer
+Certificate of Origin v1.1 (archivo DCO, Signed-off-by).
+
+Para mas detalles sobre el modelo de doble licencia, las obligaciones de
+interoperabilidad y las reglas de contribucion, consulta:
+- LICENSING.md
+- CONTRIBUTING.md
+- REUSE.toml
+"""
+
+_LICENSING_DISYUNTIVA = """\
+# Licenciamiento dual de {proyecto} (`EUPL-1.2 OR AGPL-3.0-only`)
+
+**{proyecto}** se distribuye bajo un modelo de **doble licencia libre disyuntiva**
+sobre una unica base de codigo y una unica comunidad:
+
+```text
+SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
+```
+
+Cualquier usuario o entidad que reciba el proyecto puede elegir utilizar,
+modificar y redistribuir el codigo bajo los terminos de **una** de estas dos
+licencias libres alternativas:
+
+1. [EUPL-1.2](LICENSES/EUPL-1.2.txt) (*European Union Public Licence v. 1.2*) —
+   opcion europea promovida por la Comision Europea, con mecanismos expresos de
+   compatibilidad en su Apendice.
+2. [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt) (*GNU Affero General Public
+   License v3.0*, estrictamente version 3) — licencia copyleft fuerte de la FSF
+   con variante explicita `-only` (no `AGPL-3.0-or-later`).
+
+No existe una edicion comunitaria frente a una empresarial ni se comercializan
+licencias privativas paralelas. Ambas opciones garantizan las libertades del
+software libre (uso, estudio, modificacion y redistribucion).
+
+## Precision juridica: red, SaaS e interoperabilidad
+
+- Tanto **EUPL-1.2** como **AGPL-3.0-only** contemplan la distribucion y la
+  comunicacion o interaccion por red cuando el software se ofrece como servicio.
+- La diferencia principal no es simplemente "proteger o no el SaaS", sino su
+  regimen de compatibilidad, interoperabilidad y obligaciones especificas.
+
+## Contribuciones y DCO 1.1
+
+- Toda contribucion aceptada se incorpora bajo **ambas** licencias alternativas
+  (`EUPL-1.2 OR AGPL-3.0-only`).
+- Todas las contribuciones requieren certificacion de origen mediante
+  [DCO 1.1](DCO) (`Signed-off-by: Nombre <correo>`).
+- El DCO acredita que el colaborador tiene derecho a aportar el codigo bajo las
+  licencias declaradas, pero **no transfiere los derechos de autor** ni concede
+  facultades de relicenciamiento unilateral.
+
+## Mapa de archivos de licenciamiento
+
+| Archivo | Responsabilidad |
+| :--- | :--- |
+| [LICENSE](LICENSE) | Aviso principal de doble licencia disyuntiva |
+| [LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt) | Texto oficial completo de EUPL-1.2 |
+| [LICENSES/AGPL-3.0-only.txt](LICENSES/AGPL-3.0-only.txt) | Texto oficial completo de AGPL-3.0-only |
+| [DCO](DCO) | Developer Certificate of Origin v1.1 |
+| [LICENSING.md](LICENSING.md) | Este documento |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Reglas de contribucion y firma DCO |
+| [REUSE.toml](REUSE.toml) | Declaracion de licencias conforme a la especificacion REUSE |
+"""
+
+_REUSE_TOML = """\
+version = 1
+
+[[annotations]]
+path = [
+  "src/**",
+  "tests/**",
+  "docs/**",
+  ".github/**",
+  "scripts/**",
+  "README.md",
+  "AGENTS.md",
+  "CONTRIBUTING.md",
+  "LICENSING.md",
+  "LICENSE",
+  "LICENSES/**",
+  ".gitignore",
+  ".gitattributes",
+  ".editorconfig",
+  "REUSE.toml"
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "{titular}"
+SPDX-License-Identifier = "EUPL-1.2 OR AGPL-3.0-only"
 """
 
 _LICENSING_MD = """\
@@ -166,6 +293,7 @@ def listar_presets(repo: str = ".") -> dict:
     actual = (config.get("licencia") or {}).get("preset", "")
     evidencia = {
         "presets": {k: v["descripcion"] for k, v in PRESETS.items()},
+        "por_defecto": PRESET_POR_DEFECTO,
         "actual": actual or None,
     }
     return build_result(
@@ -204,7 +332,9 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
     else:
         archivos_md = "- `LICENSE`"
 
-    if definicion["dual"]:
+    if definicion.get("estilo") == "disyuntiva":
+        licencia_principal = _LICENSE_DISYUNTIVA.format(proyecto=proyecto, titular=autor)
+    elif definicion["dual"]:
         licencia_principal = _LICENSE_AVISO.format(
             proyecto=proyecto, anio=anio, autor=autor, url=url
         )
@@ -214,23 +344,29 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
             texto = texto.format(anio=anio, autor=autor)
         licencia_principal = texto
 
-    archivos = {
-        "LICENSE": licencia_principal,
-        "LICENSING.md": _LICENSING_MD.format(
+    if definicion.get("estilo") == "disyuntiva":
+        licensign_md = _LICENSING_DISYUNTIVA.format(proyecto=proyecto)
+    else:
+        licensign_md = _LICENSING_MD.format(
             proyecto=proyecto,
             anio=anio,
             autor=autor,
             url_line=url_line,
             descripcion=definicion["descripcion"],
             archivos=archivos_md,
-        ),
+        )
+
+    archivos = {
+        "LICENSE": licencia_principal,
+        "LICENSING.md": licensign_md,
         "NOTICE": _NOTICE.format(proyecto=proyecto, anio=anio, autor=autor, url=url),
         "ATTRIBUTION.md": _ATTRIBUTION_MD.format(proyecto=proyecto, anio=anio, autor=autor),
         "TRADEMARK.md": _TRADEMARK_MD.format(proyecto=proyecto, autor=autor),
     }
-    if definicion["dual"]:
-        for nombre in definicion["textos"]:
-            archivos[nombre] = (PLANTILLAS_LICENCIAS / nombre).read_text(encoding="utf-8")
+    if definicion.get("estilo") == "disyuntiva":
+        archivos["REUSE.toml"] = _REUSE_TOML.format(titular=autor)
+    for nombre in definicion["textos"]:
+        archivos[nombre] = (PLANTILLAS_LICENCIAS / nombre).read_text(encoding="utf-8")
 
     creados = []
     omitidos = []
