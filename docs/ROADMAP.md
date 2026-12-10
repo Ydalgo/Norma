@@ -55,7 +55,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Herramientas `norma licencia` y `norma estructura` para aplicar el estandar y personalizarlo por proyecto.
 - [x] Reglas de proyectos colaborativos con GitHub Token Manager (perfiles por persona, App acotada, DCO por persona, respaldo local por máquina).
 - [x] `norma adoptar`: normaliza un proyecto ya empezado (plan v1 en dry-run, estructura y licencia no destructivas, SPDX en el código, re-auditoría con delta antes/después).
-- [ ] Aplicar el estandar en el primer proyecto real.
+- [ ] Aplicar el estandar en el primer proyecto real: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) abierto (rama `adoptar-norma`, commit `3e065e1` firmado con DCO, CI verde en `48484308239`); pendiente de merge.
 - [ ] Mantener modelo central con versiones por proyecto.
 - [ ] Leer y aplicar `.norma/config.json` en `contexto`, `verificar`, `auditar` y `documentar` (glosario, estructuras y criterios).
 - [ ] Implementar la memoria de runs definida en `docs/IDEAS/NORMA_MEMORIA.md` (registro, retencion y exportacion).

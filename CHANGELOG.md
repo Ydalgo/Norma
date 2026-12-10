@@ -40,6 +40,11 @@ y el proyecto usa versionado semantico.
   (`--dry-run` para previsualizar) y re-ejecuta las auditorías mostrando el
   delta antes/después. Probado en dry-run sobre una copia de GitHub Token
   Manager: plan de 62 puntos detectado sin modificar nada.
+- Primer proyecto real en adopción (Fase 3): PR
+  [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1)
+  aplica `norma adoptar` sobre GTM (62/62 puntos: SPDX en 57 ficheros Python,
+  zonas del estándar, `.gitattributes`/`.editorconfig`/`scripts/verificar_dco.py`/
+  `.norma/config.json`); suite de GTM 94/94 OK y CI del PR en verde.
 - La sección de autenticación con GitHub documenta las nuevas mecanicas de GTM:
   caducidad de sesión (`GTM_SESSION_TTL`), respaldo local doble append-only
   (`gtm backup`, ADR-0007), asistente `gtm setup` y App acotada (`gtm app token`).
