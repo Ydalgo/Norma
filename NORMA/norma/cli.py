@@ -15,7 +15,7 @@ from .personalizar import personalizar
 from .tokens import medir_tokens
 from .contexto import generar_contexto
 from .generadores.documento import generar_documento
-from .core.output import emit
+from .core.output import build_result, emit
 from .renombrar import renombrar
 from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
@@ -201,7 +201,26 @@ def main(argv=None):
         return _codigo_salida(resultado)
 
     if args.comando == "renombrar":
-        operaciones = json.loads(Path(args.map).read_text(encoding="utf-8"))
+        try:
+            operaciones = json.loads(Path(args.map).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            resultado = build_result(
+                tipo="renombrado",
+                estado="error",
+                resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+                incidencias=[
+                    {
+                        "identificador": "ERR-001",
+                        "tipo": "renombrado",
+                        "severidad": "error",
+                        "referencia": str(args.map),
+                        "detalle": f"no se pudo leer el mapa de renombres: {exc}",
+                    }
+                ],
+                evidencia="renombrar",
+            )
+            print(emit(resultado))
+            return 1
         informe = renombrar(args.root, operaciones, dry_run=args.dry_run)
         if args.out:
             Path(args.out).write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -249,7 +268,28 @@ def main(argv=None):
         return _codigo_salida(resultado)
 
     if args.comando == "personalizar":
-        configuracion = json.loads(Path(args.config).read_text(encoding="utf-8")) if args.config else None
+        configuracion = None
+        if args.config:
+            try:
+                configuracion = json.loads(Path(args.config).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                resultado = build_result(
+                    tipo="personalizacion",
+                    estado="error",
+                    resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+                    incidencias=[
+                        {
+                            "identificador": "PER-004",
+                            "tipo": "personalizacion",
+                            "severidad": "error",
+                            "referencia": str(args.config),
+                            "detalle": f"no se pudo leer la configuracion: {exc}",
+                        }
+                    ],
+                    evidencia="personalizacion",
+                )
+                print(emit(resultado))
+                return 1
         resultado = personalizar(args.proyecto, args.repo, configuracion)
         print(emit(resultado))
         return _codigo_salida(resultado)

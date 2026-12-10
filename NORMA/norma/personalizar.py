@@ -18,7 +18,7 @@ def personalizar(proyecto: str, repo: str = ".", config: dict = None) -> dict:
         return build_result(
             tipo=TIPO,
             estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
             incidencias=[
                 {
                     "identificador": identificador,
@@ -41,14 +41,21 @@ def personalizar(proyecto: str, repo: str = ".", config: dict = None) -> dict:
     capa = root / ".norma"
     capa.mkdir(parents=True, exist_ok=True)
 
-    datos = {
-        "proyecto": proyecto,
-        "glosario": (config or {}).get("glosario") or {},
-        "estructuras": (config or {}).get("estructuras") or [],
-        "criterios": (config or {}).get("criterios") or [],
-    }
-
     config_path = capa / "config.json"
+    existentes = {}
+    if config_path.is_file():
+        try:
+            previos = json.loads(config_path.read_text(encoding="utf-8"))
+            if isinstance(previos, dict):
+                existentes = previos
+        except (json.JSONDecodeError, OSError):
+            existentes = {}
+
+    datos = dict(existentes)
+    datos["proyecto"] = proyecto
+    datos["glosario"] = (config or {}).get("glosario") or existentes.get("glosario") or {}
+    datos["estructuras"] = (config or {}).get("estructuras") or existentes.get("estructuras") or []
+    datos["criterios"] = (config or {}).get("criterios") or existentes.get("criterios") or []
     config_path.write_text(
         json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8"
     )

@@ -3,9 +3,8 @@
 
 """Ejecutor de baterias para DevTools."""
 
-from ..analyzers.changes import analyze
 from ..analyzers.documentation import auditar_documentacion
-from ..contexto import generar_contexto
+from ..analyzers.security import auditar_seguridad
 from ..core.output import build_result
 from ..verificar import verificar
 
@@ -42,17 +41,21 @@ def _resolver_check(bateria: str):
 def ejecutar_bateria(bateria: str, repo: str = ".") -> dict:
     check, subtipo = _resolver_check(bateria)
     if check is None:
+        if bateria.strip().upper() in BATERIAS:
+            detalle = "bateria registrada pero aun no implementada"
+        else:
+            detalle = "bateria no reconocida"
         return build_result(
-            tipo="diagnostico",
+            tipo="pruebas",
             estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
             incidencias=[
                 {
                     "identificador": "BAT-001",
                     "tipo": "error",
                     "severidad": "error",
                     "referencia": bateria,
-                    "detalle": "bateria no reconocida",
+                    "detalle": detalle,
                 }
             ],
             evidencia="bateria",

@@ -75,7 +75,8 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [ ] Ampliar el contenido semilla de `UNIVERSALES`, `TECNOLOGIAS` y `PROCEDIMIENTOS`.
 - [ ] Incorporar escaneo de dependencias y vulnerabilidades al pipeline de integracion continua.
 - [ ] Refinar el auditor de seguridad: patrones de formato real de secreto, exclusiones configurables, redacción de coincidencias en los detalles y fuente única de patrones con el workflow (hallazgos S1-S3 de `docs/AUDITORIA_COMPLETA.md`).
-- [ ] Correcciones P0 de la auditoria completa: fusión de config en `personalizar` (no sobrescribir), batería SEGURIDAD (`NameError`), errores estructurados sin traceback y semántica única de `resumen` con validación de tipos canónicos en `build_result`.
+- [x] Correcciones P0 de la auditoria completa (`docs/AUDITORIA_COMPLETA.md`): fusión de config en `personalizar` (no sobrescribe la licencia), batería SEGURIDAD operativa, errores estructurados sin traceback en CLI y `contexto`, `fallidos=1` en errores, semántica de `resumen` coherente en documental y seguridad, redacción de coincidencias en el auditor de seguridad y guardarraíl anti-sobrescritura en `generar documento` (suite ampliada a 37 pruebas).
+- [ ] Validación central del esquema v1 en `build_result` (tipos canónicos: `preparacion` frente a `entrega` en `preparar entrega`).
 - [ ] Emitir en `evidencia` los datos calculados por `contexto`/`cambios`/`estado` e implementar `--modo vibecoding` (agrupación y capado de incidencias) frente a `governance` (detalle completo).
 - [ ] Perfiles de documentos obligatorios por nivel (`config.estructura.nivel`) leídos por la auditoria documental, y módulo único de configuración (carga, fusión, validación).
 - [ ] Cobertura de pruebas por acción (incluidas MCP stdio y exit codes via subprocess), lint en el CI y pin por SHA de acciones e instalación de la plantilla de workflow.

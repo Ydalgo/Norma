@@ -48,7 +48,7 @@ def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
         return build_result(
             tipo=TIPO,
             estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
             incidencias=[
                 {
                     "identificador": "TOK-001",

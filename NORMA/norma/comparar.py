@@ -5,24 +5,10 @@
 
 from pathlib import Path
 
+from .core.git import run_git as _run_git
 from .core.output import build_result
 
 TIPO = "comparacion"
-
-
-def _run_git(repo, args):
-    import subprocess
-
-    try:
-        return subprocess.run(
-            ["git", "-C", str(repo)] + args,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=60,
-        )
-    except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(args, returncode=1, stdout="", stderr="timeout")
 
 
 def _resumen(total, fallidos=0, advertencias=0):
@@ -41,7 +27,7 @@ def comparar(repo: str = ".", base: str = "HEAD", head: str = "HEAD") -> dict:
         return build_result(
             tipo=TIPO,
             estado="error",
-            resumen=_resumen(0),
+            resumen=_resumen(0, fallidos=1),
             incidencias=[
                 {
                     "identificador": "GIT-001",

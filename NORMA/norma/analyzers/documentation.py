@@ -65,14 +65,14 @@ def _rotos(root: Path):
 def auditar_documentacion(root: str = ".") -> dict:
     root = Path(root).resolve()
     incidencias = []
-    verificados = 0
-    fallidos = 0
+    existentes = 0
+    ausentes = 0
 
     for rel in OBLIGATORIOS:
         if (root / rel).exists():
-            verificados += 1
+            existentes += 1
         else:
-            fallidos += 1
+            ausentes += 1
             incidencias.append(
                 {
                     "identificador": f"DOC-{len(incidencias) + 1:03d}",
@@ -91,9 +91,9 @@ def auditar_documentacion(root: str = ".") -> dict:
         tipo=TIPO,
         estado=estado,
         resumen={
-            "verificados": verificados,
-            "superados": max(verificados - fallidos, 0),
-            "fallidos": fallidos,
+            "verificados": len(OBLIGATORIOS),
+            "superados": existentes,
+            "fallidos": ausentes,
             "advertencias": len(enlaces_rotos),
         },
         incidencias=incidencias,

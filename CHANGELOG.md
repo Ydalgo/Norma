@@ -90,6 +90,22 @@ y el proyecto usa versionado semantico.
 - Auditoria de seguridad ampliada: criptografia debil (md5/sha1, TLS antiguo),
   HTTP plano en configuracion y declaracion PQC.
 
+### Corregido
+
+- Correcciones P0 de la auditoría completa (`docs/AUDITORIA_COMPLETA.md`):
+  `personalizar` fusiona `.norma/config.json` sin borrar el bloque de licencia;
+  la batería SEGURIDAD funciona (import ausente) y DATOS/DESPLIEGUE se reportan
+  como «registrada pero aun no implementada» con tipo `pruebas`; helper git
+  único (`norma/core/git.py`) que tolera timeout y ausencia del ejecutable.
+- `contexto`, `renombrar --map` y `personalizar --config` devuelven errores
+  estructurados esquema v1 en vez de tracebacks. Los errores estructurados
+  cuentan `fallidos=1`.
+- El auditor de seguridad redacta las coincidencias (patrón y línea, nunca el
+  valor) y su `resumen` cuenta checks de forma coherente; la auditoría
+  documental cuenta `verificados=21` con `superados` = documentos existentes.
+  `generar documento` ya no sobrescribe destinos existentes (`GEN-002`).
+  Suite ampliada a 37 pruebas con regresiones de cada corrección.
+
 ### Cambiado
 
 - `INDICE.md`, `AGENTS.md`, `CHECKLIST.md`, `AREAS.md` y

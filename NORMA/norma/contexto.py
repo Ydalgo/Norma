@@ -5,24 +5,10 @@
 
 from pathlib import Path
 
+from .core.git import run_git as _ejecutar
 from .core.output import build_result
 
 TIPO = "contexto"
-
-
-def _ejecutar(root, args):
-    import subprocess
-
-    try:
-        return subprocess.run(
-            ["git", "-C", str(root)] + args,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=60,
-        )
-    except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(args, returncode=1, stdout="", stderr="timeout")
 
 
 def _tecnologias(root: Path):
@@ -99,6 +85,22 @@ def _git(root: Path):
 
 def generar_contexto(root: str = ".") -> dict:
     root = Path(root).resolve()
+    if not root.is_dir():
+        return build_result(
+            tipo=TIPO,
+            estado="error",
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+            incidencias=[
+                {
+                    "identificador": "CTX-001",
+                    "tipo": TIPO,
+                    "severidad": "error",
+                    "referencia": str(root),
+                    "detalle": "repositorio no encontrado",
+                }
+            ],
+            evidencia="contexto",
+        )
     estructura = _estructura(root)
     tec = _tecnologias(root)
     entradas = _puntos_entrada(root)

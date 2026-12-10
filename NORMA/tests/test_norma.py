@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
 """Suite de pruebas de NORMA: esquema v1, exit codes, path traversal, auditorias, MCP, licencia y estructura."""
 
+import contextlib
+import io
 import json
 import subprocess
 import tempfile
@@ -12,6 +14,12 @@ from norma.cli import _codigo_salida, main as cli_main
 from norma.core.output import build_result, emit
 from norma.renombrar import renombrar
 from norma.analyzers.security import auditar_seguridad
+from norma.analyzers.documentation import auditar_documentacion
+from norma.analyzers.diagnostico import diagnosticar
+from norma.contexto import generar_contexto
+from norma.generadores.documento import generar_documento
+from norma.personalizar import personalizar
+from norma.runners.baterias import ejecutar_bateria
 from norma.tokens import medir_tokens
 from norma.licencias import aplicar_licencia, listar_presets, PRESET_POR_DEFECTO
 from norma.estructura import aplicar_estructura
@@ -240,6 +248,85 @@ class TestAdoptar(unittest.TestCase):
             r2 = adoptar(tmp, dry_run=True)
             plan = json.loads(r2["evidencia"])["plan"]
             self.assertFalse(any(i["accion"] == "spdx" and i["estado"] == "pendiente" for i in plan))
+
+
+class TestCorreccionesP0(unittest.TestCase):
+    """Regresiones de la auditoría completa de 2026-12-10 (docs/AUDITORIA_COMPLETA.md)."""
+
+    def test_personalizar_conserva_licencia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            aplicar_licencia("dual-eupl-agpl", tmp)
+            personalizar("ProyectoX", tmp, {})
+            config = json.loads((Path(tmp) / ".norma" / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual(config["proyecto"], "ProyectoX")
+            self.assertEqual(config["licencia"]["preset"], "dual-eupl-agpl")
+
+    def test_bateria_seguridad_no_crashea(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = ejecutar_bateria("SEGURIDAD", tmp)
+            self.assertEqual(r["tipo"], "seguridad")
+            self.assertIn(r["estado"], ("ok", "incidencias"))
+
+    def test_bateria_datos_no_implementada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = ejecutar_bateria("DATOS", tmp)
+            self.assertEqual(r["tipo"], "pruebas")
+            self.assertEqual(r["estado"], "error")
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+            self.assertIn("no implementada", r["incidencias"][0]["detalle"])
+
+    def test_contexto_inexistente_error_estructurado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = generar_contexto(str(Path(tmp) / "no-existe"))
+            self.assertEqual(r["estado"], "error")
+            self.assertEqual(r["incidencias"][0]["identificador"], "CTX-001")
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+
+    def test_generar_no_sobrescribe_existente(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "doc.md"
+            destino.write_text("contenido previo\n", encoding="utf-8")
+            r = generar_documento("seguridad", str(destino))
+            self.assertEqual(r["estado"], "error")
+            self.assertEqual(r["incidencias"][0]["identificador"], "GEN-002")
+            self.assertEqual(destino.read_text(encoding="utf-8"), "contenido previo\n")
+
+    def test_seguridad_redacta_el_valor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clave = "AKIA" + "IOSFODNN7EXAMPLE"
+            (Path(tmp) / "config.py").write_text(f"clave = '{clave}'\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            self.assertEqual(r["resumen"]["verificados"], 4)
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+            for inc in r["incidencias"]:
+                self.assertNotIn(clave, inc["detalle"])
+            self.assertTrue(any("linea 1" in i["detalle"] for i in r["incidencias"]))
+
+    def test_documentacion_resumen_semantica(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "README.md").write_text("# x\n", encoding="utf-8")
+            (Path(tmp) / "AGENTS.md").write_text("# ag\n", encoding="utf-8")
+            r = auditar_documentacion(tmp)
+            self.assertEqual(r["resumen"]["verificados"], 21)
+            self.assertEqual(r["resumen"]["superados"], 2)
+            self.assertEqual(r["resumen"]["fallidos"], 19)
+
+    def test_errores_estructurados_fallidos_uno(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r1 = medir_tokens(tmp, "inventada")
+            r2 = diagnosticar(str(Path(tmp) / "no.log"))
+            self.assertEqual(r1["resumen"]["fallidos"], 1)
+            self.assertEqual(r2["resumen"]["fallidos"], 1)
+
+    def test_cli_renombrar_mapa_inexistente(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            salida = io.StringIO()
+            with contextlib.redirect_stdout(salida):
+                codigo = cli_main(["renombrar", "--map", str(Path(tmp) / "no.json"), "--root", tmp])
+            datos = json.loads(salida.getvalue())
+            self.assertEqual(codigo, 1)
+            self.assertEqual(datos["incidencias"][0]["identificador"], "ERR-001")
+            self.assertEqual(datos["resumen"]["fallidos"], 1)
 
 
 if __name__ == "__main__":

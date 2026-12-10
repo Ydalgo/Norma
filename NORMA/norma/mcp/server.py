@@ -248,7 +248,7 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
         return medir_tokens(args.get("repo", "."), args.get("operacion", "contexto"))
     if name == "adoptar":
         return adoptar(args.get("repo", "."), dry_run=bool(args.get("dry_run", True)), force=bool(args.get("force", False)))
-    return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
+    return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
 
 
 def _handle(request: dict) -> dict:
@@ -278,7 +278,7 @@ def _handle(request: dict) -> dict:
             resultado = build_result(
                 tipo="error",
                 estado="error",
-                resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+                resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
                 incidencias=[
                     {
                         "identificador": "MCP-002",

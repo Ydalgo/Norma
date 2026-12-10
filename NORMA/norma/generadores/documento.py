@@ -32,7 +32,7 @@ def generar_documento(tipo: str, destino: str, contexto: str = "") -> dict:
         return build_result(
             tipo="generacion",
             estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
             incidencias=[
                 {
                     "identificador": "GEN-001",
@@ -48,6 +48,22 @@ def generar_documento(tipo: str, destino: str, contexto: str = "") -> dict:
     contenido = f"# {_titulo(tipo)}\n\n## Proposito\n\n## Contenido\n\n## Documentos relacionados\n"
 
     ruta = Path(destino)
+    if ruta.exists():
+        return build_result(
+            tipo="generacion",
+            estado="error",
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+            incidencias=[
+                {
+                    "identificador": "GEN-002",
+                    "tipo": "error",
+                    "severidad": "error",
+                    "referencia": str(ruta),
+                    "detalle": "el destino ya existe; no se sobrescribe",
+                }
+            ],
+            evidencia="generador",
+        )
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(contenido, encoding="utf-8")
 

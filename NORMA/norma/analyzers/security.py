@@ -20,11 +20,11 @@ from ..core.output import build_result
 TIPO = "seguridad"
 
 _PATRONES_SECRETOS = [
-    re.compile(r"AKIA[0-9A-Z]{16}"),
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),
-    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
-    re.compile(r"api[_-]?key"),
-    re.compile(r"(password|passwd|secret|token)\s*[:=]\s*\S+"),
+    ("clave de acceso AWS", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("clave sk-", re.compile(r"sk-[A-Za-z0-9]{20,}")),
+    ("token ghp_", re.compile(r"ghp_[A-Za-z0-9]{20,}")),
+    ("mencion de api key", re.compile(r"api[_-]?key")),
+    ("asignacion de credencial", re.compile(r"(password|passwd|secret|token)\s*[:=]\s*\S+")),
 ]
 
 _PATRONES_CRYPTO_DEBIL = [
@@ -66,8 +66,6 @@ def _declara_pqc(root: Path) -> bool:
 def auditar_seguridad(root: str = ".") -> dict:
     root = Path(root).resolve()
     incidencias = []
-    secretos = 0
-    advertencias = 0
     checks_fallados = set()
 
     for ruta in sorted(root.rglob("*")):
@@ -78,24 +76,23 @@ def auditar_seguridad(root: str = ".") -> dict:
         contenido = ruta.read_text(encoding="utf-8", errors="ignore")
         sufijo = ruta.suffix.lower()
 
-        for patron in _PATRONES_SECRETOS:
+        for nombre_patron, patron in _PATRONES_SECRETOS:
             for coincidencia in patron.finditer(contenido):
-                secretos += 1
                 checks_fallados.add("secretos")
+                linea = contenido.count("\n", 0, coincidencia.start()) + 1
                 incidencias.append(
                     {
                         "identificador": f"SEC-{len(incidencias) + 1:03d}",
                         "tipo": TIPO,
                         "severidad": "error",
                         "referencia": str(ruta),
-                        "detalle": f"se detecto un secreto: {coincidencia.group(0)[:60]}",
+                        "detalle": f"se detecto un secreto ({nombre_patron}) en la linea {linea}; valor redactado",
                     }
                 )
 
         if sufijo in _EXT_CODIGO:
             for patron in _PATRONES_CRYPTO_DEBIL:
                 for coincidencia in patron.finditer(contenido):
-                    advertencias += 1
                     checks_fallados.add("cripto_debil")
                     incidencias.append(
                         {
@@ -109,7 +106,6 @@ def auditar_seguridad(root: str = ".") -> dict:
 
         if sufijo in _EXT_CONFIG:
             for coincidencia in _PATRON_HTTP_PLANO.finditer(contenido):
-                advertencias += 1
                 checks_fallados.add("http_plano")
                 incidencias.append(
                     {
@@ -122,7 +118,6 @@ def auditar_seguridad(root: str = ".") -> dict:
                 )
 
     if not _declara_pqc(root):
-        advertencias += 1
         checks_fallados.add("pqc")
         incidencias.append(
             {
@@ -140,6 +135,8 @@ def auditar_seguridad(root: str = ".") -> dict:
     checks = ("secretos", "cripto_debil", "http_plano", "pqc")
     verificados = len(checks)
     superados = verificados - len(checks_fallados)
+    fallidos = 1 if "secretos" in checks_fallados else 0
+    advertencias = len(checks_fallados & {"cripto_debil", "http_plano", "pqc"})
 
     total = len(incidencias)
     return build_result(
@@ -148,7 +145,7 @@ def auditar_seguridad(root: str = ".") -> dict:
         resumen={
             "verificados": verificados,
             "superados": superados,
-            "fallidos": secretos,
+            "fallidos": fallidos,
             "advertencias": advertencias,
         },
         incidencias=incidencias,
