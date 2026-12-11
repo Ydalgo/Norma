@@ -24,16 +24,14 @@ from norma.analyzers.security import auditar_seguridad
 from norma.cli import main as cli_main
 from norma.contexto import _nivel_sugerido, generar_contexto
 from norma.core.config import guardar_config, leer_config, nivel_estructura
-from norma.core.output import build_result, compactar, emit
+from norma.core.output import build_result, compactar
 from norma.core.runs import registrar_run
-from norma.estructura import aplicar_estructura
 from norma.generadores.documento import generar_documento
-from norma.licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
+from norma.licencias import aplicar_licencia
 from norma.mcp import server as mcp
 from norma.personalizar import personalizar
 from norma.renombrar import renombrar
 from norma.runners.baterias import ejecutar_bateria
-from norma.runners.entrega import preparar_entrega
 from norma.tokens import medir_tokens
 from norma.verificar import verificar
 from test_norma import _repo_tmp

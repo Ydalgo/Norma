@@ -2,35 +2,22 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
 """Suite de pruebas de NORMA: esquema v1, exit codes, path traversal, auditorias, MCP, licencia y estructura."""
 
-import contextlib
-import io
 import json
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from norma.adoptar import adoptar
-from norma.analyzers.diagnostico import diagnosticar
-from norma.analyzers.documentation import OBLIGATORIOS_BASICOS, auditar_documentacion
 from norma.analyzers.security import auditar_seguridad
 from norma.cli import _codigo_salida
 from norma.cli import main as cli_main
-from norma.contexto import _nivel_sugerido, generar_contexto
-from norma.core.config import guardar_config, leer_config, nivel_estructura
-from norma.core.output import build_result, compactar, emit
-from norma.core.runs import registrar_run
+from norma.core.output import build_result, emit
 from norma.estructura import aplicar_estructura
-from norma.generadores.documento import generar_documento
 from norma.licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
 from norma.mcp import server as mcp
-from norma.personalizar import personalizar
 from norma.renombrar import renombrar
-from norma.runners.baterias import ejecutar_bateria
 from norma.tokens import medir_tokens
-from norma.verificar import verificar
 
 CAMPOS_V1 = {"version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
 CAMPOS_RESUMEN = {"verificados", "superados", "fallidos", "advertencias"}
