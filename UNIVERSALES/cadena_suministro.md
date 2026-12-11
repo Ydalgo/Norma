@@ -73,6 +73,11 @@ Reglas del perfil:
   interpretable = advertencia; sin manifiestos = no aplicable) y
   `scripts/sbom.py comprobar` en CI. NORMA genera y comprueba su
   propio SBOM (dogfooding): cero dependencias runtime declaradas.
+- Higiene de workflows de CI en el mismo auditor (refuerzo tras el
+  experimento v2, donde fue el unico control con separacion medida):
+  `permissions` minimos explicitos, acciones `uses:` fijadas por SHA
+  completo y sin `contents: write` (advertencia; el check solo cuenta
+  si el repo tiene workflows en `.github/workflows/`).
 - Manual: revision del lock/inventario y del SBOM en cada release.
 
 ## Documentos relacionados

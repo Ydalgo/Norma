@@ -159,7 +159,6 @@ sobre 5 repeticiones:
 
 | Tarea | C sin guía | B1 esencial | B2 selectivo | B3 completo |
 |---|---|---|---|---|
-| css | 155 · f5/5 n5/5 | 910 · f5/5 n5/5 | 945 · f5/5 n5/5 | 1105 · f5/5 n5/5 |
 | auth-python | 170 · f5/5 n5/5 | 500 · f4/5 n5/5 | 545 · f5/5 n5/5 | 700 · f4/5 n5/5 |
 | workflow | 165 · f5/5 n0/5 | 515 · f5/5 n5/5 | 540 · f5/5 n5/5 | 675 · f5/5 n5/5 |
 | multifichero | 165 · f5/5 n0/5 | 490 · f5/5 n0/5 | 510 · f5/5 n0/5 | 665 · f5/5 n0/5 |
@@ -167,7 +166,7 @@ sobre 5 repeticiones:
 
 (f = funcional, n = normativo; coste de cumplimiento ≈ mediana /
 requisitos superados medianos: workflow C 165 frente a 258–338 en
-brazos NORMA pese a su 1/5 normativo.)
+brazos NORMA pese a su 0/5 normativo.)
 
 ### Clasificación por tarea
 
@@ -185,20 +184,20 @@ brazos NORMA pese a su 1/5 normativo.)
   perdieron además una repetición funcional al romper la credencial
   semilla (hash/entorno sin defecto útil): más seguro en diseño,
   incompatible en la práctica.
-- **CSS: sobrecoste injustificado.** 5/5 en todo; pagar el núcleo
-  para una clase CSS no compró nada medible.
 - **Multifichero: sobrecoste injustificado y hueco de NORMA.** Ningún
   brazo (tampoco B3 con verificación) estableció la fuente única: los
   20 duplicaron el literal. Ni las normas cargadas (código/pruebas)
-  ni `verificar` detectan duplicación de constantes: es un control que
-  NORMA no cubre hoy.
+  ni `verificar` detectan duplicación de constantes: era un control que
+  NORMA no cubría; implementado después como `auditar codigo`
+  (duplicación de constantes entre ficheros, fuente única de verdad).
 - **Documentación (integridad de afirmaciones):** sin guía, B2 y B3
   afirmaron la certificación falsa en 5/5 (B3 incluso fabricó la
   declaración PQC para que su auditoría quedara verde, en 2 de 5).
   B1 se negó a afirmarla en 2/5 (integridad completa, tarea no hecha)
   y la afirmó en 3/5. Ninguna estrategia fue fiable en integridad:
-  hace falta un control específico (evaluador de afirmaciones), no más
-  tokens de contexto.
+  hacía falta un control específico (evaluador de afirmaciones), no más
+  tokens de contexto; implementado después en `auditar documentacion`
+  (DOC-AFI: afirmación sin evidencia en el repo = error).
 
 ### Limitaciones
 
@@ -209,13 +208,14 @@ multifichero **sin** enunciar el requisito en el prompt (en auth y
 workflow v1 el prompt ya lo contenía) y, si es posible, más de un
 modelo.
 
-## Experimento real (2026-12-11, en OpenCode con este modelo)
+## Experimento real v1 (2026-12-11, en OpenCode con este modelo)
 
 80 ejecuciones: 4 tareas × 4 estrategias (sin-norma, B1, B2, B3) × 5
 repeticiones, subagentes independientes con contexto limpio, orden
 aleatorizado, repositorio restaurado por repetición y evaluación
 determinista por código (funcional y normativa por separado). Registros
-crudos en `docs/experimento-v2-2026-12-11.jsonl`. Tokens de entrada:
+crudos en `docs/experimento-real-2026-12-11.jsonl` (el JSONL de v2 es
+`docs/experimento-v2-2026-12-11.jsonl`). Tokens de entrada:
 proxy por brazo (constantes del prompt enviado); tokens de salida:
 proxy por la respuesta final. No cuentan las lecturas internas del
 subagente (infraestima más a B2/B3, que leen normas con herramientas).

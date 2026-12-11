@@ -44,7 +44,7 @@ jobs:
           ruff check NORMA/norma NORMA/tests scripts
 
       - name: Revisar tamaño de ficheros
-        run: python scripts/check_ficheros_grandes.py --advertencia 500 --error 1000
+        run: python scripts/check_ficheros_grandes.py --raiz .
 
       - name: Benchmark A/B determinista
         run: python scripts/benchmark_ab.py --salida benchmark_ab.json
@@ -58,6 +58,9 @@ jobs:
 
       - name: Auditar seguridad
         run: norma --modo vibecoding auditar seguridad --repo .
+
+      - name: Auditar codigo
+        run: norma --modo vibecoding auditar codigo --repo .
 
       # SEC-SUP: genera el SBOM en memoria y lo compara con el versionado;
       # nunca lo reescribe (una deriva es un fallo, no una regeneracion).

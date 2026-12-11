@@ -9,6 +9,7 @@ from .adoptar import adoptar
 from .analyzers.changes import analyze
 from .analyzers.diagnostico import diagnosticar
 from .analyzers.documentation import auditar_documentacion
+from .analyzers.duplicacion import auditar_codigo
 from .analyzers.estado import estado
 from .analyzers.security import auditar_seguridad
 from .comparar import comparar
@@ -93,7 +94,7 @@ def main(argv=None):
     parser_verificar.add_argument("--repo", default=".")
 
     parser_auditar = subparsers.add_parser(
-        "auditar", help="Auditar documentos y seguridad"
+        "auditar", help="Auditar documentos, seguridad y codigo"
     )
     sub_auditar = parser_auditar.add_subparsers(dest="area")
     parser_auditar_documentacion = sub_auditar.add_parser(
@@ -105,6 +106,11 @@ def main(argv=None):
         "seguridad", help="Auditar seguridad"
     )
     parser_auditar_seguridad.add_argument("--repo", default=".")
+
+    parser_auditar_codigo = sub_auditar.add_parser(
+        "codigo", help="Auditar duplicacion entre ficheros (fuente unica)"
+    )
+    parser_auditar_codigo.add_argument("--repo", default=".")
 
     parser_diagnostico = subparsers.add_parser(
         "diagnostico", help="Analizar errores y logs"
@@ -259,6 +265,9 @@ def main(argv=None):
             return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
         if args.area == "seguridad":
             resultado = auditar_seguridad(args.repo)
+            return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        if args.area == "codigo":
+            resultado = auditar_codigo(args.repo)
             return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "diagnostico":

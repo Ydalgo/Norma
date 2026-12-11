@@ -14,6 +14,7 @@ from ..adoptar import adoptar
 from ..analyzers.changes import analyze
 from ..analyzers.diagnostico import diagnosticar
 from ..analyzers.documentation import auditar_documentacion
+from ..analyzers.duplicacion import auditar_codigo
 from ..analyzers.estado import estado
 from ..analyzers.security import auditar_seguridad
 from ..comparar import comparar
@@ -73,6 +74,15 @@ TOOLS = [
     {
         "name": "auditar_seguridad",
         "description": "Audita seguridad del repositorio.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "auditar_codigo",
+        "description": "Audita duplicacion de constantes entre ficheros (fuente unica de verdad).",
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
@@ -221,6 +231,8 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
         return auditar_documentacion(args.get("repo", "."))
     if name == "auditar_seguridad":
         return auditar_seguridad(args.get("repo", "."))
+    if name == "auditar_codigo":
+        return auditar_codigo(args.get("repo", "."))
     if name == "diagnostico":
         return diagnosticar(args.get("log"))
     if name == "pruebas":

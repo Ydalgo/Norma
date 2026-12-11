@@ -21,10 +21,14 @@ Comprueba:
    interpretable o ecosistema sin analizador = advertencia (no
    verificable); sin manifiestos aplicables = no aplicable (el check no
    cuenta). Ruta del SBOM: `seguridad.sbom` del config o `sbom.spdx.json`.
+7. Higiene de workflows de CI (`.github/workflows/*.yml|yaml`): bloque
+   `permissions` superior explicito, acciones `uses:` fijadas por SHA
+   completo (40 hex) y sin `contents: write`. Solo cuenta como check si
+   el repo tiene workflows; las incidencias son advertencias.
 
-El resumen cuenta checks (4, o 5 si aplica suministro): `fallidos` = 1 si
-fallo un check de errores (secretos, o suministro en modo fallo);
-`advertencias` = checks de advertencia fallados.
+El resumen cuenta checks (4; +1 si aplica suministro; +1 si hay
+workflows): `fallidos` = 1 si fallo un check de errores (secretos, o
+suministro en modo fallo); `advertencias` = checks de advertencia fallados.
 """
 
 import fnmatch
@@ -113,6 +117,29 @@ def _ruta_sbom_config(root: Path):
     return ruta if isinstance(ruta, str) and ruta else None
 
 
+_RE_WORKFLOW = re.compile(r"(^|/)\.github/workflows/[^/]+\.ya?ml$")
+
+
+def _problemas_workflow(contenido: str) -> list:
+    """Higiene minima de CI: permisos explicitos y acciones fijadas por SHA."""
+    problemas = []
+    if not re.search(r"^permissions:", contenido, re.MULTILINE):
+        problemas.append(
+            "workflow sin bloque permissions superior: "
+            "declarar permisos minimos explicitos")
+    if re.search(r"contents:\s*write\b", contenido):
+        problemas.append(
+            "permiso contents: write detectado: aplicar minimo privilegio")
+    for coincidencia in re.finditer(r"uses:\s*(\S+)", contenido):
+        valor = coincidencia.group(1).strip().strip("'\"")
+        if "@" not in valor:
+            problemas.append(f"accion sin fijar (sin @ref): {valor[:60]}")
+        elif not re.fullmatch(r"[0-9a-f]{40}", valor.rsplit("@", 1)[1]):
+            problemas.append(
+                f"accion no fijada por SHA completo: {valor[:60]}")
+    return problemas
+
+
 def _excluido(rel: str, patrones: list) -> bool:
     for patron in patrones:
         if patron.endswith("/") and rel.startswith(patron):
@@ -126,6 +153,7 @@ def auditar_seguridad(root: str = ".") -> dict:
     root = Path(root).resolve()
     incidencias = []
     checks_fallados = set()
+    hay_workflows = False
     exclusiones = _exclusiones(root)
 
     for ruta in sorted(root.rglob("*")):
@@ -182,6 +210,20 @@ def auditar_seguridad(root: str = ".") -> dict:
                     }
                 )
 
+        if _RE_WORKFLOW.search(rel):
+            hay_workflows = True
+            for detalle in _problemas_workflow(contenido):
+                checks_fallados.add("workflow")
+                incidencias.append(
+                    {
+                        "identificador": f"SEC-{len(incidencias) + 1:03d}",
+                        "tipo": TIPO,
+                        "severidad": "advertencia",
+                        "referencia": rel,
+                        "detalle": detalle,
+                    }
+                )
+
     if not _declara_pqc(root):
         checks_fallados.add("pqc")
         incidencias.append(
@@ -216,13 +258,16 @@ def auditar_seguridad(root: str = ".") -> dict:
     checks = ("secretos", "cripto_debil", "http_plano", "pqc")
     if suministro is not None:
         checks += ("suministro",)
+    if hay_workflows:
+        checks += ("workflow",)
     verificados = len(checks)
     superados = verificados - len(checks_fallados)
     fallidos = 1 if (
         "secretos" in checks_fallados
         or ("suministro" in checks_fallados and suministro_es_fallo)
     ) else 0
-    advertencias = len(checks_fallados & {"cripto_debil", "http_plano", "pqc"})
+    advertencias = len(
+        checks_fallados & {"cripto_debil", "http_plano", "pqc", "workflow"})
     if "suministro" in checks_fallados and not suministro_es_fallo:
         advertencias += 1
 
@@ -230,6 +275,8 @@ def auditar_seguridad(root: str = ".") -> dict:
     evidencia = "informe: auditoria de seguridad (secretos, cripto debil, http plano, PQC"
     if suministro is not None:
         evidencia += ", SBOM/suministro"
+    if hay_workflows:
+        evidencia += ", workflows"
     evidencia += ")"
     return build_result(
         tipo=TIPO,

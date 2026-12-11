@@ -1,6 +1,6 @@
 # ADR-0001: Límite de tamaño de ficheros
 
-- **Estado:** Aceptada (2026-12-11)
+- **Estado:** Sustituida por ADR-0002 (2026-12-11)
 - **Contexto:** En proyectos creados con asistencia de IA es frecuente que
   el modelo genere un único macrofichero (miles de líneas). Esto dificulta la
   lectura, la revisión, el reciclado de código/funciones y el gasto de tokens

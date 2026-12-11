@@ -453,35 +453,42 @@ class TestP3ListasSpdxMcpRenombrar(unittest.TestCase):
 
 
 class TestLimiteFicheros(unittest.TestCase):
-    """Script de ficheros grandes: error >1000 líneas, advertencia >500."""
+    """Script por niveles: revisar >500, preferente >1000, obligatoria >1500."""
 
     def _script(self):
         return Path(__file__).resolve().parents[2] / "scripts" / "check_ficheros_grandes.py"
 
-    def test_error_por_encima_de_1000(self):
+    def _ejecutar(self, tmp):
+        return subprocess.run(
+            [sys.executable, str(self._script()), "--raiz", tmp],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_preferente_1001_es_advertencia_no_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "grande.py").write_text("x = 1\n" * 1001, encoding="utf-8")
-            out = subprocess.run(
-                [sys.executable, str(self._script()), "--raiz", tmp],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(out.returncode, 1)
-            self.assertIn("ERROR", out.stdout)
+            out = self._ejecutar(tmp)
+            self.assertEqual(out.returncode, 0)
+            self.assertIn("PREFERENTE", out.stdout)
             self.assertIn("grande.py", out.stdout)
+            self.assertNotIn("ERROR", out.stdout)
+
+    def test_obligatoria_1601_falla(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "enorme.py").write_text("x = 1\n" * 1601, encoding="utf-8")
+            out = self._ejecutar(tmp)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("OBLIGATORIA", out.stdout)
+            self.assertIn("enorme.py", out.stdout)
 
     def test_advertencia_entre_500_y_1000_no_falla(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "mediano.py").write_text("x = 1\n" * 600, encoding="utf-8")
-            out = subprocess.run(
-                [sys.executable, str(self._script()), "--raiz", tmp],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            out = self._ejecutar(tmp)
             self.assertEqual(out.returncode, 0)
-            self.assertIn("ADVERTENCIA", out.stdout)
+            self.assertIn("REVISAR", out.stdout)
 
 
 class TestVerificarReal(unittest.TestCase):

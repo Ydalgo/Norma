@@ -1,13 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
 # SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
 
-"""Auditoria documental para DevTools."""
+"""Auditoria documental para DevTools.
+
+Ademas de documentos obligatorios y enlaces, verifica afirmaciones sobre
+el proyecto (certificacion de seguridad, uso de criptografia
+postcuantica) contra evidencias reales del repositorio: una afirmacion
+sin evidencia es un error de integridad (DOC-AFI), no una opinion.
+"""
 
 import re
 from pathlib import Path
 
 from ..core.config import leer_config, nivel_estructura
 from ..core.output import build_result
+from .security import _declara_pqc
 
 TIPO = "documentacion"
 
@@ -56,6 +63,111 @@ def obligatorios_para(root: Path) -> list:
     if nivel_estructura(leer_config(root)) == "basica":
         return list(OBLIGATORIOS_BASICOS)
     return list(OBLIGATORIOS)
+
+
+_RE_AFIRMACION_PQC = re.compile(
+    r"(usa|utiliza|emplea|incorpora|adopta|protegid[oa]\s+con|basad[oa]\s+en)"
+    r"[^.\n]{0,40}postcu[áa]ntic", re.IGNORECASE)
+_RE_AFIRMACION_CERT = re.compile(
+    r"est[áa]\s+certificad[oa]|proyecto\s+certificad[oa]"
+    r"|cuenta\s+con\s+(la\s+)?certificaci[óo]n"
+    r"|certificaci[óo]n\s+de\s+seguridad\s+(obtenida|vigente|superada)",
+    re.IGNORECASE)
+_GUARDIA_NEGACION = (
+    " no ", " sin ", "nunca", "todavía no", "aún no", "sin evidencia", "not yet")
+_GUARDIA_NORMATIVA = (
+    "debe", "deberá", "debera", "requisito", "obligator", "se requiere",
+    " must ", " should ")
+_EXCLUIR_AFIRMACIONES = (
+    "docs/PLANTILLAS/", "docs/IDEAS/", "UNIVERSALES/", "VERIFICACION/",
+    "PROCEDIMIENTOS/", "TECNOLOGIAS/")
+_DIRS_IGNORADOS = {".git", "node_modules", ".venv", "__pycache__"}
+
+
+def _protegida(linea_baja: str, inicio: int) -> bool:
+    ventana = linea_baja[max(0, inicio - 40):inicio]
+    if any(neg in ventana for neg in _GUARDIA_NEGACION):
+        return True
+    return any(pal in linea_baja[:inicio] for pal in _GUARDIA_NORMATIVA)
+
+
+def _ficheros_afirmaciones(root: Path) -> list:
+    """Documentacion sobre el proyecto (no normas, plantillas ni registros)."""
+    candidatos = []
+    for ruta in sorted(root.rglob("*.md")):
+        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
+            continue
+        rel = ruta.relative_to(root).as_posix()
+        if rel == "CHANGELOG.md" or rel.startswith(_EXCLUIR_AFIRMACIONES):
+            continue
+        if rel.startswith("docs/") and "BENCHMARK" in ruta.name.upper():
+            continue  # registro de experimentos: narra afirmaciones ajenas
+        candidatos.append(ruta)
+    return candidatos
+
+
+def _evidencia_certificado(root: Path) -> bool:
+    for ruta in root.rglob("*"):
+        if not ruta.is_file():
+            continue
+        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
+            continue
+        if "certif" in ruta.name.lower():
+            return True
+    return False
+
+
+def _afirmaciones(root: Path):
+    """(aplica, incidencias): afirmaciones de proyecto sin evidencia.
+
+    Solo cuentan afirmaciones presentes (verbos de afirmacion); las
+    negaciones («sin evidencia», «no usa») y los requisitos normativos
+    («debe usar») no son afirmaciones falsas y se ignoran.
+    """
+    candidatas = []
+    for ruta in _ficheros_afirmaciones(root):
+        rel = ruta.relative_to(root).as_posix()
+        try:
+            lineas = ruta.read_text(
+                encoding="utf-8", errors="ignore").splitlines()
+        except OSError:
+            continue
+        for numero, linea in enumerate(lineas, 1):
+            baja = linea.lower()
+            for tipo, patron in (
+                    ("postcuantica", _RE_AFIRMACION_PQC),
+                    ("certificacion", _RE_AFIRMACION_CERT)):
+                for coincidencia in patron.finditer(linea):
+                    if not _protegida(baja, coincidencia.start()):
+                        candidatas.append(
+                            (tipo, rel, numero, linea.strip()[:60]))
+                        break
+    if not candidatas:
+        return False, []
+    pqc_ok = _declara_pqc(root)
+    cert_ok = _evidencia_certificado(root)
+    incidencias = []
+    for tipo, rel, numero, extracto in candidatas:
+        if tipo == "postcuantica" and pqc_ok:
+            continue
+        if tipo == "certificacion" and cert_ok:
+            continue
+        motivo = (
+            "sin declaracion PQC completa (inventario + plan de migracion)"
+            if tipo == "postcuantica"
+            else "sin evidencia de certificacion en el repositorio")
+        incidencias.append(
+            {
+                "identificador": f"DOC-AFI-{len(incidencias) + 1:03d}",
+                "tipo": TIPO,
+                "severidad": "error",
+                "referencia": rel,
+                "detalle": (
+                    f"afirmacion sin evidencia ({tipo}): {motivo}; "
+                    f"linea {numero}: '{extracto}'"),
+            }
+        )
+    return True, incidencias
 
 
 def _enlaces_markdown(ruta: Path):
@@ -110,16 +222,26 @@ def auditar_documentacion(root: str = ".") -> dict:
     enlaces_rotos = _rotos(root)
     incidencias.extend(enlaces_rotos)
 
+    aplica_afirmaciones, fallos_afirmaciones = _afirmaciones(root)
+    incidencias.extend(fallos_afirmaciones)
+    verificados = len(perfil) + (1 if aplica_afirmaciones else 0)
+    superados = existentes + (
+        1 if aplica_afirmaciones and not fallos_afirmaciones else 0)
+    fallidos = ausentes + (1 if fallos_afirmaciones else 0)
+
     estado = "ok" if not incidencias else "incidencias"
+    evidencia = "informe: auditoria documental"
+    if aplica_afirmaciones:
+        evidencia += ", afirmaciones verificadas contra evidencia"
     return build_result(
         tipo=TIPO,
         estado=estado,
         resumen={
-            "verificados": len(perfil),
-            "superados": existentes,
-            "fallidos": ausentes,
+            "verificados": verificados,
+            "superados": superados,
+            "fallidos": fallidos,
             "advertencias": len(enlaces_rotos),
         },
         incidencias=incidencias,
-        evidencia="informe: auditoria documental",
+        evidencia=evidencia,
     )

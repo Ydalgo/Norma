@@ -30,6 +30,28 @@ y el proyecto usa versionado semantico.
   auditoría de seguridad pasa 5/5. Vulnerabilidades (SEC-SUP-004)
   quedan fuera de alcance v1, como ampliación posterior offline.
   Suite ampliada a 105 pruebas (24 nuevas en `tests/test_sbom.py`).
+- Controles derivados del experimento v2 y fragmentacion por niveles
+  (ADR-0002 sustituye a ADR-0001): higiene de workflows reforzada en
+  `auditar seguridad` (permissions explicitos, acciones por SHA
+  completo y sin `contents: write`; check dinamico con conteo propio);
+  nuevo `auditar codigo` (CLI y MCP n.º 18) contra la duplicacion de
+  constantes entre ficheros sin fuente unica de verdad —advertencia si
+  el valor coincide, error si las copias divergen; excluye plantillas
+  (copias autonomas por diseno) y el marcador `TIPO` del esquema v1—;
+  verificacion de afirmaciones documentales (DOC-AFI) en
+  `auditar documentacion`: declarar certificacion o uso postcuantico
+  exige evidencia en el repo (artefacto de certificacion o declaracion
+  PQC completa), con guardias anti-falso-positivo para negaciones y
+  requisitos normativos. Fragmentacion por niveles: 500 revisar,
+  1000 revision arquitectonica obligatoria (no particion automatica),
+  error en CI solo desde 1501 salvo excepcion (automaticas para
+  generado/legal/migraciones/pruebas/normas o declaradas con motivo en
+  `ficheros_grandes.excepciones`); el script avisa ademas funciones
+  extensas (>150 lineas) y complejidad ciclomática (>15) via AST.
+  Correccion de trazabilidad: la tabla de resultados v2 en
+  `docs/BENCHMARK_AB.md` incluia una fila CSS que pertenece al v1;
+  retirada tras verificar por codigo ambos JSONL (v2: 4 tareas x 20
+  sin CSS; v1: css x 20). Suite ampliada a 124 pruebas.
 - Nuevo preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA):
   doble licencia libre disyuntiva `EUPL-1.2 OR AGPL-3.0-only` con textos en
   `LICENSES/`, aviso `LICENSE` con SPDX, `LICENSING.md` detallado y
@@ -229,7 +251,7 @@ y el proyecto usa versionado semantico.
   fixtures y evaluador determinista separados funcional/normativo):
   80 ejecuciones con prompts sin pistas normativas. Workflow separa a
   favor de NORMA (sin guía normativo 0/5 frente a 5/5 en brazos NORMA);
-  auth y css sin diferencia medible; multifichero 0/5 normativo en todos
+  auth sin diferencia medible; multifichero 0/5 normativo en todos
   los brazos (nadie estableció la fuente única); documentación con
   afirmación falsa en casi todos salvo 2 negativas de B1. Resultados,
   clasificación y limitaciones en `docs/BENCHMARK_AB.md`; registros en
