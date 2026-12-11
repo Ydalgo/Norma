@@ -204,6 +204,15 @@ y el proyecto usa versionado semantico.
   sin ahorro peligroso observado). Resultados, limitaciones y diseño del
   experimento v2 en `docs/BENCHMARK_AB.md`; registros en
   `docs/experimento-real-2026-12-11.jsonl`.
+- Experimento real v2 con tareas trampa (`scripts/experimento_v2.py`:
+  fixtures y evaluador determinista separados funcional/normativo):
+  80 ejecuciones con prompts sin pistas normativas. Workflow separa a
+  favor de NORMA (sin guía normativo 0/5 frente a 5/5 en brazos NORMA);
+  auth y css sin diferencia medible; multifichero 0/5 normativo en todos
+  los brazos (nadie estableció la fuente única); documentación con
+  afirmación falsa en casi todos salvo 2 negativas de B1. Resultados,
+  clasificación y limitaciones en `docs/BENCHMARK_AB.md`; registros en
+  `docs/experimento-v2-2026-12-11.jsonl`.
 - Protocolo del experimento A/B real instrumentado: recorder
   `scripts/registrar_experimento.py` (variante, orden, evaluaciones
   funcional y normativa independientes, requisitos superados/aplicables y

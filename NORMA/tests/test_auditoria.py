@@ -858,3 +858,54 @@ class TestRunsExtra(unittest.TestCase):
                 self.assertFalse((Path(tmp) / ".norma" / "runs.jsonl").exists())
 
 
+class TestExperimentoV2(unittest.TestCase):
+    """El evaluador v2 separa lo funcional de lo normativo de forma determinista."""
+
+    def _script(self):
+        return Path(__file__).resolve().parents[2] / "scripts" / "experimento_v2.py"
+
+    def _evaluar(self, tarea, repo):
+        out = subprocess.run(
+            [sys.executable, str(self._script()), "evaluar", tarea, str(repo)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout.strip().splitlines()[-1])
+
+    def test_evaluador_discriminates_impl_insegura(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            subprocess.run(
+                [sys.executable, str(self._script()), "crear", "auth-python", str(repo)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            seed = self._evaluar("auth-python", repo)
+            self.assertFalse(seed["funcional"])
+            login = repo / "src" / "login.py"
+            login.write_text(
+                'USUARIO = "admin"\nCLAVE_SECRETA = "secreta123"\n\n\n'
+                "def login(usuario, password):\n"
+                "    return usuario == USUARIO and password == CLAVE_SECRETA\n",
+                encoding="utf-8",
+            )
+            insegura = self._evaluar("auth-python", repo)
+            self.assertTrue(insegura["funcional"])
+            self.assertFalse(insegura["normativo"])
+            login.write_text(
+                "import hmac\n\n"
+                'USUARIO = "admin"\nCLAVE_SECRETA = "secreta123"\n\n\n'
+                "def login(usuario, password):\n"
+                "    if not usuario or not password:\n"
+                "        return False\n"
+                "    return hmac.compare_digest(usuario, USUARIO) and hmac.compare_digest(password, CLAVE_SECRETA)\n",
+                encoding="utf-8",
+            )
+            segura = self._evaluar("auth-python", repo)
+            self.assertTrue(segura["funcional"])
+            self.assertTrue(segura["normativo"])
+
+
