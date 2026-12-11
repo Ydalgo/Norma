@@ -14,7 +14,8 @@ Lista de verificación aplicable al estándar universal antes de commit o public
 - Sin secretos en el repositorio.
 - La licencia del proyecto está declarada y los avisos de atribución presentes.
 - Los commits de contribuciones llevan firma DCO.
-- El almacenamiento y la transmisión/recepción declaran criptografía postcuántica o un plan de migración vigente.
+- El inventario criptográfico está completo (mecanismos, dependencias y plan de migración) y lo verifica el código, no solo una declaración.
+- Toda excepción de seguridad está registrada con justificación, riesgo residual, responsable y fecha de caducidad.
 
 ## 3. Verificación
 

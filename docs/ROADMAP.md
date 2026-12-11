@@ -83,6 +83,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Lint con ruff en el CI propio (`ruff check norma tests` en verde) y pins por SHA de `actions/checkout`/`actions/setup-python` en el workflow propio y en la plantilla de `estructura`.
 - [x] `renombrar` completo: acepta ficheros y directorios, recodifica referencias en todo el proyecto y su CLI emite esquema v1 (`renombrado`) con exit code según las operaciones fallidas.
 - [x] Norma de límite de ficheros: umbral de 500 líneas (advertencia) y 1000 líneas (error); script `scripts/check_ficheros_grandes.py` en CI; ADR asociada y norma de prevención para nuevos proyectos (Fase 4).
+- [x] NORMA-SEC-001 Fase 1 (consolidación normativa): `seguridad.md` como puerta de entrada (ENS ALTA de referencia, offline, híbrida, excepciones; jerarquía M/C/R/P) y `criptografia.md` corregida (protección completa, HSM condicionado, compensatorios por riesgo, inventario+plan verificables por código); sub-normas por área, procedimientos de seguridad, `VERIFICACION/SECURITY/catalogo.md` y matriz ENS inicial. Pendientes Fase 2-3: matriz ENS medida a medida, motor de baterías SEC en código y bloqueo de publicación en CI.
 - [ ] Cobertura de pruebas del resto de acciones (p. ej. exit codes de extremo a extremo vía subprocess).
 
 ## 3. Estado actual

@@ -12,6 +12,8 @@
 
 > **Verificación real aplicada el 2026-12-11:** `verificar` ejecuta por código los comandos de `verificar.comandos` (sin shell, timeout) además del análisis de cambios (E9 en su parte de `verificar`); las baterías `COMPLETAS`/`PUBLICACION` fusionan verificar + documental + seguridad. Siguen sin ejecutor DATOS/DESPLIEGUE/INTEGRACION/RENDIMIENTO/CUMPLIMIENTO (reportadas como no implementadas). Suite: 66 pruebas.
 
+> **NORMA-SEC-001 Fase 1 aplicada el 2026-12-11** (desde el borrador discutido con ChatGPT): consolidación normativa en `seguridad.md`/`criptografia.md` con las cuatro correcciones prioritarias, sub-normas SEC-* por área, procedimientos, catálogo SIVP y matriz ENS inicial; el check PQC en código exige ahora inventario + plan de migración (la declaración sola ya no basta). Suite: 67 pruebas. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
+
 ## 1. Alcance y método
 
 Auditoría del estándar y de la herramienta `norma` (`NORMA/norma/`), ejecutada tras la adopción en dos proyectos reales (GTM PR #1 mergeado, PR #2 de migración documental). Método: lectura completa del código, ejecución de las acciones sobre NORMA y sobre GTM, demostraciones dirigidas de los fallos sospechados y contrastación código ↔ documentación (`README.md`, `docs/IDEAS/NORMA_API.md`, `docs/ROADMAP.md`).

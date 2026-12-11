@@ -12,6 +12,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - Codigo: [UNIVERSALES/codigo.md](UNIVERSALES/codigo.md)
 - Seguridad: [UNIVERSALES/seguridad.md](UNIVERSALES/seguridad.md)
 - Criptografia postcuantica: [UNIVERSALES/criptografia.md](UNIVERSALES/criptografia.md)
+- Seguridad por area (NORMA-SEC-001): [identidad_y_acceso](UNIVERSALES/identidad_y_acceso.md) · [proteccion_datos](UNIVERSALES/proteccion_datos.md) · [desarrollo_seguro](UNIVERSALES/desarrollo_seguro.md) · [cadena_suministro](UNIVERSALES/cadena_suministro.md) · [comunicaciones_seguras](UNIVERSALES/comunicaciones_seguras.md) · [infraestructura_segura](UNIVERSALES/infraestructura_segura.md) · [resiliencia](UNIVERSALES/resiliencia.md) · [auditoria_seguridad](UNIVERSALES/auditoria_seguridad.md) · [seguridad_ia](UNIVERSALES/seguridad_ia.md) · [seguridad_fisica](UNIVERSALES/seguridad_fisica.md) · [independencia_operativa](UNIVERSALES/independencia_operativa.md)
 - Licencias de software: [UNIVERSALES/licencias.md](UNIVERSALES/licencias.md)
 - Repositorio git/GitHub: [UNIVERSALES/repositorio.md](UNIVERSALES/repositorio.md)
 - Datos: [UNIVERSALES/datos.md](UNIVERSALES/datos.md)
@@ -34,6 +35,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 
 - Verificar cambios: [PROCEDIMIENTOS/verificar-cambios.md](PROCEDIMIENTOS/verificar-cambios.md)
 - Auditoria: [PROCEDIMIENTOS/auditoria.md](PROCEDIMIENTOS/auditoria.md)
+- Seguridad (NORMA-SEC-001): [auditoria_seguridad](PROCEDIMIENTOS/auditoria_seguridad.md) · [gestion_vulnerabilidades](PROCEDIMIENTOS/gestion_vulnerabilidades.md) · [respuesta_incidentes](PROCEDIMIENTOS/respuesta_incidentes.md) · [gestion_claves](PROCEDIMIENTOS/gestion_claves.md) · [gestion_excepciones_seguridad](PROCEDIMIENTOS/gestion_excepciones_seguridad.md)
 - Publicar: [PROCEDIMIENTOS/publicar.md](PROCEDIMIENTOS/publicar.md)
 - Actualizar documentacion: [PROCEDIMIENTOS/actualizar-documentacion.md](PROCEDIMIENTOS/actualizar-documentacion.md)
 
@@ -42,6 +44,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - Catalogo de pruebas: [VERIFICACION/catalogo-pruebas.md](VERIFICACION/catalogo-pruebas.md)
 - Batterias: [VERIFICACION/baterias.md](VERIFICACION/baterias.md)
 - Criterios de aceptacion: [VERIFICACION/criterios-aceptacion.md](VERIFICACION/criterios-aceptacion.md)
+- Catalogo de controles de seguridad: [VERIFICACION/SECURITY/catalogo.md](VERIFICACION/SECURITY/catalogo.md)
 
 ### 2.5. Herramientas recomendadas
 

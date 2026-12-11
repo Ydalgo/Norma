@@ -118,11 +118,30 @@ class TestAuditoriaSeguridad(unittest.TestCase):
             r = auditar_seguridad(tmp)
         self.assertTrue(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
 
+    def test_pqc_solo_declaracion_no_basta(self):
+        # NORMA-SEC-001: una declaración sin inventario ni plan no cumple.
+        with tempfile.TemporaryDirectory() as tmp:
+            uni = Path(tmp) / "UNIVERSALES"
+            uni.mkdir()
+            (uni / "criptografia.md").write_text("# PQC\n\n## Plan de migracion\n", encoding="utf-8")
+            r = auditar_seguridad(tmp)
+            self.assertTrue(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".norma").mkdir()
+            (root / ".norma" / "config.json").write_text(
+                json.dumps({"criptografia": {"postcuantica": True}}), encoding="utf-8"
+            )
+            r = auditar_seguridad(tmp)
+            self.assertTrue(any("postcuantica" in i["referencia"] for i in r["incidencias"]))
+
     def test_pqc_declarada_sin_aviso(self):
         with tempfile.TemporaryDirectory() as tmp:
             uni = Path(tmp) / "UNIVERSALES"
             uni.mkdir()
-            (uni / "criptografia.md").write_text("# PQC\n", encoding="utf-8")
+            (uni / "criptografia.md").write_text(
+                "# PQC\n\n## Inventario criptografico\n## Plan de migracion\n", encoding="utf-8"
+            )
             (Path(tmp) / "README.md").write_text("# x\n", encoding="utf-8")
             r = auditar_seguridad(tmp)
         self.assertFalse(any("postcuantica" in i["referencia"] for i in r["incidencias"]))

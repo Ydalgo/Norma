@@ -71,13 +71,24 @@ def _config(root: Path) -> dict:
 
 
 def _declara_pqc(root: Path) -> bool:
+    """PQC completa: inventario + plan de migracion, no solo una declaración."""
     declara = root / "UNIVERSALES" / "criptografia.md"
-    if declara.is_file() and declara.stat().st_size > 0:
-        return True
+    if declara.is_file():
+        try:
+            texto = declara.read_text(encoding="utf-8", errors="ignore").lower()
+        except OSError:
+            texto = ""
+        if "inventario" in texto and "migraci" in texto:
+            return True
     datos = _config(root)
-    cripto = datos.get("criptografia") or {}
-    seguridad = datos.get("seguridad") or {}
-    return cripto.get("postcuantica") is True or seguridad.get("postcuantica") is True
+    for seccion in (datos.get("criptografia"), datos.get("seguridad")):
+        if (
+            isinstance(seccion, dict)
+            and seccion.get("postcuantica") is True
+            and seccion.get("inventario") is True
+        ):
+            return True
+    return False
 
 
 def _exclusiones(root: Path) -> list:
@@ -166,8 +177,9 @@ def auditar_seguridad(root: str = ".") -> dict:
                 "severidad": "advertencia",
                 "referencia": "criptografia postcuantica",
                 "detalle": (
-                    "sin declaracion PQC: falta UNIVERSALES/criptografia.md o "
-                    "`.norma/config.json` con `criptografia.postcuantica: true`"
+                    "sin declaracion PQC completa: falta UNIVERSALES/criptografia.md "
+                    "con inventario y plan de migracion, o configuracion con "
+                    "postcuantica e inventario en true"
                 ),
             }
         )
