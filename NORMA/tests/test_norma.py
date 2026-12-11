@@ -29,6 +29,7 @@ from norma.personalizar import personalizar
 from norma.renombrar import renombrar
 from norma.runners.baterias import ejecutar_bateria
 from norma.tokens import medir_tokens
+from norma.verificar import verificar
 
 CAMPOS_V1 = {"version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
 CAMPOS_RESUMEN = {"verificados", "superados", "fallidos", "advertencias"}
@@ -699,6 +700,88 @@ class TestLimiteFicheros(unittest.TestCase):
             )
             self.assertEqual(out.returncode, 0)
             self.assertIn("ADVERTENCIA", out.stdout)
+
+
+class TestVerificarReal(unittest.TestCase):
+    """verificar ejecuta por código los comandos configurados; baterías fusionadas."""
+
+    def _con_config_verificar(self, root: Path, comandos, timeout=None):
+        cfg = {"verificar": {"comandos": comandos}}
+        if timeout is not None:
+            cfg["verificar"]["timeout"] = timeout
+        capa = root / ".norma"
+        capa.mkdir(parents=True, exist_ok=True)
+        (capa / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+
+    def test_sin_config_solo_analiza_cambios(self):
+        with _repo_tmp() as tmp:
+            r = verificar(tmp)
+            self.assertEqual(r["tipo"], "verificacion")
+            evidencia = json.loads(r["evidencia"])
+            self.assertEqual(evidencia["comandos"], [])
+            self.assertFalse(evidencia["comandos_configurados"])
+
+    def test_comandos_ok_y_fallo(self):
+        with _repo_tmp() as tmp:
+            self._con_config_verificar(
+                Path(tmp),
+                [
+                    [sys.executable, "-c", "print('ok')"],
+                    [sys.executable, "-c", "import sys; sys.exit(3)"],
+                ],
+            )
+            r = verificar(tmp)
+            self.assertEqual(r["estado"], "incidencias")
+            self.assertGreaterEqual(r["resumen"]["fallidos"], 1)
+            evidencia = json.loads(r["evidencia"])
+            self.assertEqual([c["exit"] for c in evidencia["comandos"]], [0, 3])
+            self.assertTrue(any(i["identificador"] == "VER-005" for i in r["incidencias"]))
+
+    def test_comando_invalido_timeout_y_ausente(self):
+        with _repo_tmp() as tmp:
+            self._con_config_verificar(
+                Path(tmp),
+                [
+                    ["no-existe-xyz-bin"],
+                    "no-lista",
+                    [sys.executable, "-c", "import time; time.sleep(2)"],
+                ],
+                timeout=1,
+            )
+            r = verificar(tmp)
+            ids = {i["identificador"] for i in r["incidencias"]}
+            self.assertIn("VER-004", ids)
+            self.assertIn("VER-002", ids)
+            self.assertIn("VER-003", ids)
+            self.assertEqual(r["resumen"]["fallidos"], 3)
+
+    def test_repo_inexistente(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = verificar(str(Path(tmp) / "no-existe"))
+            self.assertEqual(r["estado"], "error")
+            self.assertEqual(r["incidencias"][0]["identificador"], "VER-001")
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+
+    def test_bateria_completas_fusiona_checks(self):
+        with _repo_tmp() as tmp:
+            r = ejecutar_bateria("COMPLETAS", tmp)
+            self.assertEqual(r["tipo"], "pruebas")
+            # verificar (0) + documentacion (21 verificados, 20 fallidos)
+            # + seguridad (4 verificados, 0 fallidos).
+            self.assertEqual(r["resumen"]["verificados"], 25)
+            self.assertEqual(r["resumen"]["fallidos"], 20)
+            evidencia = json.loads(r["evidencia"])
+            self.assertEqual(
+                [c["check"] for c in evidencia["checks"]],
+                ["verificar", "auditar_documentacion", "auditar_seguridad"],
+            )
+
+    def test_bateria_integracion_no_implementada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = ejecutar_bateria("INTEGRACION", tmp)
+            self.assertEqual(r["tipo"], "pruebas")
+            self.assertEqual(r["estado"], "error")
+            self.assertIn("no implementada", r["incidencias"][0]["detalle"])
 
 
 if __name__ == "__main__":

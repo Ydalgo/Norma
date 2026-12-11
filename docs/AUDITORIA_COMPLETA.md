@@ -10,6 +10,8 @@
 
 > **Correcciones P3 aplicadas el 2026-12-10:** `cambios` y `estado` emiten sus listas calculadas en `evidencia` (resto de E1); `adoptar` inserta el SPDX tras el shebang y la cookie de encoding, y detecta la cabecera solo en las primeras líneas (F8); referencias relativas al repositorio en seguridad, licencia, estructura y personalizar (S5); MCP con `isError` también ante `fallidos > 0`, guarda ante mensajes JSON no-objeto en `run_server` y error claro `MCP-003` para acciones no soportadas (E11); `renombrar` acepta ficheros, recodifica referencias en todo el proyecto y su CLI emite esquema v1 con exit code por operaciones fallidas (E7); lint con ruff en el CI propio (23 hallazgos corregidos) y acciones fijadas por SHA en el workflow propio y en la plantilla de `estructura` (E12/O6). Suite: 58 pruebas.
 
+> **Verificación real aplicada el 2026-12-11:** `verificar` ejecuta por código los comandos de `verificar.comandos` (sin shell, timeout) además del análisis de cambios (E9 en su parte de `verificar`); las baterías `COMPLETAS`/`PUBLICACION` fusionan verificar + documental + seguridad. Siguen sin ejecutor DATOS/DESPLIEGUE/INTEGRACION/RENDIMIENTO/CUMPLIMIENTO (reportadas como no implementadas). Suite: 66 pruebas.
+
 ## 1. Alcance y método
 
 Auditoría del estándar y de la herramienta `norma` (`NORMA/norma/`), ejecutada tras la adopción en dos proyectos reales (GTM PR #1 mergeado, PR #2 de migración documental). Método: lectura completa del código, ejecución de las acciones sobre NORMA y sobre GTM, demostraciones dirigidas de los fallos sospechados y contrastación código ↔ documentación (`README.md`, `docs/IDEAS/NORMA_API.md`, `docs/ROADMAP.md`).

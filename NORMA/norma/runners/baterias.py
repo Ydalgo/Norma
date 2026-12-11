@@ -1,7 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
 # SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
 
-"""Ejecutor de baterias para DevTools."""
+"""Ejecutor de baterias para DevTools.
+
+Cada batería resuelve a uno o varios checks ejecutables por código
+(`verificar` real con los comandos configurados, auditoria documental,
+auditoria de seguridad). COMPLETAS y PUBLICACION fusionan las tres.
+Las baterías sin ejecutor (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO,
+CUMPLIMIENTO) se reportan como registradas pero no implementadas.
+"""
+
+import json
 
 from ..analyzers.documentation import auditar_documentacion
 from ..analyzers.security import auditar_seguridad
@@ -17,34 +26,49 @@ BATERIAS = (
     "DATOS",
     "REGRESION",
     "DESPLIEGUE",
+    "INTEGRACION",
+    "RENDIMIENTO",
     "COMPLETAS",
     "PUBLICACION",
     "FUNCIONALES",
+    "CUMPLIMIENTO",
 )
 
+_CHECKS = {
+    "CAMBIOS": ["verificar"],
+    "RAPIDAS": ["verificar"],
+    "CODIGO": ["verificar"],
+    "REVISION": ["verificar"],
+    "REGRESION": ["verificar"],
+    "FUNCIONALES": ["verificar"],
+    "SEGURIDAD": ["auditar_seguridad"],
+    "DOCUMENTACION": ["auditar_documentacion"],
+    "COMPLETAS": ["verificar", "auditar_documentacion", "auditar_seguridad"],
+    "PUBLICACION": ["verificar", "auditar_documentacion", "auditar_seguridad"],
+}
 
-def _resolver_check(bateria: str):
-    nombre = bateria.strip().upper()
-    if nombre in ("CAMBIOS", "RAPIDAS", "CODIGO", "REVISION"):
-        return ("verificar", "cambios")
-    if nombre in ("SEGURIDAD",):
-        return ("auditar_seguridad", "seguridad")
-    if nombre in ("DOCUMENTACION",):
-        return ("auditar_documentacion", "documentacion")
-    if nombre in ("REGRESION", "FUNCIONALES"):
-        return ("verificar", "cambios")
-    if nombre in ("COMPLETAS", "PUBLICACION"):
-        return ("verificar", "cambios")
-    return (None, None)
+_EJECUTORES = {
+    "verificar": verificar,
+    "auditar_seguridad": auditar_seguridad,
+    "auditar_documentacion": auditar_documentacion,
+}
+
+_TIPO_UNICO = {
+    "verificar": "cambios",
+    "auditar_seguridad": "seguridad",
+    "auditar_documentacion": "documentacion",
+}
 
 
 def ejecutar_bateria(bateria: str, repo: str = ".") -> dict:
-    check, subtipo = _resolver_check(bateria)
-    if check is None:
-        if bateria.strip().upper() in BATERIAS:
-            detalle = "bateria registrada pero aun no implementada"
-        else:
-            detalle = "bateria no reconocida"
+    nombre = bateria.strip().upper()
+    checks = _CHECKS.get(nombre)
+    if not checks:
+        detalle = (
+            "bateria registrada pero aun no implementada"
+            if nombre in BATERIAS
+            else "bateria no reconocida"
+        )
         return build_result(
             tipo="pruebas",
             estado="error",
@@ -61,26 +85,43 @@ def ejecutar_bateria(bateria: str, repo: str = ".") -> dict:
             evidencia="bateria",
         )
 
-    if check == "verificar":
-        resultado = verificar(repo)
-    elif check == "auditar_seguridad":
-        resultado = auditar_seguridad(repo)
-    elif check == "auditar_documentacion":
-        resultado = auditar_documentacion(repo)
+    resultados = [(check, _EJECUTORES[check](repo)) for check in checks]
+    resumen = {
+        clave: sum(r["resumen"][clave] for _, r in resultados)
+        for clave in ("verificados", "superados", "fallidos", "advertencias")
+    }
+    incidencias = [inc for _, r in resultados for inc in r["incidencias"]]
+    if any(r["estado"] == "error" for _, r in resultados):
+        estado = "error"
+    elif any(r["estado"] == "incidencias" for _, r in resultados):
+        estado = "incidencias"
     else:
-        resultado = verificar(repo)
+        estado = "ok"
 
-    if subtipo == "cambios":
-        tipo = "cambios"
-    elif subtipo == "seguridad":
-        tipo = "seguridad"
-    else:
-        tipo = "documentacion"
+    if len(resultados) == 1:
+        check, resultado = resultados[0]
+        return build_result(
+            tipo=_TIPO_UNICO[check],
+            estado=estado,
+            resumen=resumen,
+            incidencias=incidencias,
+            evidencia=resultado["evidencia"],
+        )
 
+    evidencia = json.dumps(
+        {
+            "bateria": nombre,
+            "checks": [
+                {"check": check, "tipo": r["tipo"], "estado": r["estado"]}
+                for check, r in resultados
+            ],
+        },
+        ensure_ascii=False,
+    )
     return build_result(
-        tipo=tipo,
-        estado=resultado["estado"],
-        resumen=dict(resultado["resumen"]),
-        incidencias=list(resultado["incidencias"]),
-        evidencia=resultado["evidencia"],
+        tipo="pruebas",
+        estado=estado,
+        resumen=resumen,
+        incidencias=incidencias,
+        evidencia=evidencia,
     )

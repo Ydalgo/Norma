@@ -145,6 +145,13 @@ y el proyecto usa versionado semantico.
   plantilla de `estructura`. Suite ampliada a 58 pruebas.
 
 - Norma de limite de ficheros: umbral de 500 lineas (advertencia) y 1000 lineas (error); script `scripts/check_ficheros_grandes.py` en CI; ADR asociada y norma de prevencion para nuevos proyectos; secciones de tecnologias y de colaboracion vibecoding en `CREDITS.md`.
+- `verificar` real: ejecuta por codigo los comandos de `verificar.comandos`
+  en `.norma/config.json` (listas sin shell, timeout configurable) ademas del
+  analisis de cambios, incorporandolos a `resumen`, `incidencias` (VER-002..005)
+  y `evidencia`; sin configuracion conserva el comportamiento anterior. Las
+  baterias `COMPLETAS`/`PUBLICACION` fusionan verificar + documentacion +
+  seguridad (tipo `pruebas`) y se registran `INTEGRACION`, `RENDIMIENTO` y
+  `CUMPLIMIENTO` como no implementadas. Suite ampliada a 66 pruebas.
 
 ### Cambiado
 
