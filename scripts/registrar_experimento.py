@@ -30,7 +30,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NORMA"))
 from norma.core.output import build_result
 from norma.core.runs import registrar_run
 
-import norma
+
+def _version_norma(raiz_script: Path) -> str:
+    init = raiz_script / "NORMA" / "norma" / "__init__.py"
+    try:
+        for linea in init.read_text(encoding="utf-8").splitlines():
+            if linea.startswith("__version__"):
+                return linea.split("=", 1)[1].strip().strip("\"'")
+    except OSError:
+        pass
+    return "desconocida"
 
 
 def _commit_hash(raiz: Path):
@@ -138,7 +147,7 @@ def main(argv=None) -> int:
         "requisitos_aplicables": aplicables,
         "modelo": args.modelo or "desconocido",
         "id_ejecucion": args.id_ejecucion or uuid.uuid4().hex,
-        "version_norma": norma.__version__,
+        "version_norma": _version_norma(Path(__file__).resolve().parents[1]),
         "commit_hash": _commit_hash(Path(args.raiz)),
     }
     if args.exito_normativo is not None:
