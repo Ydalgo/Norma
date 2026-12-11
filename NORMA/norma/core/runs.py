@@ -30,7 +30,13 @@ def _rama(root: Path) -> str | None:
     return rama or None
 
 
-def registrar_run(repo, resultado: dict, bytes_salida: int | None = None, exit_code: int | None = None) -> None:
+def registrar_run(
+    repo,
+    resultado: dict,
+    bytes_salida: int | None = None,
+    exit_code: int | None = None,
+    extra: dict | None = None,
+) -> None:
     """Añade una línea a `.norma/runs.jsonl`; cualquier fallo se ignora."""
     try:
         root = Path(repo).resolve()
@@ -64,6 +70,9 @@ def registrar_run(repo, resultado: dict, bytes_salida: int | None = None, exit_c
             "bytes_salida": bytes_salida,
             "tokens_est": max(1, int(bytes_salida / 4)),
         }
+        if isinstance(extra, dict):
+            for clave, valor in extra.items():
+                entrada.setdefault(str(clave), valor)
 
         capa = root / ".norma"
         capa.mkdir(parents=True, exist_ok=True)

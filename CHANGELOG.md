@@ -169,6 +169,16 @@ y el proyecto usa versionado semantico.
   de lectura frente a trabajar sin guía — sobrecoste real que debe
   compensar el resultado (errores evitados, retrabajo, seguridad),
   medible con el A/B con modelo real sobre la memoria de runs.
+- Brazo B sin INDICE: el benchmark deja de cargar el INDICE en la
+  estrategia NORMA (AGENTS + `contexto` + normas relevantes bastan; el
+  INDICE queda para cuando el contexto no cubre la tarea, como ya manda
+  `AGENTS.md`), y `registrar_run` acepta campos de experimento real
+  (`modo_ejecucion`, `exito`, `correcciones`, `duracion_ms`, tokens del
+  modelo, llamadas) sin sobrescribir el núcleo. Con ello el sobrecoste
+  medio frente a trabajar sin guía baja del +173 % al +106,5 % en lectura;
+  la adopción proporcional (estructura, nivel basica o solo núcleo) para
+  proyectos pequeños queda documentada como decisión legítima en
+  `docs/BENCHMARK_AB.md`. Suite ampliada a 75 pruebas.
   Resultados y límites en `docs/BENCHMARK_AB.md`.
 - Ejecutor genérico de baterías por configuración: cualquier batería
   (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO, CUMPLIMIENTO o las SEC-*)

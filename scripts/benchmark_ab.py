@@ -9,9 +9,10 @@ trabaje como trabaje el agente):
 
 - A (base, leer todo): AGENTS.md + INDICE.md + todas las normas de
   UNIVERSALES/ y PROCEDIMIENTOS/ + ficheros de la tarea.
-- B (NORMA): AGENTS.md + INDICE.md + solo las `normas_relevantes` que
-  emite `contexto` + salida de contexto + ficheros de la tarea. Los ADR
-  se listan, no se leen (reutilizar lo ya decidido).
+- B (NORMA): AGENTS.md + salida de `contexto` + solo las
+  `normas_relevantes` que emite para la tarea + ficheros de la tarea.
+  El INDICE no se carga: `contexto` ya indica qué normas aplican (solo se
+  consulta si el contexto no cubre la tarea). Los ADR se listan, no se leen.
 - C (sin guía): un prompt libre breve + ficheros de la tarea. Es la
   alternativa real de quien no usa NORMA: cero lectura de normas.
 
@@ -88,7 +89,7 @@ def main(argv=None) -> int:
         (raiz / "PROCEDIMIENTOS").glob("*.md")
     )
     bytes_naive = sum(_tamano(p) for p in nucleo + todas)
-    bytes_nucleo = sum(_tamano(p) for p in nucleo)
+    bytes_agentes = _tamano(raiz / "AGENTS.md")
 
     tareas = []
     for nombre, ficheros, prompt_libre in TAREAS:
@@ -98,12 +99,9 @@ def main(argv=None) -> int:
             salida = generar_contexto(str(root_t))
             evidencia = json.loads(salida["evidencia"])
             relevantes = evidencia.get("normas_relevantes", [])
-            bytes_norma = (
-                bytes_nucleo
-                + sum(_tamano(raiz / rel) for rel in relevantes)
-                + len(emit(salida).encode("utf-8"))
-                + bytes_tarea
-            )
+            bytes_relevantes = sum(_tamano(raiz / rel) for rel in relevantes)
+            bytes_contexto = len(emit(salida).encode("utf-8"))
+            bytes_norma = bytes_agentes + bytes_relevantes + bytes_contexto + bytes_tarea
         finally:
             shutil.rmtree(root_t, ignore_errors=True)
         tokens_base = _tokens(bytes_naive + bytes_tarea)
@@ -123,6 +121,12 @@ def main(argv=None) -> int:
                 "tokens_libre": tokens_libre,
                 "ahorro_vs_base_pct": ahorro_pct,
                 "sobrecoste_vs_libre_pct": sobrecoste_pct,
+                "desglose_norma": {
+                    "agentes": _tokens(bytes_agentes),
+                    "relevantes": _tokens(bytes_relevantes),
+                    "contexto": _tokens(bytes_contexto),
+                    "tarea": _tokens(bytes_tarea),
+                },
             }
         )
 
@@ -133,11 +137,12 @@ def main(argv=None) -> int:
         "metodologia": (
             "tokens = bytes/4 (estimación). A: AGENTS+INDICE+todas las normas "
             "UNIVERSALES/PROCEDIMIENTOS+ficheros de la tarea. B (NORMA): "
-            "AGENTS+INDICE+normas_relevantes+salida de contexto+ficheros de la "
-            "tarea. C (sin guía): prompt libre+ficheros de la tarea. Solo "
-            "lectura; sin ejecución de la tarea ni llamadas a modelos. El "
-            "sobrecoste de B frente a C debe compensarse con resultados "
-            "(errores, retrabajo, seguridad) que este benchmark no mide."
+            "AGENTS+salida de contexto (sin INDICE; contexto indica las normas) "
+            "+normas_relevantes+ficheros de la tarea. C (sin guía): prompt "
+            "libre+ficheros de la tarea. Solo lectura; sin ejecución de la "
+            "tarea ni llamadas a modelos. El sobrecoste de B frente a C debe "
+            "compensarse con resultados (errores, retrabajo, seguridad) que "
+            "este benchmark no mide."
         ),
         "raiz": str(raiz),
         "tareas": tareas,

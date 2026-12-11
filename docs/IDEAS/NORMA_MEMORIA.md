@@ -43,17 +43,21 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
 
 ## Protocolo A/B de eficiencia
 
-- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara tres brazos —A: leer toda la normativa; B: NORMA selectiva; C: sin guía (prompt libre)—, con el mismo conteo que `norma tokens` y los ficheros de la tarea en los tres brazos. Resultados en `docs/BENCHMARK_AB.md` (B ahorra 67,1 % frente a A y cuesta +173 % de lectura frente a C); paso propio en CI (`benchmark_ab.json`).
+- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara tres brazos —A: leer toda la normativa; B: NORMA selectiva (AGENTS + contexto, sin INDICE); C: sin guía (prompt libre)—, con el mismo conteo que `norma tokens` y los ficheros de la tarea en los tres brazos. Resultados en `docs/BENCHMARK_AB.md` (B ahorra 73,7 % frente a A y cuesta +106,5 % de lectura frente a C); paso propio en CI (`benchmark_ab.json`).
 - Nivel con modelo real: ejecutar las mismas tareas con y sin NORMA
   (mismo modelo, configuración y caché) y comparar sobre el consumo total
   (`ahorro = 1 - tokens_NORMA/tokens_base`), llamadas, lecturas, errores,
   tiempo y éxito. El registro común es esta memoria de runs; el harness
   que ejecuta agentes es externo a NORMA (p. ej. GuarIdA) y puede añadir
   a cada línea los campos opcionales `modo_ejecucion`
-  (`norma`|`sin-norma`), `exito`, `correcciones` y `duracion_ms` siguiendo
-  este mismo formato JSONL. La evidencia clave a favor o en contra de
-  NORMA es esa: su sobrecoste de lectura frente a trabajar sin guía debe
-  compensarse con menos errores, menos retrabajo y seguridad verificable.
+  (`norma`|`sin-norma`), `exito`, `correcciones`, `duracion_ms`,
+  `tokens_entrada_modelo`, `tokens_salida_modelo`, `tokens_cache`,
+  `llamadas` y `lecturas` siguiendo este mismo formato JSONL (con
+  `registrar_run(..., extra=...)`, que nunca sobrescribe el núcleo). La
+  publicación de un A/B real debe incluir el coste total con ejecución y
+  llamadas al modelo: si NORMA sale más caro sin mejorar el resultado,
+  no adoptarla —o adoptar proporcionalmente (estructura, nivel basica,
+  solo núcleo)— es una decisión legítima y registrable.
 
 ## Documentos relacionados
 

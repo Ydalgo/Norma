@@ -21,6 +21,7 @@ from norma.cli import main as cli_main
 from norma.contexto import generar_contexto
 from norma.core.config import guardar_config, leer_config, nivel_estructura
 from norma.core.output import build_result, compactar, emit
+from norma.core.runs import registrar_run
 from norma.estructura import aplicar_estructura
 from norma.generadores.documento import generar_documento
 from norma.licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
@@ -923,6 +924,43 @@ class TestBenchmarkAB(unittest.TestCase):
         self.assertIn("tokens_libre", por_tarea["css"])
         self.assertGreater(por_tarea["css"]["sobrecoste_vs_libre_pct"], 0)
         self.assertIn("sobrecoste_medio_vs_libre_pct", datos["resumen"])
+        self.assertIn("desglose_norma", por_tarea["auth-python"])
+        self.assertIn("agentes", por_tarea["auth-python"]["desglose_norma"])
+
+
+class TestRunsExtra(unittest.TestCase):
+    """registrar_run acepta campos del experimento real sin sobrescribir el núcleo."""
+
+    def test_extra_no_sobrescribe_claves_core(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            resultado = build_result(
+                "contexto",
+                "ok",
+                {"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
+                [],
+                "ev",
+            )
+            registrar_run(
+                tmp,
+                resultado,
+                extra={
+                    "tipo": "hackeado",
+                    "modo_ejecucion": "sin-norma",
+                    "exito": False,
+                    "tokens_entrada_modelo": 1234,
+                    "tokens_salida_modelo": 567,
+                    "llamadas": 3,
+                    "correcciones": 1,
+                    "duracion_ms": 4200,
+                },
+            )
+            lineas = (Path(tmp) / ".norma" / "runs.jsonl").read_text(encoding="utf-8").splitlines()
+            entrada = json.loads(lineas[0])
+            self.assertEqual(entrada["tipo"], "contexto")
+            self.assertEqual(entrada["modo_ejecucion"], "sin-norma")
+            self.assertFalse(entrada["exito"])
+            self.assertEqual(entrada["tokens_entrada_modelo"], 1234)
+            self.assertEqual(entrada["correcciones"], 1)
 
 
 if __name__ == "__main__":

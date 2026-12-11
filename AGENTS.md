@@ -18,7 +18,7 @@ Define el mandato de trabajo, las áreas de aplicación, la separación entre co
 
 ## 3. Consulta selectiva
 
-Consultar [`INDICE.md`](INDICE.md) y cargar exclusivamente las normas aplicables a la tarea.
+Ejecutar `norma contexto` y cargar solo sus `normas_relevantes` (y las `decisiones` aplicables). Consultar [`INDICE.md`](INDICE.md) solo si el contexto no cubre la tarea.
 
 - Arquitectura: cambios estructurales.
 - Seguridad: autenticación, permisos, datos y secretos.

@@ -20,6 +20,8 @@
 
 > **Eficiencia de interacción verificable (2026-12-11):** benchmark A/B determinista en CI (`scripts/benchmark_ab.py`): leer toda la normativa (13.432 tokens est.) frente a núcleo + carga selectiva por tarea (ahorro medio 77,1 % en lectura de instrucciones). Alcance declarado y honesto: no incluye ejecución ni llamadas a modelos; el A/B con modelo real se apoya en la memoria de runs. Suite: 74 pruebas.
 
+> **Sobrecoste frente a «sin guía» y adopción proporcional (2026-12-11):** el brazo B deja de cargar el INDICE (basta AGENTS + `contexto`; el INDICE queda para lo que el contexto no cubra) y la memoria de runs acepta los campos del experimento real con ejecución y llamadas al modelo. Sobre este repo, el sobrecoste medio de lectura frente a C baja del +173 % al +106,5 %; aun así es real, y no adoptar la herramienta completa —o adoptarla proporcionalmente— es una decisión legítima que debe poder tomarse con estos números sobre la mesa. Suite: 75 pruebas.
+
 > **Brazo C (sin guía) añadido al benchmark el 2026-12-11:** la comparación decisiva para adoptar NORMA no es contra leerlo todo, sino contra trabajar sin guía. Medido: NORMA cuesta +173 % de lectura de media frente al prompt libre (hasta +350 % en un workflow), dominado por el núcleo AGENTS+INDICE. Ese sobrecoste solo se justifica con resultados (errores, retrabajo, seguridad) medibles en un A/B con modelo real sobre la memoria de runs; ambas evidencias se publican con la misma transparencia. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
 
 ## 1. Alcance y método
