@@ -18,7 +18,9 @@
 
 > **Eficiencia verificable aplicada el 2026-12-11:** medición honesta de tokens (base por corpus/ficheros cambiados con metodología en la evidencia, sin el fijo de 200), memoria de runs append-only por ejecución (base para comparar A/B con datos y no con impresiones) y `contexto` con normas relevantes por ficheros tocados + decisiones ADR ya tomadas, para que el modelo cargue solo lo aplicable. Suite: 73 pruebas.
 
-> **Eficiencia de interacción verificable (2026-12-11):** benchmark A/B determinista en CI (`scripts/benchmark_ab.py`): leer toda la normativa (13.432 tokens est.) frente a núcleo + carga selectiva por tarea (ahorro medio 77,1 % en lectura de instrucciones). Alcance declarado y honesto: no incluye ejecución ni llamadas a modelos; el A/B con modelo real se apoya en la memoria de runs. Suite: 74 pruebas. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
+> **Eficiencia de interacción verificable (2026-12-11):** benchmark A/B determinista en CI (`scripts/benchmark_ab.py`): leer toda la normativa (13.432 tokens est.) frente a núcleo + carga selectiva por tarea (ahorro medio 77,1 % en lectura de instrucciones). Alcance declarado y honesto: no incluye ejecución ni llamadas a modelos; el A/B con modelo real se apoya en la memoria de runs. Suite: 74 pruebas.
+
+> **Brazo C (sin guía) añadido al benchmark el 2026-12-11:** la comparación decisiva para adoptar NORMA no es contra leerlo todo, sino contra trabajar sin guía. Medido: NORMA cuesta +173 % de lectura de media frente al prompt libre (hasta +350 % en un workflow), dominado por el núcleo AGENTS+INDICE. Ese sobrecoste solo se justifica con resultados (errores, retrabajo, seguridad) medibles en un A/B con modelo real sobre la memoria de runs; ambas evidencias se publican con la misma transparencia. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
 
 ## 1. Alcance y método
 

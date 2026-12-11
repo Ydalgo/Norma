@@ -917,7 +917,12 @@ class TestBenchmarkAB(unittest.TestCase):
         self.assertLess(
             por_tarea["css"]["tokens_norma"], por_tarea["auth-python"]["tokens_norma"]
         )
-        self.assertGreater(por_tarea["css"]["ahorro_pct"], 50)
+        self.assertGreater(por_tarea["css"]["ahorro_vs_base_pct"], 50)
+        # Brazo C (sin guía): NORMA cuesta más en lectura pura; ese
+        # sobrecoste debe compensarse con resultados medibles fuera de aquí.
+        self.assertIn("tokens_libre", por_tarea["css"])
+        self.assertGreater(por_tarea["css"]["sobrecoste_vs_libre_pct"], 0)
+        self.assertIn("sobrecoste_medio_vs_libre_pct", datos["resumen"])
 
 
 if __name__ == "__main__":

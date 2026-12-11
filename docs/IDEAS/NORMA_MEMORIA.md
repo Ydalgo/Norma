@@ -43,15 +43,17 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
 
 ## Protocolo A/B de eficiencia
 
-- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara
-  leer toda la normativa frente a la carga selectiva de `contexto`, con el
-  mismo conteo que `norma tokens`. Resultados en `docs/BENCHMARK_AB.md`;
-  paso propio en CI (`benchmark_ab.json`).
+- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara tres brazos —A: leer toda la normativa; B: NORMA selectiva; C: sin guía (prompt libre)—, con el mismo conteo que `norma tokens` y los ficheros de la tarea en los tres brazos. Resultados en `docs/BENCHMARK_AB.md` (B ahorra 67,1 % frente a A y cuesta +173 % de lectura frente a C); paso propio en CI (`benchmark_ab.json`).
 - Nivel con modelo real: ejecutar las mismas tareas con y sin NORMA
   (mismo modelo, configuración y caché) y comparar sobre el consumo total
   (`ahorro = 1 - tokens_NORMA/tokens_base`), llamadas, lecturas, errores,
   tiempo y éxito. El registro común es esta memoria de runs; el harness
-  que ejecuta agentes es externo a NORMA (p. ej. GuarIdA).
+  que ejecuta agentes es externo a NORMA (p. ej. GuarIdA) y puede añadir
+  a cada línea los campos opcionales `modo_ejecucion`
+  (`norma`|`sin-norma`), `exito`, `correcciones` y `duracion_ms` siguiendo
+  este mismo formato JSONL. La evidencia clave a favor o en contra de
+  NORMA es esa: su sobrecoste de lectura frente a trabajar sin guía debe
+  compensarse con menos errores, menos retrabajo y seguridad verificable.
 
 ## Documentos relacionados
 

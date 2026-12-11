@@ -162,6 +162,14 @@ y el proyecto usa versionado semantico.
   del 77,1 % (css 84,5 %, auth-python 55,0 %, workflow 81,6 %,
   documentación 87,2 %). Resultados y límites en `docs/BENCHMARK_AB.md`.
   Suite ampliada a 74 pruebas.
+- Benchmark ampliado a tres brazos A/B/C: se añade el brazo «sin guía»
+  (prompt libre, la alternativa real sin NORMA) con los ficheros de la
+  tarea contados en los tres brazos. Sobre este repo: NORMA ahorra
+  67,1 % de media frente a leer toda la normativa, pero cuesta +173 %
+  de lectura frente a trabajar sin guía — sobrecoste real que debe
+  compensar el resultado (errores evitados, retrabajo, seguridad),
+  medible con el A/B con modelo real sobre la memoria de runs.
+  Resultados y límites en `docs/BENCHMARK_AB.md`.
 - Ejecutor genérico de baterías por configuración: cualquier batería
   (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO, CUMPLIMIENTO o las SEC-*)
   puede declarar comandos en `baterias.<NOMBRE>.comandos` de
