@@ -65,7 +65,12 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
   en cada brazo (`sin-norma`, B1, B2, B3), al menos 5 repeticiones por
   variante y tarea con mediana y dispersión, evaluación funcional/
   calidad/seguridad, y coste total (tokens de entrada/salida/caché,
-  llamadas y tiempo). Indicador: `E = Q/C` (calidad por coste).
+  llamadas y tiempo). Indicador: `E = Q/C` (calidad por coste). Reportar
+  también estabilidad por variante: dispersión del coste (IQR o
+  desviación), tasas de éxito funcional y normativo, incidencias críticas
+  por repetición e intervenciones humanas; y coste de cumplimiento
+  `C = coste total / requisitos aplicables superados` como indicador
+  complementario ponderado por severidad (nunca sustituto de bloqueos).
 
   Controles metodológicos: orden de variantes aleatorizado y ejecuciones
   independientes con el repositorio restaurado al mismo estado inicial en

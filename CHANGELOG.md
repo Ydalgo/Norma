@@ -187,6 +187,15 @@ y el proyecto usa versionado semantico.
   de caché (sin datos del proveedor: `null`), y el protocolo A/B real queda
   fijado con ≥5 repeticiones, mediana/dispersión e indicador E=Q/C.
   Suite ampliada a 77 pruebas.
+- Registrador de experimentos endurecido: valida repeticiones/órdenes/
+  costes no negativos y requisitos coherentes, distingue evaluación
+  normativa no realizada de superada/fallida, declara el criterio de
+  estado (funcional) y registra trazabilidad completa (modelo, id de
+  ejecución, versión de NORMA, hash de commit, temperatura y configuración
+  experimental), más campos de estabilidad (incidencias críticas e
+  intervenciones humanas). Las cifras históricas de la auditoría quedan
+  identificadas como registro fechado; las vigentes, en BENCHMARK_AB.md.
+  Suite ampliada a 80 pruebas.
 - Protocolo del experimento A/B real instrumentado: recorder
   `scripts/registrar_experimento.py` (variante, orden, evaluaciones
   funcional y normativa independientes, requisitos superados/aplicables y

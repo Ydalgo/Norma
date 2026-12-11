@@ -824,5 +824,37 @@ class TestRunsExtra(unittest.TestCase):
             linea = json.loads((Path(tmp) / ".norma" / "runs.jsonl").read_text(encoding="utf-8"))
             self.assertEqual(linea["tipo"], "pruebas")
             self.assertEqual(linea["orden"], 3)
+            self.assertEqual(datos["estado_criterio"], "funcional")
+            self.assertEqual(datos["modelo"], "desconocido")
+            self.assertIn("version_norma", datos)
+            self.assertIn("commit_hash", datos)
+            self.assertIn("id_ejecucion", datos)
+
+    def test_registrar_experimento_valida_entradas(self):
+        script = Path(__file__).resolve().parents[2] / "scripts" / "registrar_experimento.py"
+        base = [
+            sys.executable,
+            str(script),
+            "--variante",
+            "B2",
+            "--tarea",
+            "css",
+            "--exito-funcional",
+            "true",
+        ]
+        for extra_args in (
+            ["--repeticion", "0"],
+            ["--tokens-entrada-modelo", "-5"],
+            ["--requisitos-superados", "9", "--requisitos-aplicables", "3"],
+        ):
+            with self.subTest(extra=extra_args), tempfile.TemporaryDirectory() as tmp:
+                out = subprocess.run(
+                    [*base, "--raiz", tmp, *extra_args],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+                self.assertFalse((Path(tmp) / ".norma" / "runs.jsonl").exists())
 
 

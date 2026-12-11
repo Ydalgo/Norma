@@ -1,5 +1,9 @@
 # Auditoría completa de NORMA — 2026-12-10
 
+> **Registro de mediciones:** las notas fechadas conservan las cifras de su
+> momento (históricas y reproducibles con el benchmark de entonces); las
+> vigentes viven en `docs/BENCHMARK_AB.md`.
+
 > **Correcciones P0 aplicadas el 2026-12-10:** fusión de config en `personalizar` (F1), import de la batería SEGURIDAD y detalle de no implementadas (F2/F3), errores estructurados en CLI y `contexto` con helper git único tolerante a timeout/ausencia (F4), `fallidos=1` en errores (F5), semántica de `resumen` en documental y seguridad (F6/F7), redacción de coincidencias (S2) y guardarraíl anti-sobrescritura en `generar_documento` (F9). Suite: 37 pruebas en verde. Los hallazgos siguientes describen el estado auditado.
 
 > **Correcciones P1 aplicadas el 2026-12-10:** auditor de seguridad refinado — patrones de formato real y credenciales asignadas con valor citado/largo (S1), exclusiones configurables `seguridad.excluir` (S1), severidad de advertencia para asignaciones en prosa `.md` (S1), falso positivo de `PROTOCOL_TLSv1_2` corregido (S3), declaración PQC estricta (S4) — y validación central de tipos/estado/resumen en `build_result` con `preparar entrega` emitiendo `preparacion` (E3). El workflow propio y la plantilla de `estructura` comparten el patrón de escaneo con el auditor. Sobre GTM, las incidencias de seguridad bajan de ~90 a 19 (fixtures de `tests/`, excluibles por config). Suite: 44 pruebas.
@@ -26,7 +30,17 @@
 
 > **Protocolo de experimento real (2026-12-11):** controles metodológicos fijados (orden aleatorizado, ejecuciones independientes con repo restaurado, evaluación funcional y normativa separadas e independientes de la estrategia), coste de cumplimiento como indicador complementario ponderado (nunca sustituto de bloqueos críticos) y clasificación por tarea (ahorro real / sobrecoste justificado / injustificado / ahorro peligroso); recorder `scripts/registrar_experimento.py` sobre la memoria de runs. Suite: 78 pruebas.
 
-> **Localización del sobrecoste (2026-12-11):** el benchmark separa B1/B2/B3 (esencial/selectivo/completo) frente a «sin guía»: +46,1 %/+111,7 %/+125,6 % de media en lectura. Por fuentes: núcleo AGENTS fijo 578 tokens (domina en tareas pequeñas), descubrimiento por `contexto` 110–150, documentación relevante variable (4.391 en auth) y verificación por código ≈210 (la menor). Se añaden niveles de intervención mínimo/normal/crítico calculados por `contexto` para no sobreejecutar en cambios triviales; la sobreingeniería restante se mide en el A/B con modelo real. Suite: 76 pruebas.
+> **Correcciones documentales y del registrador (2026-12-11):** las notas
+> fechadas se identifican como registro histórico de mediciones (la
+> vigente vive en BENCHMARK_AB.md: núcleo 631, medias B1/B2/B3
+> +49,5 %/+115,2 %/+129,1 %); `scripts/registrar_experimento.py` valida
+> entradas (sin negativos ni requisitos imposibles), distingue evaluación
+> normativa no realizada, declara su criterio de estado (funcional) y
+> registra trazabilidad completa (modelo, id de ejecución, versión de
+> NORMA, hash de commit, configuración) y estabilidad (incidencias
+> críticas, intervenciones humanas). Suite: 80 pruebas.
+
+> **Localización del sobrecoste (2026-12-11, medición histórica):** el benchmark separaba B1/B2/B3 (esencial/selectivo/completo) frente a «sin guía»: +46,1 %/+111,7 %/+125,6 % de media en lectura. Por fuentes: núcleo AGENTS fijo 578 tokens (domina en tareas pequeñas), descubrimiento por `contexto` 110–150, documentación relevante variable (4.391 en auth) y verificación por código ≈210 (la menor). Se añaden niveles de intervención mínimo/normal/crítico calculados por `contexto` para no sobreejecutar en cambios triviales; la sobreingeniería restante se mide en el A/B con modelo real. Suite: 76 pruebas. *(Superseded el mismo día por la precisión de clasificación: núcleo 631 tokens —AGENTS creció con los niveles— y medias vigentes +49,5 %/+115,2 %/+129,1 %; ver BENCHMARK_AB.md.)*
 
 > **Brazo C (sin guía) añadido al benchmark el 2026-12-11:** la comparación decisiva para adoptar NORMA no es contra leerlo todo, sino contra trabajar sin guía. Medido: NORMA cuesta +173 % de lectura de media frente al prompt libre (hasta +350 % en un workflow), dominado por el núcleo AGENTS+INDICE. Ese sobrecoste solo se justifica con resultados (errores, retrabajo, seguridad) medibles en un A/B con modelo real sobre la memoria de runs; ambas evidencias se publican con la misma transparencia. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
 

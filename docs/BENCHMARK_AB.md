@@ -129,6 +129,18 @@ distinguir la ejecución sin guía barata pero insegura, la ejecución con
 NORMA más cara pero correcta, y el verdadero desperdicio —pagar más sin
 mejorar nada—.
 
+Estabilidad (quinta dimensión): reportar también por variante la
+dispersión del coste (rango intercuartílico o desviación), la tasa de
+éxito funcional y de cumplimiento normativo, las incidencias críticas
+por repetición y las ejecuciones que necesitaron intervención humana.
+Una estrategia que acierta 5/5 de forma estable puede preferirse a otra
+más barata pero variable aunque su mediana sea mayor; y una que solo
+acierta a veces no es comparable con una consistente aunque su media
+de tokens sea menor. Indicador complementario: coste de cumplimiento
+`C = coste total / requisitos aplicables superados`, ponderado por
+severidad —un crítico no se compensa con diez menores y ningún promedio
+sustituye a los bloqueos de seguridad—.
+
 Controles metodológicos obligatorios del experimento real:
 
 - **Orden aleatorizado e independiente:** nada de ejecutar primero un
