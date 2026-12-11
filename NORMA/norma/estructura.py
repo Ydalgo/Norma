@@ -40,6 +40,7 @@ htmlcov/
 .env.*
 !.env.example
 .norma/config.local.json
+.norma/runs.jsonl
 *.pem
 *.key
 

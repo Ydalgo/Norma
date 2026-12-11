@@ -850,5 +850,50 @@ class TestBateriasPorConfiguracion(unittest.TestCase):
             self.assertEqual(len(evidencia["comandos"]), 1)
 
 
+class TestTokensRunsYContextoRelevante(unittest.TestCase):
+    """Medición honesta, memoria de runs y carga contextual por ficheros tocados."""
+
+    def test_tokens_cambios_metodologia_y_resumen(self):
+        with _repo_tmp() as tmp:
+            (Path(tmp) / "README.md").write_text("# cambiado\n", encoding="utf-8")
+            r = medir_tokens(tmp, "cambios")
+            self.assertEqual(r["resumen"]["verificados"], 1)
+            evidencia = json.loads(r["evidencia"])
+            self.assertEqual(evidencia["operacion"], "cambios")
+            self.assertGreaterEqual(evidencia["tokens_base"], 1)
+            self.assertIn("ahorro_pct", evidencia)
+            self.assertIn("metodologia", evidencia)
+
+    def test_cli_registra_run(self):
+        with _repo_tmp() as tmp:
+            salida = io.StringIO()
+            with contextlib.redirect_stdout(salida):
+                codigo = cli_main(["contexto", "--repo", tmp])
+            self.assertEqual(codigo, 0)
+            ruta = Path(tmp) / ".norma" / "runs.jsonl"
+            self.assertTrue(ruta.is_file())
+            lineas = ruta.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lineas), 1)
+            entrada = json.loads(lineas[0])
+            self.assertEqual(entrada["tipo"], "contexto")
+            self.assertIn("timestamp", entrada)
+            self.assertGreater(entrada["bytes_salida"], 0)
+
+    def test_contexto_normas_relevantes_y_decisiones(self):
+        with _repo_tmp() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src" / "auth_token.py").write_text("# auth\n", encoding="utf-8")
+            dec = root / "docs" / "DECISIONES"
+            dec.mkdir(parents=True)
+            (dec / "ADR-0001-x.md").write_text("# ADR\n", encoding="utf-8")
+            r = generar_contexto(tmp)
+            evidencia = json.loads(r["evidencia"])
+            self.assertIn("UNIVERSALES/criptografia.md", evidencia["normas_relevantes"])
+            self.assertIn("UNIVERSALES/identidad_y_acceso.md", evidencia["normas_relevantes"])
+            self.assertEqual(evidencia["decisiones"], ["docs/DECISIONES/ADR-0001-x.md"])
+            self.assertIn("src/auth_token.py", evidencia["git"]["archivos"])
+
+
 if __name__ == "__main__":
     unittest.main()

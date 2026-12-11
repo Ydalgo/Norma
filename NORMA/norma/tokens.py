@@ -1,8 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
 # SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
 
-"""Medicion de tokens para DevTools."""
+"""Medicion de tokens para DevTools.
 
+Metodología (declarada en cada evidencia): los tokens usados son una
+estimación `len(salida)/4`. La base compara contra la estrategia ingenua
+equivalente ejecutada por código:
+- contexto/verificacion: leer en texto todo el repo versionado.
+- cambios: leer enteros los ficheros cambiados (o el corpus si no hay
+  cambios).
+Es una estimación reproducible de contexto necesario, no el conteo exacto
+del proveedor del modelo.
+"""
+
+import json
 import subprocess
 from pathlib import Path
 
@@ -13,34 +24,74 @@ from .verificar import verificar
 TIPO = "tokens"
 OPERACIONES = ("contexto", "cambios", "verificacion")
 
+_EXT_TEXTO = {
+    ".py", ".md", ".txt", ".toml", ".json", ".yml", ".yaml", ".sh", ".ps1",
+    ".js", ".ts", ".css", ".html", ".rs", ".go", ".java", ".c", ".h",
+    ".cpp", ".sql", ".cfg", ".ini", ".xml",
+}
+
+_METODOLOGIA = (
+    "usados=estimacion len(salida)/4; base=bytes de texto del corpus "
+    "(contexto/verificacion: repo versionado; cambios: ficheros cambiados) "
+    "/4. Estimacion reproducible, no conteo del proveedor."
+)
+
 
 def _estimar_tokens(texto: str) -> int:
     return max(1, int(len(texto) / 4))
 
 
-def _tokens_baseline(root: Path, operacion: str) -> int:
-    if operacion == "contexto":
+def _ficheros_versionados(root: Path) -> list:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    if out.returncode != 0:
+        return []
+    return [f for f in out.stdout.split("\0") if f.strip()]
+
+
+def _bytes_corpus(root: Path, ficheros=None) -> int:
+    if ficheros is None:
+        ficheros = _ficheros_versionados(root)
+        if not ficheros:
+            ficheros = [
+                str(p.relative_to(root))
+                for p in sorted(root.rglob("*"))
+                if p.is_file() and ".git" not in p.parts
+            ]
+    total = 0
+    for f in ficheros:
+        ruta = root / f
+        if ruta.suffix.lower() not in _EXT_TEXTO:
+            continue
         try:
-            out = subprocess.run(
-                ["git", "-C", str(root), "ls-files", "-z"],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=60,
-            )
-        except subprocess.TimeoutExpired:
-            return 1
-        total = 0
-        if out.returncode == 0:
-            for f in out.stdout.split("\0"):
-                if not f.strip():
-                    continue
-                try:
-                    total += len((root / f).read_bytes())
-                except OSError:
-                    total += len(f.encode("utf-8"))
-        return max(1, int(total / 4))
-    return 200
+            total += len(ruta.read_bytes())
+        except OSError:
+            total += len(f.encode("utf-8"))
+    return total
+
+
+def _tokens_baseline(root: Path, operacion: str, resultado: dict) -> int:
+    if operacion == "cambios":
+        try:
+            ev = json.loads(resultado.get("evidencia") or "")
+        except (json.JSONDecodeError, TypeError):
+            ev = {}
+        cambiados = []
+        for clave in ("modificados", "anadidos", "eliminados"):
+            valor = ev.get(clave) if isinstance(ev, dict) else None
+            if isinstance(valor, list):
+                cambiados.extend(str(x) for x in valor)
+        if cambiados:
+            return max(1, int(_bytes_corpus(root, cambiados) / 4))
+    return max(1, int(_bytes_corpus(root) / 4))
 
 
 def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
@@ -71,21 +122,24 @@ def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
         resultado = verificar(repo)
 
     tokens_usados = _estimar_tokens(emit(resultado))
-    baseline = _tokens_baseline(Path(repo).resolve(), operacion)
-    ahorro = max(baseline - tokens_usados, 0)
+    baseline = _tokens_baseline(Path(repo).resolve(), operacion, resultado)
+    ahorro = baseline - tokens_usados
+    porcentaje = round(100 * ahorro / baseline, 1) if baseline else 0.0
 
     return build_result(
         tipo=TIPO,
         estado="ok",
-        resumen={
-            "verificados": tokens_usados,
-            "superados": baseline,
-            "fallidos": 0,
-            "advertencias": 0,
-        },
+        resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
         incidencias=[],
-        evidencia=(
-            f"informe: tokens (operacion: {operacion}, "
-            f"usados: {tokens_usados}, base: {baseline}, ahorro: {ahorro})"
+        evidencia=json.dumps(
+            {
+                "operacion": operacion,
+                "tokens_usados": tokens_usados,
+                "tokens_base": baseline,
+                "ahorro": ahorro,
+                "ahorro_pct": porcentaje,
+                "metodologia": _METODOLOGIA,
+            },
+            ensure_ascii=False,
         ),
     )

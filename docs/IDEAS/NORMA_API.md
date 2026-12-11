@@ -68,6 +68,8 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 - La auditoria documental aplica el perfil segun `estructura.nivel` en `.norma/config.json`: `basica` exige 12 documentos obligatorios; `completa` (o ausente/desconocido) exige los 21.
 - `verificar` ejecuta los comandos de `verificar.comandos` en `.norma/config.json` (listas de argumentos sin shell; `verificar.timeout` en segundos, defecto 120, maximo 600) desde el repo y los incorpora al resumen y a la evidencia. Las baterias `COMPLETAS`/`PUBLICACION` fusionan `verificar` + auditoria documental + auditoria de seguridad con tipo `pruebas`.
 - Cualquier bateria puede declarar comandos propios en `baterias.<NOMBRE>.comandos` (o la lista directamente) con `timeout` opcional; el ejecutor generico los corre sin shell y los suma al resultado (BAT-011..014). Sin comandos ni ejecutor interno, la bateria se reporta como no implementada (BAT-001).
+- Memoria de runs: cada accion CLI/MCP registra una linea en `.norma/runs.jsonl` (`run_id`, `timestamp`, `proyecto`, `rama`, `tipo`, `estado`, `resumen`, `exit`, `bytes_salida`, `tokens_est`); retencion `memoria.max_runs` (defecto 1000). Es la base para medir eficiencia por ejecucion.
+- `tokens` declara su metodologia en la evidencia: usados = estimacion `len(salida)/4`; base = corpus de texto versionado (contexto/verificacion) o ficheros cambiados (cambios), nunca un fijo. `contexto` emite ademas `normas_relevantes` (segun ficheros tocados; ampliable con `contexto.mapa`) y `decisiones` (ADR en `docs/DECISIONES/`).
 
 ## 6. Versionado
 

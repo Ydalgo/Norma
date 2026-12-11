@@ -6,6 +6,7 @@
 import json
 from pathlib import Path
 
+from .core.config import leer_config
 from .core.git import run_git as _ejecutar
 from .core.output import build_result
 
@@ -76,12 +77,64 @@ def _comandos(root: Path):
 
 
 def _git(root: Path):
-    estado = _ejecutar(root, ["status", "--porcelain"])
+    estado = _ejecutar(root, ["status", "--porcelain", "--untracked-files=all"])
     ramo = _ejecutar(root, ["branch", "--show-current"])
+    lineas = [l for l in (estado.stdout or "").splitlines() if l.strip()]
+    archivos = [l[3:].strip().strip('"') for l in lineas if len(l) > 3]
     return {
         "ramo": (ramo.stdout or "desconocido").strip(),
-        "cambios": len([l for l in (estado.stdout or "").splitlines() if l.strip()]),
+        "cambios": len(lineas),
+        "archivos": archivos,
     }
+
+
+_REGLAS_NORMAS = [
+    ((".py",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md"]),
+    (
+        ("cripto", "crypto", "pem", "key", "token", "auth", "secret", "password", "cert"),
+        ["UNIVERSALES/criptografia.md", "UNIVERSALES/seguridad.md", "UNIVERSALES/identidad_y_acceso.md"],
+    ),
+    ((".md",), ["UNIVERSALES/documentacion.md"]),
+    (
+        (".github/workflows", "dockerfile"),
+        ["UNIVERSALES/repositorio.md", "UNIVERSALES/cadena_suministro.md"],
+    ),
+    (("license", "licencia", "copying"), ["UNIVERSALES/licencias.md"]),
+    ((".css", ".html", ".htm"), ["UNIVERSALES/desarrollo_seguro.md"]),
+    ((".tf", "terraform"), ["UNIVERSALES/infraestructura_segura.md"]),
+]
+
+
+def _normas_relevantes(root: Path, archivos) -> list:
+    """Qué normas cargar según los ficheros tocados (carga contextual, no todo)."""
+    reglas = list(_REGLAS_NORMAS)
+    cfg = leer_config(root).get("contexto") or {}
+    mapa = cfg.get("mapa") if isinstance(cfg, dict) else None
+    if isinstance(mapa, list):
+        for item in mapa:
+            if (
+                isinstance(item, dict)
+                and isinstance(item.get("patron"), str)
+                and isinstance(item.get("normas"), list)
+            ):
+                reglas.append(((item["patron"].lower(),), [str(n) for n in item["normas"]]))
+    encontradas = set()
+    for ruta in archivos or []:
+        p = str(ruta).lower()
+        for claves, normas in reglas:
+            if any(c in p for c in claves):
+                encontradas.update(normas)
+    if not encontradas:
+        encontradas = {"UNIVERSALES/arquitectura.md", "UNIVERSALES/seguridad.md"}
+    return sorted(encontradas)
+
+
+def _decisiones(root: Path) -> list:
+    """ADR del proyecto: decisiones ya tomadas que no deben re-debatirse."""
+    carpeta = root / "docs" / "DECISIONES"
+    if not carpeta.is_dir():
+        return []
+    return sorted(f"docs/DECISIONES/{p.name}" for p in carpeta.glob("*.md"))
 
 
 def generar_contexto(root: str = ".") -> dict:
@@ -128,6 +181,8 @@ def generar_contexto(root: str = ".") -> dict:
                 "modulos": modulos,
                 "comandos": comandos,
                 "git": datos_git,
+                "normas_relevantes": _normas_relevantes(root, datos_git.get("archivos", [])),
+                "decisiones": _decisiones(root),
             },
             ensure_ascii=False,
         ),

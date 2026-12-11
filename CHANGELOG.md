@@ -148,6 +148,13 @@ y el proyecto usa versionado semantico.
 - Créditos actualizados: incorporados **ChatGPT**, **Muse Ember 1.1** y
   **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** como colaboradores técnicos en `CREDITS.md` y en
   la sección de créditos del `README.md`.
+- Eficiencia medible por código: memoria de runs v1 (registro automático
+  append-only en `.norma/runs.jsonl` por acción CLI/MCP, con retención
+  `memoria.max_runs`); `tokens` con metodología declarada y base real por
+  corpus/ficheros cambiados (sin el fijo de 200); `contexto` emite
+  `normas_relevantes` según los ficheros tocados (ampliable con
+  `contexto.mapa`) y las `decisiones` ADR del proyecto, para cargar solo
+  lo aplicable. Suite ampliada a 73 pruebas.
 - Ejecutor genérico de baterías por configuración: cualquier batería
   (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO, CUMPLIMIENTO o las SEC-*)
   puede declarar comandos en `baterias.<NOMBRE>.comandos` de

@@ -14,6 +14,7 @@ from .analyzers.security import auditar_seguridad
 from .comparar import comparar
 from .contexto import generar_contexto
 from .core.output import build_result, compactar, emit
+from .core.runs import registrar_run
 from .documentar import documentar
 from .estructura import aplicar_estructura
 from .generadores.documento import generar_documento
@@ -37,11 +38,19 @@ def _codigo_salida(resultado: dict) -> int:
     return 0
 
 
-def _salida(resultado: dict, modo: str) -> int:
-    """Emite el resultado aplicando el modo (vibecoding compacta las incidencias)."""
+def _salida(resultado: dict, modo: str, repo=None) -> int:
+    """Emite el resultado, compacta en vibecoding y registra el run."""
     if modo == "vibecoding":
         resultado = compactar(resultado)
-    print(emit(resultado))
+    texto = emit(resultado)
+    if repo:
+        registrar_run(
+            repo,
+            resultado,
+            bytes_salida=len(texto.encode("utf-8")),
+            exit_code=_codigo_salida(resultado),
+        )
+    print(texto)
     return _codigo_salida(resultado)
 
 
@@ -190,19 +199,19 @@ def main(argv=None):
 
     if args.comando == "cambios":
         resultado = analyze(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "estado":
         resultado = estado(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "contexto":
         resultado = generar_contexto(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "verificar":
         resultado = verificar(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "renombrar":
         try:
@@ -242,39 +251,39 @@ def main(argv=None):
             incidencias=[],
             evidencia=json.dumps(informe, ensure_ascii=False),
         )
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "auditar":
         if args.area == "documentacion":
             resultado = auditar_documentacion(args.repo)
-            return _salida(resultado, args.modo)
+            return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
         if args.area == "seguridad":
             resultado = auditar_seguridad(args.repo)
-            return _salida(resultado, args.modo)
+            return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "diagnostico":
         resultado = diagnosticar(args.log)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "pruebas":
         resultado = ejecutar_bateria(args.bateria, args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "generar" and args.accion == "documento":
         resultado = generar_documento(args.tipo, args.destino, args.contexto)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "preparar" and args.accion == "entrega":
         resultado = preparar_entrega(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "documentar":
         resultado = documentar(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "comparar":
         resultado = comparar(args.repo, args.base, args.head)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "personalizar":
         configuracion = None
@@ -300,27 +309,27 @@ def main(argv=None):
                 print(emit(resultado))
                 return 1
         resultado = personalizar(args.proyecto, args.repo, configuracion)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "tokens":
         resultado = medir_tokens(args.repo, args.operacion)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "licencia" and args.accion == "listar":
         resultado = listar_presets(args.repo)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "licencia" and args.accion == "aplicar":
         resultado = aplicar_licencia(args.preset, args.repo, force=args.force)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "estructura" and args.accion == "aplicar":
         resultado = aplicar_estructura(args.repo, force=args.force)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     if args.comando == "adoptar":
         resultado = adoptar(args.repo, dry_run=args.dry_run, force=args.force)
-        return _salida(resultado, args.modo)
+        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
 
     parser.print_help()
     return 2

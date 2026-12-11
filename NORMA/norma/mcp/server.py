@@ -19,6 +19,7 @@ from ..analyzers.security import auditar_seguridad
 from ..comparar import comparar
 from ..contexto import generar_contexto
 from ..core.output import build_result, compactar
+from ..core.runs import registrar_run
 from ..documentar import documentar
 from ..estructura import aplicar_estructura
 from ..generadores.documento import generar_documento
@@ -288,6 +289,17 @@ def _handle(request: dict) -> dict:
         args = request.get("params", {}).get("arguments") or {}
         try:
             resultado = compactar(_ejecutar_tool(name, args))
+            repo_arg = args.get("repo") if isinstance(args.get("repo"), str) else None
+            if repo_arg:
+                registrar_run(
+                    repo_arg,
+                    resultado,
+                    bytes_salida=len(json.dumps(resultado).encode("utf-8")),
+                    exit_code=1
+                    if resultado.get("estado") == "error"
+                    or resultado.get("resumen", {}).get("fallidos", 0) > 0
+                    else 0,
+                )
         except Exception as exc:  # noqa: BLE001 - el servidor no debe caerse
             resultado = build_result(
                 tipo="error",

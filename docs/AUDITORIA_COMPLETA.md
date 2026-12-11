@@ -14,7 +14,9 @@
 
 > **NORMA-SEC-001 Fase 1 aplicada el 2026-12-11** (desde el borrador discutido con ChatGPT): consolidación normativa en `seguridad.md`/`criptografia.md` con las cuatro correcciones prioritarias, sub-normas SEC-* por área, procedimientos, catálogo SIVP y matriz ENS inicial; el check PQC en código exige ahora inventario + plan de migración (la declaración sola ya no basta). Suite: 67 pruebas.
 
-> **Baterías por configuración aplicadas el 2026-12-11:** ejecutor genérico (`core/comandos.py`) compartido por `verificar` y `pruebas`; cualquier batería declara sus comandos en `baterias.<NOMBRE>.comandos` y el código los ejecuta sin shell (BAT-011..014), cerrando DATOS/DESPLIEGUE/INTEGRACION/RENDIMIENTO/CUMPLIMIENTO por configuración del proyecto. Suite: 70 pruebas. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
+> **Baterías por configuración aplicadas el 2026-12-11:** ejecutor genérico (`core/comandos.py`) compartido por `verificar` y `pruebas`; cualquier batería declara sus comandos en `baterias.<NOMBRE>.comandos` y el código los ejecuta sin shell (BAT-011..014), cerrando DATOS/DESPLIEGUE/INTEGRACION/RENDIMIENTO/CUMPLIMIENTO por configuración del proyecto. Suite: 70 pruebas.
+
+> **Eficiencia verificable aplicada el 2026-12-11:** medición honesta de tokens (base por corpus/ficheros cambiados con metodología en la evidencia, sin el fijo de 200), memoria de runs append-only por ejecución (base para comparar A/B con datos y no con impresiones) y `contexto` con normas relevantes por ficheros tocados + decisiones ADR ya tomadas, para que el modelo cargue solo lo aplicable. Suite: 73 pruebas. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
 
 ## 1. Alcance y método
 

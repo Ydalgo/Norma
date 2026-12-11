@@ -27,6 +27,20 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
 
 - Formato JSON o Markdown.
 
+## Estado de implementacion (2026-12-11)
+
+- Registro automatico v1 implementado en `norma/core/runs.py`: cada
+  accion CLI/MCP anade una linea JSON a `.norma/runs.jsonl` (append-only,
+  gitignored) con `run_id`, `timestamp` UTC, `proyecto`, `rama`, `tipo`,
+  `estado`, `resumen`, `exit`, `bytes_salida` y `tokens_est` (bytes/4).
+  El prompt y el texto de contexto no se guardan (solo su efecto medible).
+- Retencion: `memoria.max_runs` en `.norma/config.json` (defecto 1000;
+  al superarlo se conservan las ultimas N lineas). Exportacion: el propio
+  JSONL es el formato; su lectura la hacen las herramientas del agente.
+- `norma tokens` mide con metodologia declarada en su evidencia
+  (base por corpus de texto versionado o por ficheros cambiados, nunca
+  un numero fijo), base para comparaciones A/B futuras.
+
 ## Documentos relacionados
 
 - [../../SIVP.md](../../SIVP.md)
