@@ -16,7 +16,9 @@
 
 > **Baterías por configuración aplicadas el 2026-12-11:** ejecutor genérico (`core/comandos.py`) compartido por `verificar` y `pruebas`; cualquier batería declara sus comandos en `baterias.<NOMBRE>.comandos` y el código los ejecuta sin shell (BAT-011..014), cerrando DATOS/DESPLIEGUE/INTEGRACION/RENDIMIENTO/CUMPLIMIENTO por configuración del proyecto. Suite: 70 pruebas.
 
-> **Eficiencia verificable aplicada el 2026-12-11:** medición honesta de tokens (base por corpus/ficheros cambiados con metodología en la evidencia, sin el fijo de 200), memoria de runs append-only por ejecución (base para comparar A/B con datos y no con impresiones) y `contexto` con normas relevantes por ficheros tocados + decisiones ADR ya tomadas, para que el modelo cargue solo lo aplicable. Suite: 73 pruebas. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
+> **Eficiencia verificable aplicada el 2026-12-11:** medición honesta de tokens (base por corpus/ficheros cambiados con metodología en la evidencia, sin el fijo de 200), memoria de runs append-only por ejecución (base para comparar A/B con datos y no con impresiones) y `contexto` con normas relevantes por ficheros tocados + decisiones ADR ya tomadas, para que el modelo cargue solo lo aplicable. Suite: 73 pruebas.
+
+> **Eficiencia de interacción verificable (2026-12-11):** benchmark A/B determinista en CI (`scripts/benchmark_ab.py`): leer toda la normativa (13.432 tokens est.) frente a núcleo + carga selectiva por tarea (ahorro medio 77,1 % en lectura de instrucciones). Alcance declarado y honesto: no incluye ejecución ni llamadas a modelos; el A/B con modelo real se apoya en la memoria de runs. Suite: 74 pruebas. Pendiente: motor de baterías SEC en código y bloqueo de publicación (Fases 2-3 del plan).
 
 ## 1. Alcance y método
 

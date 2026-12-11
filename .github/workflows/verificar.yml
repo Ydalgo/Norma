@@ -46,6 +46,9 @@ jobs:
       - name: Revisar tamaño de ficheros
         run: python scripts/check_ficheros_grandes.py --advertencia 500 --error 1000
 
+      - name: Benchmark A/B determinista
+        run: python scripts/benchmark_ab.py --salida benchmark_ab.json
+
       - name: Ejecutar pruebas
         working-directory: NORMA
         run: python -m unittest discover -s tests

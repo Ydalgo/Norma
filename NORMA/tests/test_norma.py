@@ -895,5 +895,30 @@ class TestTokensRunsYContextoRelevante(unittest.TestCase):
             self.assertIn("src/auth_token.py", evidencia["git"]["archivos"])
 
 
+class TestBenchmarkAB(unittest.TestCase):
+    """El benchmark determinista compara leer todo frente a carga selectiva."""
+
+    def test_benchmark_ab_determinista(self):
+        script = Path(__file__).resolve().parents[2] / "scripts" / "benchmark_ab.py"
+        out = subprocess.run(
+            [sys.executable, str(script)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        datos = json.loads(out.stdout)
+        self.assertEqual(len(datos["tareas"]), 4)
+        self.assertIn("metodologia", datos)
+        self.assertGreater(datos["resumen"]["ahorro_medio_pct"], 0)
+        por_tarea = {t["tarea"]: t for t in datos["tareas"]}
+        # CSS carga 1 norma; auth-python carga 5: debe costar menos en CSS.
+        self.assertLess(
+            por_tarea["css"]["tokens_norma"], por_tarea["auth-python"]["tokens_norma"]
+        )
+        self.assertGreater(por_tarea["css"]["ahorro_pct"], 50)
+
+
 if __name__ == "__main__":
     unittest.main()

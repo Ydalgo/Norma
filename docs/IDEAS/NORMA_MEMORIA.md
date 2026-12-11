@@ -41,6 +41,18 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
   (base por corpus de texto versionado o por ficheros cambiados, nunca
   un numero fijo), base para comparaciones A/B futuras.
 
+## Protocolo A/B de eficiencia
+
+- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara
+  leer toda la normativa frente a la carga selectiva de `contexto`, con el
+  mismo conteo que `norma tokens`. Resultados en `docs/BENCHMARK_AB.md`;
+  paso propio en CI (`benchmark_ab.json`).
+- Nivel con modelo real: ejecutar las mismas tareas con y sin NORMA
+  (mismo modelo, configuración y caché) y comparar sobre el consumo total
+  (`ahorro = 1 - tokens_NORMA/tokens_base`), llamadas, lecturas, errores,
+  tiempo y éxito. El registro común es esta memoria de runs; el harness
+  que ejecuta agentes es externo a NORMA (p. ej. GuarIdA).
+
 ## Documentos relacionados
 
 - [../../SIVP.md](../../SIVP.md)

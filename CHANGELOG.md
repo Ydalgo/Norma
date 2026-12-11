@@ -155,6 +155,13 @@ y el proyecto usa versionado semantico.
   `normas_relevantes` según los ficheros tocados (ampliable con
   `contexto.mapa`) y las `decisiones` ADR del proyecto, para cargar solo
   lo aplicable. Suite ampliada a 73 pruebas.
+- Benchmark A/B determinista de eficiencia de interacción
+  (`scripts/benchmark_ab.py`, paso en CI): compara leer toda la normativa
+  frente a núcleo + normas relevantes de `contexto` por tarea, con la
+  metodología de `norma tokens`; sobre este repo, ahorro medio de lectura
+  del 77,1 % (css 84,5 %, auth-python 55,0 %, workflow 81,6 %,
+  documentación 87,2 %). Resultados y límites en `docs/BENCHMARK_AB.md`.
+  Suite ampliada a 74 pruebas.
 - Ejecutor genérico de baterías por configuración: cualquier batería
   (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO, CUMPLIMIENTO o las SEC-*)
   puede declarar comandos en `baterias.<NOMBRE>.comandos` de
