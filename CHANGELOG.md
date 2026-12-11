@@ -146,7 +146,7 @@ y el proyecto usa versionado semantico.
 
 - Norma de limite de ficheros: umbral de 500 lineas (advertencia) y 1000 lineas (error); script `scripts/check_ficheros_grandes.py` en CI; ADR asociada y norma de prevencion para nuevos proyectos; secciones de tecnologias y de colaboracion vibecoding en `CREDITS.md`.
 - Créditos actualizados: incorporados **ChatGPT**, **Muse Ember 1.1** y
-  **Nemotron 3.5 Lighting** como colaboradores técnicos en `CREDITS.md` y en
+  **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** como colaboradores técnicos en `CREDITS.md` y en
   la sección de créditos del `README.md`.
 - NORMA-SEC-001 Fase 1 (consolidación normativa de seguridad): puerta de
   entrada en `UNIVERSALES/seguridad.md` y `criptografia.md` corregida

@@ -16,7 +16,7 @@ del trabajo se realizó con:
 | **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
 | **ChatGPT (OpenAI)** | Revisión de seguridad y borrador del estándar NORMA-SEC-001 (referencia ENS ALTO, autonomía offline, criptografía híbrida/PQC y excepciones controladas). |
 | **Muse Ember 1.1** | Implementación de las correcciones P0–P3 de la auditoría completa, modo vibecoding con compactación, verificar real, norma de límite de ficheros y consolidación NORMA-SEC-001 Fase 1 (2026-12-10/11). |
-| **Nemotron 3.5 Lighting** | Colaborador técnico en el flujo vibecoding del proyecto. |
+| **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** | Colaborador técnico en el flujo vibecoding del proyecto. |
 
 ## Tecnologías y lenguajes utilizados
 
@@ -34,7 +34,7 @@ garantizar la reproducibilidad y el mantenimiento futuro.
 | **Modelo de IA** | Kimi K3 | Modelo de apoyo para coherencia y pruebas |
 | **Modelo de IA** | ChatGPT (OpenAI) | Revisión de seguridad y borrador NORMA-SEC-001 |
 | **Modelo de IA** | Muse Ember 1.1 | Implementación P0–P3, verificar real y NORMA-SEC-001 |
-| **Modelo de IA** | Nemotron 3.5 Lighting | Colaborador técnico en el flujo vibecoding |
+| **Modelo de IA** | NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4 | Colaborador técnico en el flujo vibecoding |
 | **Herramientas complementarias** | Git / GitHub | Control de versiones y colaboración |
 | **Herramientas complementarias** | Ruff | Linting (`ruff check`) y formateo de código |
 
