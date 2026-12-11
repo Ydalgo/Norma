@@ -59,6 +59,11 @@ jobs:
       - name: Auditar seguridad
         run: norma --modo vibecoding auditar seguridad --repo .
 
+      # SEC-SUP: genera el SBOM en memoria y lo compara con el versionado;
+      # nunca lo reescribe (una deriva es un fallo, no una regeneracion).
+      - name: Comprobar SBOM
+        run: python scripts/sbom.py comprobar
+
       # Patron de formatos sincronizado con norma/analyzers/security.py.
       - name: Escaneo basico de secretos
         run: |

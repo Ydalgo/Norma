@@ -1,0 +1,74 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "sbom-norma",
+  "documentNamespace": "https://spdx.org/spdxdocs/norma-0.1.0",
+  "creationInfo": {
+    "created": "2026-12-11T08:44:11Z",
+    "creators": [
+      "Tool: norma-sbom 0.1.0"
+    ]
+  },
+  "comment": "SBOM generado por norma-sbom. Alcance: dependencias declaradas en manifiestos del arbol (runtime, desarrollo y construccion). Estados: declarada (solo manifiesto), resuelta (version fijada en lockfile), verificada (fichero local analizado con SHA-256). Campo temporal unico: creationInfo.created. Resumen: 1 paquete (1 declarada, 0 resueltas, 0 verificadas).",
+  "documentDescribes": [
+    "SPDXRef-Package-norma"
+  ],
+  "packages": [
+    {
+      "name": "norma",
+      "SPDXID": "SPDXRef-Package-norma",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "https://github.com/Ydalgo/Norma",
+      "filesAnalyzed": true,
+      "licenseDeclared": "AGPL-3.0-or-later OR EUPL-1.2",
+      "licenseConcluded": "AGPL-3.0-or-later OR EUPL-1.2",
+      "comment": "Paquete raiz del arbol analizado (manifiesto: NORMA/pyproject.toml)",
+      "versionInfo": "0.1.0"
+    },
+    {
+      "name": "setuptools",
+      "SPDXID": "SPDXRef-Package-python-setuptools",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/setuptools"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=61; alcance: construccion"
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./NORMA/pyproject.toml",
+      "SPDXID": "SPDXRef-File-NORMA-pyproject.toml",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "value": "07388aad8f380dee2e2bd065269a8c130ae0aa05daca0e357a516974221dc1a0"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-norma"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-NORMA-pyproject.toml"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-setuptools"
+    }
+  ]
+}

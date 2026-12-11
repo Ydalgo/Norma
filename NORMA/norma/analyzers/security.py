@@ -15,9 +15,16 @@ Comprueba:
    vacio o `.norma/config.json` con `criptografia.postcuantica: true` JSON).
 5. Rutas excluidas por proyecto en `.norma/config.json`
    (`seguridad.excluir`: lista de patrones glob sobre la ruta relativa).
+6. Suministro (SEC-SUP): SBOM SPDX 2.3 actualizado cuando hay manifiestos
+   de ecosistemas implementados (Python/npm). Sin SBOM o desactualizado =
+   fallo; dependencias declaradas sin version resoluble, manifiesto no
+   interpretable o ecosistema sin analizador = advertencia (no
+   verificable); sin manifiestos aplicables = no aplicable (el check no
+   cuenta). Ruta del SBOM: `seguridad.sbom` del config o `sbom.spdx.json`.
 
-El resumen cuenta checks (4): `fallidos` = 1 si el check de errores
-(secretos) falló; `advertencias` = checks de advertencia fallados.
+El resumen cuenta checks (4, o 5 si aplica suministro): `fallidos` = 1 si
+fallo un check de errores (secretos, o suministro en modo fallo);
+`advertencias` = checks de advertencia fallados.
 """
 
 import fnmatch
@@ -26,6 +33,7 @@ from pathlib import Path
 
 from ..core.config import leer_config
 from ..core.output import build_result
+from ..core.sbom import evaluar_suministro
 
 TIPO = "seguridad"
 
@@ -97,6 +105,12 @@ def _exclusiones(root: Path) -> list:
     if not isinstance(excluir, list):
         return []
     return [p for p in excluir if isinstance(p, str)]
+
+
+def _ruta_sbom_config(root: Path):
+    seguridad = _config(root).get("seguridad") or {}
+    ruta = seguridad.get("sbom") if isinstance(seguridad, dict) else None
+    return ruta if isinstance(ruta, str) and ruta else None
 
 
 def _excluido(rel: str, patrones: list) -> bool:
@@ -184,13 +198,39 @@ def auditar_seguridad(root: str = ".") -> dict:
             }
         )
 
+    suministro = evaluar_suministro(root, exclusiones, _ruta_sbom_config(root))
+    suministro_es_fallo = bool(suministro and suministro.get("fallo"))
+    if suministro is not None and suministro.get("incidencias"):
+        checks_fallados.add("suministro")
+        for severidad, referencia, detalle in suministro["incidencias"]:
+            incidencias.append(
+                {
+                    "identificador": f"SEC-{len(incidencias) + 1:03d}",
+                    "tipo": TIPO,
+                    "severidad": severidad,
+                    "referencia": referencia,
+                    "detalle": detalle,
+                }
+            )
+
     checks = ("secretos", "cripto_debil", "http_plano", "pqc")
+    if suministro is not None:
+        checks += ("suministro",)
     verificados = len(checks)
     superados = verificados - len(checks_fallados)
-    fallidos = 1 if "secretos" in checks_fallados else 0
+    fallidos = 1 if (
+        "secretos" in checks_fallados
+        or ("suministro" in checks_fallados and suministro_es_fallo)
+    ) else 0
     advertencias = len(checks_fallados & {"cripto_debil", "http_plano", "pqc"})
+    if "suministro" in checks_fallados and not suministro_es_fallo:
+        advertencias += 1
 
     total = len(incidencias)
+    evidencia = "informe: auditoria de seguridad (secretos, cripto debil, http plano, PQC"
+    if suministro is not None:
+        evidencia += ", SBOM/suministro"
+    evidencia += ")"
     return build_result(
         tipo=TIPO,
         estado="ok" if total == 0 else "incidencias",
@@ -201,5 +241,5 @@ def auditar_seguridad(root: str = ".") -> dict:
             "advertencias": advertencias,
         },
         incidencias=incidencias,
-        evidencia="informe: auditoria de seguridad (secretos, cripto debil, http plano, PQC)",
+        evidencia=evidencia,
     )

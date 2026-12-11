@@ -22,7 +22,7 @@ NO APLICABLE (justificado) · NO VERIFICABLE (nunca cuenta como superado).
 | SEC-CRYPTO | SEC-CRY (criptografía/PQC) | `auditar seguridad`: secretos redactados, cripto débil, HTTP plano, PQC con inventario+plan | Código (parcial) |
 | SEC-DATA | SEC-DAT (datos/privacidad) | Escaneo parcial; revisión de logs manual | Parcial |
 | SEC-DEV | SEC-DEV (desarrollo seguro) | `verificar` real + ruff + suite en CI | Código |
-| SEC-SUPPLY | SEC-SUP (suministro) | Inventario manual; escaneo de dependencias pendiente | Pendiente código |
+| SEC-SUPPLY | SEC-SUP (suministro) | SBOM SPDX 2.3 por código (Python/npm) + check `suministro` en `auditar seguridad` + `scripts/sbom.py comprobar` en CI; vulnerabilidades (SEC-SUP-004) fuera de alcance v1 | Código (parcial) |
 | SEC-INFRA | SEC-INF (infraestructura) | Revisión manual de superficie | Manual |
 | SEC-NET | SEC-NET (redes) | HTTP plano en config por código; TLS/límites manual | Parcial |
 | SEC-AI | SEC-AI (IA/agentes) | Diseño: autorización fuera del modelo; pruebas adversariales manuales | Manual |

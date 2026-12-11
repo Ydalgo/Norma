@@ -44,7 +44,7 @@ Revision de seguridad del proyecto NORMA antes de iniciar la Fase 3 (adopcion):
 ## 5. Recomendaciones
 
 - Mantener la autenticacion de GitHub exclusivamente mediante GitHub Token Manager.
-- Ampliar el escaneo de dependencias y vulnerabilidades en la Fase 4.
+- Inventario y SBOM (SEC-SUP-001/002/003) implementados por codigo (`scripts/sbom.py`, SPDX 2.3, check `suministro` en `auditar seguridad`); el escaneo de vulnerabilidades (SEC-SUP-004) queda como ampliacion posterior offline en la Fase 4.
 - No almacenar secretos en `.norma/config.json` ni en informes generados.
 - Revisar el workflow de CI cuando se incorporen nuevas tecnologias.
 

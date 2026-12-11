@@ -9,6 +9,27 @@ y el proyecto usa versionado semantico.
 
 ### Añadido
 
+- SBOM SPDX 2.3 por código y check SEC-SUP en el auditor (SEC-SUP-001/002/003;
+  perfil en `UNIVERSALES/cadena_suministro.md`): `scripts/sbom.py`
+  (`generar`/`comprobar`, nunca reescribe al comprobar) sobre
+  `norma/core/sbom*.py`, solo biblioteca estándar y sin red. Catálogo
+  explícito por ecosistema; analizadores v1 de Python (pyproject,
+  requirements, Pipfile, setup.cfg; locks poetry/uv/Pipfile) y npm
+  (package.json, package-lock v1–v3); ecosistemas catalogados sin
+  analizador se declaran no verificables. Estados honestos por
+  dependencia —declarada (sin version inventada si no hay pin exacto),
+  resuelta (lock), verificada (fichero local con SHA-256 real)—; los
+  hashes declarados se citan, nunca se presentan como propios.
+  Determinista salvo `creationInfo.created` (único campo temporal).
+  En el auditor, el check `suministro` (5.º, dinámico): sin SBOM o
+  desactualizado = fallo; declaradas sin resolver o manifiesto no
+  interpretable = advertencia; sin manifiestos = no aplicable. CI:
+  paso «Comprobar SBOM» que falla ante deriva sin regenerar el fichero.
+  Dogfooding: NORMA versiona su propio `sbom.spdx.json` (cero
+  dependencias runtime; `setuptools` de construcción declarada) y su
+  auditoría de seguridad pasa 5/5. Vulnerabilidades (SEC-SUP-004)
+  quedan fuera de alcance v1, como ampliación posterior offline.
+  Suite ampliada a 105 pruebas (24 nuevas en `tests/test_sbom.py`).
 - Nuevo preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA):
   doble licencia libre disyuntiva `EUPL-1.2 OR AGPL-3.0-only` con textos en
   `LICENSES/`, aviso `LICENSE` con SPDX, `LICENSING.md` detallado y
