@@ -926,6 +926,32 @@ class TestBenchmarkAB(unittest.TestCase):
         self.assertIn("sobrecoste_medio_vs_libre_pct", datos["resumen"])
         self.assertIn("desglose_norma", por_tarea["auth-python"])
         self.assertIn("agentes", por_tarea["auth-python"]["desglose_norma"])
+        # B1 (solo núcleo) < B2 (+normas) < B3 (+verificación).
+        css = por_tarea["css"]
+        self.assertLess(css["tokens_b1"], css["tokens_b2"])
+        self.assertLess(css["tokens_b2"], css["tokens_b3"])
+        self.assertIn("sobrecoste_b1_medio_pct", datos["resumen"])
+        self.assertIn("sobrecoste_b3_medio_pct", datos["resumen"])
+
+
+class TestNivelSugerido(unittest.TestCase):
+    """El nivel de intervención lo calcula contexto según lo tocado."""
+
+    def test_minimo_critico_y_normal(self):
+        with _repo_tmp() as tmp:
+            root = Path(tmp)
+            (root / "estilos.css").write_text("a{}\n", encoding="utf-8")
+            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            self.assertEqual(evidencia["nivel_sugerido"], "minimo")
+            (root / "auth_token.py").write_text("# auth\n", encoding="utf-8")
+            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            self.assertEqual(evidencia["nivel_sugerido"], "critico")
+        with _repo_tmp() as tmp:
+            root = Path(tmp)
+            for i in range(5):
+                (root / f"mod{i}.py").write_text("# m\n", encoding="utf-8")
+            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            self.assertEqual(evidencia["nivel_sugerido"], "normal")
 
 
 class TestRunsExtra(unittest.TestCase):

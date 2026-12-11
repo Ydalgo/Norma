@@ -2,26 +2,32 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
 """Benchmark A/B/C determinista de eficiencia de interacción (sin modelos).
 
-Tres estrategias de lectura de instrucciones para una tarea, sobre el
-propio repositorio, contando bytes como tokens estimados (/4). En los
-tres brazos se cuentan también los ficheros de la tarea (hay que leerlos
-trabaje como trabaje el agente):
+Estrategias de lectura para una tarea, sobre el propio repositorio,
+contando bytes como tokens estimados (/4). En todas se cuentan los
+ficheros de la tarea (hay que leerlos trabaje como trabaje el agente):
 
 - A (base, leer todo): AGENTS.md + INDICE.md + todas las normas de
-  UNIVERSALES/ y PROCEDIMIENTOS/ + ficheros de la tarea.
+  UNIVERSALES/ y PROCEDIMIENTOS/.
 - B (NORMA): AGENTS.md + salida de `contexto` + solo las
-  `normas_relevantes` que emite para la tarea + ficheros de la tarea.
-  El INDICE no se carga: `contexto` ya indica qué normas aplican (solo se
-  consulta si el contexto no cubre la tarea). Los ADR se listan, no se leen.
-- C (sin guía): un prompt libre breve + ficheros de la tarea. Es la
-  alternativa real de quien no usa NORMA: cero lectura de normas.
+  `normas_relevantes` + verificación (salidas compactadas de `verificar`
+  y `auditar seguridad`). El INDICE no se carga: `contexto` ya indica qué
+  normas aplican. Los ADR se listan, no se leen.
+- C (sin guía): un prompt libre breve. Es la alternativa real de quien
+  no usa NORMA: cero lectura de normas.
 
-El benchmark muestra dos cosas a la vez: el ahorro de B frente a A y el
-**sobrecoste de B frente a C**. Ese sobrecoste es real y debe compensarse
-con resultados (errores evitados, retrabajo, seguridad, trazabilidad),
-que este benchmark offline no mide: para eso está el protocolo A/B con
-modelo real sobre la memoria de runs (ver docs/IDEAS/NORMA_MEMORIA.md).
-Sin llamadas a ningún modelo; reproducible offline.
+Y dentro de B, tres variantes para localizar dónde está el sobrecoste:
+
+- B1 (solo esencial): AGENTS + contexto, sin cargar documentación.
+- B2 (selectivo): B1 + normas relevantes de la tarea.
+- B3 (sistema completo): B2 + salidas de verificar/auditar.
+
+El benchmark muestra el ahorro de B frente a A, el sobrecoste de B
+frente a C, y el reparto por fuente (instrucciones, descubrimiento,
+documentación, verificación). No mide la ejecución de la tarea ni
+llamadas a modelos: el sobrecoste frente a C debe compensarse con
+resultados (errores evitados, retrabajo, seguridad), medibles en un
+A/B con modelo real sobre la memoria de runs. Sin llamadas a ningún
+modelo; reproducible offline.
 """
 
 import argparse
@@ -78,8 +84,10 @@ def main(argv=None) -> int:
     raiz = Path(args.raiz).resolve()
     sys.path.insert(0, str(raiz / "NORMA"))
     try:
+        from norma.analyzers.security import auditar_seguridad
         from norma.contexto import generar_contexto
-        from norma.core.output import emit
+        from norma.core.output import compactar, emit
+        from norma.verificar import verificar
     except ImportError as exc:
         print(f"no se pudo importar norma desde {raiz}: {exc}", file=sys.stderr)
         return 2
@@ -101,30 +109,46 @@ def main(argv=None) -> int:
             relevantes = evidencia.get("normas_relevantes", [])
             bytes_relevantes = sum(_tamano(raiz / rel) for rel in relevantes)
             bytes_contexto = len(emit(salida).encode("utf-8"))
-            bytes_norma = bytes_agentes + bytes_relevantes + bytes_contexto + bytes_tarea
+            bytes_ver = len(
+                emit(compactar(verificar(str(root_t)))).encode("utf-8")
+            ) + len(emit(compactar(auditar_seguridad(str(root_t)))).encode("utf-8"))
         finally:
             shutil.rmtree(root_t, ignore_errors=True)
+        bytes_b1 = bytes_agentes + bytes_contexto + bytes_tarea
+        bytes_b2 = bytes_b1 + bytes_relevantes
+        bytes_b3 = bytes_b2 + bytes_ver
         tokens_base = _tokens(bytes_naive + bytes_tarea)
-        tokens_norma = _tokens(bytes_norma)
+        tokens_b1 = _tokens(bytes_b1)
+        tokens_b2 = _tokens(bytes_b2)
+        tokens_b3 = _tokens(bytes_b3)
         tokens_libre = _tokens(len(prompt_libre.encode("utf-8")) + bytes_tarea)
-        ahorro_pct = round(100 * (1 - tokens_norma / tokens_base), 1) if tokens_base else 0.0
-        sobrecoste_pct = (
-            round(100 * (tokens_norma - tokens_libre) / tokens_libre, 1) if tokens_libre else 0.0
-        )
+
+        def _pct(base, valor):
+            return round(100 * (1 - valor / base), 1) if base else 0.0
+
+        def _sobre(libre, valor):
+            return round(100 * (valor - libre) / libre, 1) if libre else 0.0
+
         tareas.append(
             {
                 "tarea": nombre,
                 "ficheros": [rel for rel, _ in ficheros],
                 "normas_relevantes": relevantes,
                 "tokens_base": tokens_base,
-                "tokens_norma": tokens_norma,
+                "tokens_b1": tokens_b1,
+                "tokens_b2": tokens_b2,
+                "tokens_b3": tokens_b3,
+                "tokens_norma": tokens_b2,
                 "tokens_libre": tokens_libre,
-                "ahorro_vs_base_pct": ahorro_pct,
-                "sobrecoste_vs_libre_pct": sobrecoste_pct,
+                "ahorro_vs_base_pct": _pct(tokens_base, tokens_b2),
+                "sobrecoste_vs_libre_pct": _sobre(tokens_libre, tokens_b2),
+                "sobrecoste_b1_vs_libre_pct": _sobre(tokens_libre, tokens_b1),
+                "sobrecoste_b3_vs_libre_pct": _sobre(tokens_libre, tokens_b3),
                 "desglose_norma": {
                     "agentes": _tokens(bytes_agentes),
                     "relevantes": _tokens(bytes_relevantes),
                     "contexto": _tokens(bytes_contexto),
+                    "verificacion": _tokens(bytes_ver),
                     "tarea": _tokens(bytes_tarea),
                 },
             }
@@ -135,20 +159,21 @@ def main(argv=None) -> int:
 
     informe = {
         "metodologia": (
-            "tokens = bytes/4 (estimación). A: AGENTS+INDICE+todas las normas "
-            "UNIVERSALES/PROCEDIMIENTOS+ficheros de la tarea. B (NORMA): "
-            "AGENTS+salida de contexto (sin INDICE; contexto indica las normas) "
-            "+normas_relevantes+ficheros de la tarea. C (sin guía): prompt "
-            "libre+ficheros de la tarea. Solo lectura; sin ejecución de la "
-            "tarea ni llamadas a modelos. El sobrecoste de B frente a C debe "
-            "compensarse con resultados (errores, retrabajo, seguridad) que "
-            "este benchmark no mide."
+            "tokens = bytes/4 (estimación). A: AGENTS+INDICE+normas "
+            "UNIVERSALES/PROCEDIMIENTOS+ficheros de la tarea. B1: AGENTS+"
+            "contexto+tarea. B2: B1+normas_relevantes. B3: B2+salidas "
+            "compactadas de verificar/auditar seguridad. C (sin guía): "
+            "prompt libre+tarea. Solo lectura; sin ejecución de la tarea "
+            "ni llamadas a modelos. El sobrecoste frente a C debe "
+            "compensarse con resultados que este benchmark no mide."
         ),
         "raiz": str(raiz),
         "tareas": tareas,
         "resumen": {
             "ahorro_medio_pct": _media("ahorro_vs_base_pct"),
             "sobrecoste_medio_vs_libre_pct": _media("sobrecoste_vs_libre_pct"),
+            "sobrecoste_b1_medio_pct": _media("sobrecoste_b1_vs_libre_pct"),
+            "sobrecoste_b3_medio_pct": _media("sobrecoste_b3_vs_libre_pct"),
         },
     }
     texto = json.dumps(informe, ensure_ascii=False, indent=2)

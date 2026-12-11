@@ -129,6 +129,42 @@ def _normas_relevantes(root: Path, archivos) -> list:
     return sorted(encontradas)
 
 
+_CLAVES_CRITICAS = (
+    "cripto",
+    "crypto",
+    "pem",
+    "key",
+    "token",
+    "auth",
+    "secret",
+    "password",
+    "cert",
+    ".github/workflows",
+    "dockerfile",
+    ".sql",
+    "migra",
+)
+
+
+def _nivel_sugerido(archivos) -> str:
+    """Nivel de intervención según lo tocado (lo decide el código, no el modelo).
+
+    - critico: autenticación, criptografía, secretos, workflows, datos.
+    - normal: varios ficheros o varias áreas.
+    - minimo: cambios pequeños y localizados.
+    El nivel mínimo nunca desactiva protecciones universales (secretos, PQC, DCO).
+    """
+    rutas = [str(a).lower() for a in (archivos or [])]
+    if not rutas:
+        return "minimo"
+    if any(any(c in r for c in _CLAVES_CRITICAS) for r in rutas):
+        return "critico"
+    areas = {r.split("/")[0] for r in rutas}
+    if len(rutas) > 3 or len(areas) > 1:
+        return "normal"
+    return "minimo"
+
+
 def _decisiones(root: Path) -> list:
     """ADR del proyecto: decisiones ya tomadas que no deben re-debatirse."""
     carpeta = root / "docs" / "DECISIONES"
@@ -183,6 +219,7 @@ def generar_contexto(root: str = ".") -> dict:
                 "git": datos_git,
                 "normas_relevantes": _normas_relevantes(root, datos_git.get("archivos", [])),
                 "decisiones": _decisiones(root),
+                "nivel_sugerido": _nivel_sugerido(datos_git.get("archivos", [])),
             },
             ensure_ascii=False,
         ),

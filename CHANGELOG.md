@@ -179,6 +179,13 @@ y el proyecto usa versionado semantico.
   la adopción proporcional (estructura, nivel basica o solo núcleo) para
   proyectos pequeños queda documentada como decisión legítima en
   `docs/BENCHMARK_AB.md`. Suite ampliada a 75 pruebas.
+- Variantes B1/B2/B3 en el benchmark (solo esencial / +documentación /
+  +verificación) para localizar el sobrecoste por fuente, y niveles de
+  intervención mínimo/normal/crítico calculados por `contexto` según lo
+  tocado (el mínimo nunca desactiva secretos/PQC/DCO): B1 cuesta +46,1 %
+  de media frente a sin guía, B2 +111,7 % y B3 +125,6 % en lectura; la
+  verificación por código (≈210 tokens) es la fuente menor y el núcleo
+  AGENTS (578) domina en tareas pequeñas. Suite ampliada a 76 pruebas.
   Resultados y límites en `docs/BENCHMARK_AB.md`.
 - Ejecutor genérico de baterías por configuración: cualquier batería
   (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO, CUMPLIMIENTO o las SEC-*)

@@ -2,61 +2,98 @@
 
 ## Qué se mide (y qué no)
 
-Coste de **lectura** para una tarea, comparado entre tres estrategias, con
-el mismo conteo que declara `norma tokens` (tokens estimados = bytes/4).
-En los tres brazos se cuentan los ficheros de la tarea (hay que leerlos
-trabaje como trabaje el agente):
+Coste de **lectura** para una tarea, comparado entre estrategias, con el
+mismo conteo que declara `norma tokens` (tokens estimados = bytes/4).
+En todas se cuentan los ficheros de la tarea (hay que leerlos trabaje
+como trabaje el agente):
 
-- **A (leer todo):** `AGENTS.md` + `INDICE.md` + todas las normas de
-  `UNIVERSALES/` y `PROCEDIMIENTOS/` + ficheros de la tarea.
-- **B (NORMA):** `AGENTS.md` + salida de `contexto` (que ya indica las
-  normas; el INDICE no se carga) + solo las `normas_relevantes` + ficheros
-  de la tarea. Los ADR se listan, no se leen.
-- **C (sin guía):** un prompt libre breve + ficheros de la tarea. Es la
-  alternativa real de quien no usa NORMA: cero lectura de normas.
+- **A (leer todo):** `AGENTS.md` + `INDICE.md` + todas las normas.
+- **B (NORMA):** `AGENTS.md` + salida de `contexto` + normas relevantes
+  (+ verificación en B3). El INDICE no se carga: `contexto` ya indica
+  qué normas aplican.
+- **C (sin guía):** un prompt libre breve. La alternativa real de quien
+  no usa NORMA: cero lectura de normas.
 
-**No mide** la ejecución de la tarea ni las llamadas al modelo. Es un
-benchmark determinista y reproducible offline (`scripts/benchmark_ab.py`),
-sin llamadas a ningún modelo: lo decidible lo ejecuta el código.
+Dentro de B se distinguen tres variantes para localizar el sobrecoste:
+
+- **B1 (solo esencial):** AGENTS + contexto, sin cargar documentación.
+- **B2 (selectivo):** B1 + normas relevantes de la tarea.
+- **B3 (sistema completo):** B2 + salidas compactadas de `verificar` y
+  `auditar seguridad`.
+
+**No mide** la ejecución de la tarea ni las llamadas a modelos. Es un
+benchmark determinista y reproducible offline (`scripts/benchmark_ab.py`).
 
 ## Resultados (2026-12-11, sobre este repositorio)
 
 Script: `python scripts/benchmark_ab.py --salida benchmark_ab.json`
 
-| Tarea | A: leer todo | B: NORMA | C: sin guía | B vs A | B vs C |
+| Tarea | A: leer todo | B1: esencial | B2: selectivo | B3: completo | C: sin guía |
 |---|---|---|---|---|---|
-| css | 16124 | 3743 | 2680 | −76,8 % | **+39,7 %** |
-| auth-python | 17024 | 8612 | 3582 | −49,4 % | **+140,4 %** |
-| workflow | 14149 | 2153 | 703 | −84,8 % | **+206,3 %** |
-| documentacion | 15224 | 2485 | 1781 | −83,7 % | **+39,5 %** |
-| **Media** | | | | **−73,7 %** | **+106,5 %** |
+| css | 16195 | 3369 | 3823 | 4033 | 2680 |
+| auth-python | 17095 | 4300 | 8691 | 8902 | 3582 |
+| workflow | 14220 | 1406 | 2232 | 2444 | 703 |
+| documentacion | 15295 | 2468 | 2564 | 2775 | 1781 |
 
-Desglose del brazo B (tokens estimados): núcleo AGENTS fijo ≈ 507;
-salida de `contexto` ≈ 110–141; el resto son las normas relevantes
-(96 en documentación, 4.391 en auth-python, donde `seguridad.md` +
-`criptografia.md` + `identidad_y_acceso.md` pesan). Quitar el INDICE del
-brazo B bajó el sobrecoste medio frente a C del +173 % al +106,5 %.
+Sobrecoste medio frente a C (sin guía): **B1 +46,1 % · B2 +111,7 % ·
+B3 +125,6 %**. Ahorro medio de B2 frente a A (leer todo): **73,3 %**.
+
+### Dónde está el sobrecoste (desglose del brazo B)
+
+| Componente | Tokens estimados | Lectura |
+|---|---|---|
+| AGENTS (núcleo fijo) | 578 | Domina en tareas pequeñas (workflow: B1 ya es +100 % sobre C) |
+| Salida de `contexto` (descubrimiento) | 110–150 | Barata tras la carga selectiva |
+| Normas relevantes (documentación) | 96–4.391 | Domina en auth (seguridad+cripto+IAM son normas grandes) |
+| Verificación (salidas compactadas) | ≈ 210 | La menor de las fuentes: verificar por código es barato |
+
+De las cinco fuentes sospechadas, con datos: **instrucciones** (578 fijos)
+y **documentación** (relevantes, variable) dominan; **descubrimiento** ya
+es barato gracias a `contexto`; **verificación** ejecutada por código es
+la fuente menor. La **sobreingeniería** (hacer más de lo pedido por
+interpretar NORMA como obligación de mejorar todo) no la mide este
+benchmark offline: se combate con los niveles de intervención (abajo) y
+se mediría en el A/B con modelo real.
+
+## Niveles de intervención (mínimo / normal / crítico)
+
+`contexto` emite `nivel_sugerido` calculado por código según lo tocado
+ —el modelo no lo clasifica a ojo— y `AGENTS.md` manda respetarlo:
+
+- **Mínimo:** cambios pequeños y localizados. Solo normas relevantes +
+  verificar los cambios y los secretos tocados, sin auditorías generales
+  ni análisis de arquitectura innecesario.
+- **Normal:** cambios funcionales o de varios ficheros/áreas. Normas de
+  los componentes afectados + verificaciones pertinentes + efectos
+  secundarios.
+- **Crítico:** autenticación, criptografía, secretos, workflows, datos
+  o migraciones. Todas las normas pertinentes + evidencias reforzadas.
+
+El nivel mínimo nunca desactiva protecciones universales obligatorias
+(secretos, PQC, DCO): solo evita comprobaciones no aplicables.
 
 ## El brazo C y la decisión de adopción
 
 La comparación que importa para adoptar o no NORMA no es B frente a A,
 sino **B frente a C**: trabajar sin guía cuesta, en lectura, entre un
-40 % y un 206 % menos que con NORMA. Ese sobrecoste es real, y un
-usuario —también para un proyecto pequeño— está en su derecho de no
-adoptar la herramienta completa si la diferencia no le compensa. La
-adopción NORMA es proporcional por diseño: estructura y nivel `basica`
-sin verificaciones completas, o solo el núcleo, son adopciones
-legítimas y registrables; lo que no vale es declarar una conformidad
-que no se ha comprobado.
+26 % y un 100 % menos que el nivel esencial B1, y mucho menos que B3.
+Ese sobrecoste es real, y un usuario —también para un proyecto pequeño—
+está en su derecho de no adoptar la herramienta completa si la
+diferencia no le compensa. La adopción NORMA es proporcional por diseño:
+estructura y nivel `basica`, o solo el núcleo, son adopciones legítimas
+y registrables; lo que no vale es declarar una conformidad no comprobada.
 
 Ese sobrecoste solo se justifica si se compensa con resultados que este
-benchmark no mide: errores evitados y detectados por código, retrabajo y
-correcciones de menos, secretos no commitidos, decisiones no
+benchmark no mide: errores evitados y detectados por código, retrabajo
+y correcciones de menos, secretos no commitidos, decisiones no
 re-debatidas, seguridad verificable. Medir esa compensación es la otra
 mitad del experimento (A/B con modelo real, abajo), y sus métricas son
 igual de importantes que el tokens: éxito de la tarea, correcciones,
-llamadas, tiempo y coste total —incluidas las llamadas al modelo—. Un
-prompt más corto no garantiza un coste total menor si provoca más pasos
+llamadas, tiempo y coste total —incluidas las llamadas al modelo—,
+separando tokens de instrucciones, descubrimiento, implementación,
+verificación y corrección, y las equivalencias de resultado entre
+estrategias (¿cumple la solución? ¿es igual de segura?). Un prompt más
+corto no garantiza un menor coste total si provoca más pasos
 posteriores; y un coste menor no garantiza un resultado correcto.
 
 Orden de prioridades (no negociable): (1) hacer bien el trabajo,
@@ -66,18 +103,15 @@ tokens.
 
 ## A/B con modelo real (siguiente nivel)
 
-Con la memoria de runs (`.norma/runs.jsonl`: bytes de salida y tokens
-estimados por acción, más los campos opcionales de experimento que
-`registrar_run(..., extra=...)` acepta sin sobrescribir el núcleo:
-`modo_ejecucion`, `exito`, `correcciones`, `duracion_ms`,
-`tokens_entrada_modelo`, `tokens_salida_modelo`, `tokens_cache`,
-`llamadas`, `lecturas`), un harness externo —p. ej. GuarIdA— puede
-ejecutar las mismas tareas en modo B y en modo C (mismo modelo, misma
-configuración, misma caché) y publicar el coste **total**: tokens de
-entrada/salida (y de caché, si el proveedor los reporta), llamadas al
-modelo y a herramientas, lecturas, errores y correcciones, tiempo,
-éxito y coste económico. Indicador principal:
-`ahorro = 1 - tokens_NORMA / tokens_base`, leído siempre junto a la tasa
-de éxito: un ahorro con más fallos no es un ahorro, y un sobrecoste que
-compra éxito y seguridad puede ser la decisión correcta. Ambas evidencias
-se publican con la misma transparencia, también cuando favorecen a C.
+Con la memoria de runs (`.norma/runs.jsonl`), un harness externo —p. ej.
+GuarIdA— puede ejecutar las mismas tareas en modo B y en modo C (mismo
+modelo, misma configuración, misma caché) y publicar el coste **total**
+de la tarea: tokens de entrada/salida/caché del modelo, llamadas,
+lecturas, correcciones, duración, éxito y coste económico; más el
+desglose por fase (instrucciones, descubrimiento, implementación,
+verificación, corrección) cuando el proveedor lo permita. Los campos
+opcionales ya están previstos en el formato (`modo_ejecucion`, `exito`,
+`correcciones`, `tokens_*_modelo`, `llamadas`, `lecturas`,
+`duracion_ms`). Indicador principal (junto a la tasa de éxito):
+`ahorro = 1 - tokens_NORMA / tokens_base`. Ambas evidencias se publican
+con la misma transparencia, también cuando favorecen a C.

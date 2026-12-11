@@ -52,7 +52,10 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
   a cada línea los campos opcionales `modo_ejecucion`
   (`norma`|`sin-norma`), `exito`, `correcciones`, `duracion_ms`,
   `tokens_entrada_modelo`, `tokens_salida_modelo`, `tokens_cache`,
-  `llamadas` y `lecturas` siguiendo este mismo formato JSONL (con
+  `llamadas`, `lecturas` y, cuando el proveedor lo permita, el desglose
+  por fase (`tokens_instrucciones`, `tokens_descubrimiento`,
+  `tokens_implementacion`, `tokens_verificacion`, `tokens_correccion`),
+  siguiendo este mismo formato JSONL (con
   `registrar_run(..., extra=...)`, que nunca sobrescribe el núcleo). La
   publicación de un A/B real debe incluir el coste total con ejecución y
   llamadas al modelo: si NORMA sale más caro sin mejorar el resultado,

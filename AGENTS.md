@@ -19,6 +19,7 @@ Define el mandato de trabajo, las áreas de aplicación, la separación entre co
 ## 3. Consulta selectiva
 
 Ejecutar `norma contexto` y cargar solo sus `normas_relevantes` (y las `decisiones` aplicables). Consultar [`INDICE.md`](INDICE.md) solo si el contexto no cubre la tarea.
+- Nivel de intervención (`contexto.nivel_sugerido`, lo calcula el código): mínimo (solo relevantes + verificar cambios y secretos tocados), normal (verificaciones pertinentes), crítico (todas + evidencias). El mínimo nunca desactiva protecciones universales (secretos, PQC, DCO).
 
 - Arquitectura: cambios estructurales.
 - Seguridad: autenticación, permisos, datos y secretos.
