@@ -39,10 +39,12 @@ jobs:
         run: python -m compileall norma
 
       - name: Lint
-        working-directory: NORMA
         run: |
           python -m pip install ruff
-          ruff check norma tests
+          ruff check NORMA/norma NORMA/tests scripts
+
+      - name: Revisar tamaño de ficheros
+        run: python scripts/check_ficheros_grandes.py --advertencia 500 --error 1000
 
       - name: Ejecutar pruebas
         working-directory: NORMA

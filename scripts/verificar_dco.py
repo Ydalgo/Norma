@@ -8,7 +8,6 @@ import argparse
 import re
 import subprocess
 import sys
-from typing import List, Optional, Tuple
 
 FIRMA_DCO = re.compile(
     r"^Signed-off-by:\s+.+\s+<[^<>\s]+@[^<>\s]+>\s*$",
@@ -34,6 +33,7 @@ def _existe_commit(ref: str) -> bool:
         subprocess.run(
             ["git", "cat-file", "-e", f"{ref}^{{commit}}"],
             capture_output=True,
+            check=False,
         ).returncode
         == 0
     )
@@ -44,6 +44,7 @@ def _tiene_padre(ref: str) -> bool:
         subprocess.run(
             ["git", "rev-parse", "--verify", "--quiet", f"{ref}^"],
             capture_output=True,
+            check=False,
         ).returncode
         == 0
     )
@@ -57,7 +58,7 @@ def _rango(base: str, head: str) -> str:
     return head
 
 
-def _commits(rango: str) -> List[str]:
+def _commits(rango: str) -> list[str]:
     salida = _git("rev-list", "--no-merges", rango)
     return [linea.strip() for linea in salida.splitlines() if linea.strip()]
 
@@ -66,7 +67,7 @@ def _asunto(sha: str) -> str:
     return _git("log", "-1", "--format=%s", sha).strip()
 
 
-def verificar(base: str, head: str) -> Tuple[List[str], int]:
+def verificar(base: str, head: str) -> tuple[list[str], int]:
     commits = _commits(_rango(base, head))
     fallidos = [
         sha
@@ -76,7 +77,7 @@ def verificar(base: str, head: str) -> Tuple[List[str], int]:
     return fallidos, len(commits)
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="", help="Commit base del rango (exclusivo).")
     parser.add_argument("--head", default="HEAD", help="Commit final del rango (inclusivo).")

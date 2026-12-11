@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -666,6 +667,38 @@ class TestP3ListasSpdxMcpRenombrar(unittest.TestCase):
             datos2 = json.loads(salida2.getvalue())
             self.assertEqual(codigo2, 1)
             self.assertEqual(datos2["resumen"]["fallidos"], 1)
+
+
+class TestLimiteFicheros(unittest.TestCase):
+    """Script de ficheros grandes: error >1000 líneas, advertencia >500."""
+
+    def _script(self):
+        return Path(__file__).resolve().parents[2] / "scripts" / "check_ficheros_grandes.py"
+
+    def test_error_por_encima_de_1000(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "grande.py").write_text("x = 1\n" * 1001, encoding="utf-8")
+            out = subprocess.run(
+                [sys.executable, str(self._script()), "--raiz", tmp],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("ERROR", out.stdout)
+            self.assertIn("grande.py", out.stdout)
+
+    def test_advertencia_entre_500_y_1000_no_falla(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "mediano.py").write_text("x = 1\n" * 600, encoding="utf-8")
+            out = subprocess.run(
+                [sys.executable, str(self._script()), "--raiz", tmp],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(out.returncode, 0)
+            self.assertIn("ADVERTENCIA", out.stdout)
 
 
 if __name__ == "__main__":

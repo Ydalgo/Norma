@@ -144,6 +144,8 @@ y el proyecto usa versionado semantico.
   23 hallazgos) y acciones fijadas por SHA en el workflow propio y en la
   plantilla de `estructura`. Suite ampliada a 58 pruebas.
 
+- Norma de limite de ficheros: umbral de 500 lineas (advertencia) y 1000 lineas (error); script `scripts/check_ficheros_grandes.py` en CI; ADR asociada y norma de prevencion para nuevos proyectos; secciones de tecnologias y de colaboracion vibecoding en `CREDITS.md`.
+
 ### Cambiado
 
 - `INDICE.md`, `AGENTS.md`, `CHECKLIST.md`, `AREAS.md` y

@@ -17,6 +17,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - Datos: [UNIVERSALES/datos.md](UNIVERSALES/datos.md)
 - Documentacion: [UNIVERSALES/documentacion.md](UNIVERSALES/documentacion.md)
 - Pruebas: [UNIVERSALES/pruebas.md](UNIVERSALES/pruebas.md)
+- Tamaño de ficheros: [UNIVERSALES/ficheros_grandes.md](UNIVERSALES/ficheros_grandes.md)
 - Trazabilidad: [UNIVERSALES/trazabilidad.md](UNIVERSALES/trazabilidad.md)
 - Gobernanza: [UNIVERSALES/gobernanza.md](UNIVERSALES/gobernanza.md)
 - Cumplimiento: [UNIVERSALES/cumplimiento.md](UNIVERSALES/cumplimiento.md)

@@ -82,6 +82,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Perfiles de documentos obligatorios por nivel (`config.estructura.nivel`: `basica` 12 documentos, `completa` 21) aplicados por la auditoria documental y `documentar`, con modulo unico de configuración (`norma/core/config.py`) usado por licencias, estructura, adoptar, seguridad y personalizar.
 - [x] Lint con ruff en el CI propio (`ruff check norma tests` en verde) y pins por SHA de `actions/checkout`/`actions/setup-python` en el workflow propio y en la plantilla de `estructura`.
 - [x] `renombrar` completo: acepta ficheros y directorios, recodifica referencias en todo el proyecto y su CLI emite esquema v1 (`renombrado`) con exit code según las operaciones fallidas.
+- [x] Norma de límite de ficheros: umbral de 500 líneas (advertencia) y 1000 líneas (error); script `scripts/check_ficheros_grandes.py` en CI; ADR asociada y norma de prevención para nuevos proyectos (Fase 4).
 - [ ] Cobertura de pruebas del resto de acciones (p. ej. exit codes de extremo a extremo vía subprocess).
 
 ## 3. Estado actual
