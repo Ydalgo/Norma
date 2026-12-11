@@ -201,6 +201,9 @@ Las herramientas y modelos principales han sido:
 | **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
 | **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
 | **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
+| **ChatGPT (OpenAI)** | Revisión de seguridad y borrador del estándar NORMA-SEC-001 (ENS ALTO, offline, cripto híbrida/PQC). |
+| **Muse Ember 1.1** | Implementación P0–P3 de la auditoría completa, verificar real y consolidación NORMA-SEC-001 (2026-12-10/11). |
+| **Nemotron 3.5 Lighting** | Colaborador técnico en el flujo vibecoding del proyecto. |
 
 El diseño, las decisiones y la responsabilidad del proyecto corresponden a **Ydalgo**.
 Consulta [CREDITS.md](CREDITS.md) para el detalle.
