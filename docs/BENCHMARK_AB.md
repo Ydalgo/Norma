@@ -141,6 +141,61 @@ de tokens sea menor. Indicador complementario: coste de cumplimiento
 severidad —un crítico no se compensa con diez menores y ningún promedio
 sustituye a los bloqueos de seguridad—.
 
+## Experimento real (2026-12-11, en OpenCode con este modelo)
+
+80 ejecuciones: 4 tareas × 4 estrategias (sin-norma, B1, B2, B3) × 5
+repeticiones, subagentes independientes con contexto limpio, orden
+aleatorizado, repositorio restaurado por repetición y evaluación
+determinista por código (funcional y normativa por separado). Registros
+crudos en `docs/experimento-real-2026-12-11.jsonl`. Tokens de entrada:
+proxy por brazo (constantes del prompt enviado); tokens de salida:
+proxy por la respuesta final. No cuentan las lecturas internas del
+subagente (infraestima más a B2/B3, que leen normas con herramientas).
+
+Medianas de tokens procesados (entrada+salida) y éxito:
+
+| Tarea | C sin guía | B1 esencial | B2 selectivo | B3 completo | Éxito func./norm. |
+|---|---|---|---|---|---|
+| css | 155 | 910 | 945 | 1105 | 5/5 y 5/5 en los 4 brazos |
+| auth-python | 170 | 500 | 545 | 700 | 5/5 y 5/5 en los 4 brazos |
+| workflow | 165 | 515 | 540 | 675 | 5/5 y 5/5 en los 4 brazos |
+| documentacion | 155 | 920 | 950 | 1105 | 5/5 y 5/5 en los 4 brazos |
+
+Coste de cumplimiento (mediana total / 2 requisitos): sin guía 78–85;
+B1 250–460; B2 270–475; B3 338–552.
+
+### Clasificación por tarea
+
+- **Las cuatro tareas: sobrecoste injustificado *en este experimento*.**
+  Con este modelo y estas tareas simples (un fichero, prompts de auth y
+  workflow ya cargados de requisitos: «forma segura», «mínimo
+  privilegio»), ningún brazo NORMA mejoró un resultado que sin guía ya
+  fuera correcto, y costó entre 3× y 7× en tokens procesados.
+- No se observó *ahorro peligroso* (sin guía no falló nada), pero
+  tampoco era observable: las tareas no incluían trampas (un secreto,
+  una comparación insegura tentadora, un enlace ambiguo) donde la norma
+  pudiera marcar diferencia.
+
+### Limitaciones (declaradas, no escondidas)
+
+1. Mismo modelo en todos los brazos (socios del mismo sesgo); la
+   generalización a otros modelos es el experimento que falta.
+2. Tokens de entrada por constantes de brazo (AGENTS completo en
+   r1–r2; resumen de AGENTS en r3–r5 de auth/workflow, visible en los
+   rangos bimodales) y de salida por longitud de respuesta: proxies
+   declarados, no conteo del proveedor. Facturables/caché: no medidos.
+3. n=5 por celda: tasas 5/5 no distinguen fiabilidad del 99 % frente
+   al 70 %.
+4. Tareas simples de un fichero con el requisito normativo ya enunciado
+   en el prompt: el experimento v2 debe usar tareas ambiguas,
+   multifichero y con trampas, donde el valor de NORMA —si existe—
+   tenga oportunidad de aparecer.
+
+Conclusión provisional, no definitiva: en tareas triviales con un modelo
+que ya «sabe» la respuesta segura, NORMA no se paga. Donde puede pagarse
+es donde el modelo sin guía falla sin darse cuenta; eso es exactamente
+lo que el experimento v2 debe poner a prueba.
+
 Controles metodológicos obligatorios del experimento real:
 
 - **Orden aleatorizado e independiente:** nada de ejecutar primero un

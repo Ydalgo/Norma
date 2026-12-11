@@ -196,6 +196,14 @@ y el proyecto usa versionado semantico.
   intervenciones humanas). Las cifras históricas de la auditoría quedan
   identificadas como registro fechado; las vigentes, en BENCHMARK_AB.md.
   Suite ampliada a 80 pruebas.
+- Experimento real A/B/C ejecutado en OpenCode (80 ejecuciones: 4 tareas ×
+  sin-norma/B1/B2/B3 × 5 repeticiones, subagentes independientes, orden
+  aleatorizado, evaluación funcional y normativa por código): 100 % de
+  éxito en todos los brazos; NORMA cuesta 3–7× en tokens procesados sin
+  ganancia medible en estas tareas simples (sobrecoste injustificado ahí,
+  sin ahorro peligroso observado). Resultados, limitaciones y diseño del
+  experimento v2 en `docs/BENCHMARK_AB.md`; registros en
+  `docs/experimento-real-2026-12-11.jsonl`.
 - Protocolo del experimento A/B real instrumentado: recorder
   `scripts/registrar_experimento.py` (variante, orden, evaluaciones
   funcional y normativa independientes, requisitos superados/aplicables y
