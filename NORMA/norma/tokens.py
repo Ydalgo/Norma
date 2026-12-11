@@ -31,9 +31,11 @@ _EXT_TEXTO = {
 }
 
 _METODOLOGIA = (
-    "usados=estimacion len(salida)/4; base=bytes de texto del corpus "
-    "(contexto/verificacion: repo versionado; cambios: ficheros cambiados) "
-    "/4. Estimacion reproducible, no conteo del proveedor."
+    "usados=estimacion len(salida)/4 (tokens procesados); base=bytes de texto "
+    "del corpus (contexto/verificacion: repo versionado; cambios: ficheros "
+    "cambiados) /4. Facturables y cache: sin datos del proveedor en este "
+    "calculo (null); el coste marginal depende de la reutilizacion de cache. "
+    "Estimacion reproducible, no conteo del proveedor."
 )
 
 
@@ -135,6 +137,9 @@ def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
             {
                 "operacion": operacion,
                 "tokens_usados": tokens_usados,
+                "tokens_procesados": tokens_usados,
+                "tokens_facturables": None,
+                "tokens_cache": None,
                 "tokens_base": baseline,
                 "ahorro": ahorro,
                 "ahorro_pct": porcentaje,

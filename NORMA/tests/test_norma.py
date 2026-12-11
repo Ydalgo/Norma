@@ -18,7 +18,7 @@ from norma.analyzers.documentation import OBLIGATORIOS_BASICOS, auditar_document
 from norma.analyzers.security import auditar_seguridad
 from norma.cli import _codigo_salida
 from norma.cli import main as cli_main
-from norma.contexto import generar_contexto
+from norma.contexto import _nivel_sugerido, generar_contexto
 from norma.core.config import guardar_config, leer_config, nivel_estructura
 from norma.core.output import build_result, compactar, emit
 from norma.core.runs import registrar_run
@@ -864,6 +864,9 @@ class TestTokensRunsYContextoRelevante(unittest.TestCase):
             self.assertGreaterEqual(evidencia["tokens_base"], 1)
             self.assertIn("ahorro_pct", evidencia)
             self.assertIn("metodologia", evidencia)
+            self.assertEqual(evidencia["tokens_procesados"], evidencia["tokens_usados"])
+            self.assertIsNone(evidencia["tokens_facturables"])
+            self.assertIsNone(evidencia["tokens_cache"])
 
     def test_cli_registra_run(self):
         with _repo_tmp() as tmp:
@@ -952,6 +955,34 @@ class TestNivelSugerido(unittest.TestCase):
                 (root / f"mod{i}.py").write_text("# m\n", encoding="utf-8")
             evidencia = json.loads(generar_contexto(tmp)["evidencia"])
             self.assertEqual(evidencia["nivel_sugerido"], "normal")
+
+
+class TestNivelPrecision(unittest.TestCase):
+    """La clasificación usa tokens exactos: sin falsos positivos por subcadena
+    y conservadora ante la duda en los críticos (un falso negativo nunca
+    debe eludir una protección obligatoria)."""
+
+    def test_sin_falsos_positivos_por_subcadena(self):
+        self.assertEqual(_nivel_sugerido(["src/author.py"]), "minimo")
+        self.assertEqual(_nivel_sugerido(["src/keyboard.py"]), "minimo")
+        self.assertEqual(_nivel_sugerido(["src/monkey.py"]), "minimo")
+        with _repo_tmp() as tmp:
+            (Path(tmp) / "author.py").write_text("# a\n", encoding="utf-8")
+            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            self.assertNotIn("UNIVERSALES/criptografia.md", evidencia["normas_relevantes"])
+
+    def test_criticos_por_token_exacto(self):
+        for ruta in [
+            "tests/test_auth.py",
+            "docs/auth-guia.md",
+            "db/schema.sql",
+            "Dockerfile",
+            "migraciones/0001_init.py",
+            "src/auth_token.py",
+            ".github/workflows/ci.yml",
+        ]:
+            with self.subTest(ruta=ruta):
+                self.assertEqual(_nivel_sugerido([ruta]), "critico")
 
 
 class TestRunsExtra(unittest.TestCase):

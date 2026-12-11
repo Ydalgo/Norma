@@ -30,20 +30,26 @@ Script: `python scripts/benchmark_ab.py --salida benchmark_ab.json`
 
 | Tarea | A: leer todo | B1: esencial | B2: selectivo | B3: completo | C: sin guía |
 |---|---|---|---|---|---|
-| css | 16195 | 3369 | 3823 | 4033 | 2680 |
-| auth-python | 17095 | 4300 | 8691 | 8902 | 3582 |
-| workflow | 14220 | 1406 | 2232 | 2444 | 703 |
-| documentacion | 15295 | 2468 | 2564 | 2775 | 1781 |
+| css | 16249 | 3423 | 3876 | 4087 | 2680 |
+| auth-python | 17149 | 4353 | 8745 | 8955 | 3582 |
+| workflow | 14274 | 1459 | 2286 | 2497 | 703 |
+| documentacion | 15349 | 2521 | 2617 | 2828 | 1781 |
 
-Sobrecoste medio frente a C (sin guía): **B1 +46,1 % · B2 +111,7 % ·
-B3 +125,6 %**. Ahorro medio de B2 frente a A (leer todo): **73,3 %**.
+Sobrecoste medio frente a C (sin guía): **B1 +49,5 % · B2 +115,2 % ·
+B3 +129,1 %**. Ahorro medio de B2 frente a A (leer todo): **73,0 %**.
+
+Nota sobre los 631 tokens del núcleo: son tokens **procesados** de lectura
+estimada. El coste **facturable** marginal depende de la reutilización de
+caché del proveedor (el núcleo es estable entre tareas y por tanto
+cacheable); por eso `norma tokens` separa procesados de
+facturables/caché (sin datos del proveedor: `null`).
 
 ### Dónde está el sobrecoste (desglose del brazo B)
 
 | Componente | Tokens estimados | Lectura |
 |---|---|---|
-| AGENTS (núcleo fijo) | 578 | Domina en tareas pequeñas (workflow: B1 ya es +100 % sobre C) |
-| Salida de `contexto` (descubrimiento) | 110–150 | Barata tras la carga selectiva |
+| AGENTS (núcleo fijo) | 631 | Domina en tareas pequeñas (workflow: B1 ya es +107 % sobre C) |
+| Salida de `contexto` (descubrimiento) | 117–149 | Barata tras la carga selectiva |
 | Normas relevantes (documentación) | 96–4.391 | Domina en auth (seguridad+cripto+IAM son normas grandes) |
 | Verificación (salidas compactadas) | ≈ 210 | La menor de las fuentes: verificar por código es barato |
 
@@ -76,7 +82,7 @@ El nivel mínimo nunca desactiva protecciones universales obligatorias
 
 La comparación que importa para adoptar o no NORMA no es B frente a A,
 sino **B frente a C**: trabajar sin guía cuesta, en lectura, entre un
-26 % y un 100 % menos que el nivel esencial B1, y mucho menos que B3.
+22 % y un 108 % menos que el nivel esencial B1, y mucho menos que B3.
 Ese sobrecoste es real, y un usuario —también para un proyecto pequeño—
 está en su derecho de no adoptar la herramienta completa si la
 diferencia no le compensa. La adopción NORMA es proporcional por diseño:
@@ -105,7 +111,8 @@ tokens.
 
 Con la memoria de runs (`.norma/runs.jsonl`), un harness externo —p. ej.
 GuarIdA— puede ejecutar las mismas tareas en modo B y en modo C (mismo
-modelo, misma configuración, misma caché) y publicar el coste **total**
+modelo, misma configuración, misma caché; al menos 5 repeticiones por
+variante y tarea, reportando mediana y dispersión) y publicar el coste **total**
 de la tarea: tokens de entrada/salida/caché del modelo, llamadas,
 lecturas, correcciones, duración, éxito y coste económico; más el
 desglose por fase (instrucciones, descubrimiento, implementación,
@@ -114,4 +121,10 @@ opcionales ya están previstos en el formato (`modo_ejecucion`, `exito`,
 `correcciones`, `tokens_*_modelo`, `llamadas`, `lecturas`,
 `duracion_ms`). Indicador principal (junto a la tasa de éxito):
 `ahorro = 1 - tokens_NORMA / tokens_base`. Ambas evidencias se publican
-con la misma transparencia, también cuando favorecen a C.
+con la misma transparencia, también cuando favorecen a C. El indicador
+que resume el experimento es la eficiencia ajustada por calidad,
+`E = Q / C` (Q = puntuación de calidad y cumplimiento de la tarea;
+C = coste total con llamadas al modelo y herramientas): permite
+distinguir la ejecución sin guía barata pero insegura, la ejecución con
+NORMA más cara pero correcta, y el verdadero desperdicio —pagar más sin
+mejorar nada—.

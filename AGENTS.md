@@ -20,6 +20,7 @@ Define el mandato de trabajo, las áreas de aplicación, la separación entre co
 
 Ejecutar `norma contexto` y cargar solo sus `normas_relevantes` (y las `decisiones` aplicables). Consultar [`INDICE.md`](INDICE.md) solo si el contexto no cubre la tarea.
 - Nivel de intervención (`contexto.nivel_sugerido`, lo calcula el código): mínimo (solo relevantes + verificar cambios y secretos tocados), normal (verificaciones pertinentes), crítico (todas + evidencias). El mínimo nunca desactiva protecciones universales (secretos, PQC, DCO).
+- Dos objetivos, en este orden: NORMA como estándar de calidad garantiza el cumplimiento aplicable aunque cueste tokens; NORMA como asistencia al agente minimiza ese consumo. El segundo nunca debilita al primero.
 
 - Arquitectura: cambios estructurales.
 - Seguridad: autenticación, permisos, datos y secretos.

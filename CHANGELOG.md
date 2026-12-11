@@ -179,6 +179,14 @@ y el proyecto usa versionado semantico.
   la adopción proporcional (estructura, nivel basica o solo núcleo) para
   proyectos pequeños queda documentada como decisión legítima en
   `docs/BENCHMARK_AB.md`. Suite ampliada a 75 pruebas.
+- Precisión de la clasificación contextual: el nivel sugerido y las normas
+  relevantes se determinan por tokens exactos de ruta (`author` ya no es
+  `auth`; `monkey`/`keyboard` ya no son `key`), conservadora ante la duda
+  (un falso positivo solo eleva la revisión; nunca un falso negativo elude
+  una protección). `norma tokens` separa tokens procesados de facturables y
+  de caché (sin datos del proveedor: `null`), y el protocolo A/B real queda
+  fijado con ≥5 repeticiones, mediana/dispersión e indicador E=Q/C.
+  Suite ampliada a 77 pruebas.
 - Variantes B1/B2/B3 en el benchmark (solo esencial / +documentación /
   +verificación) para localizar el sobrecoste por fuente, y niveles de
   intervención mínimo/normal/crítico calculados por `contexto` según lo

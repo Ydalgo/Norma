@@ -43,7 +43,7 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
 
 ## Protocolo A/B de eficiencia
 
-- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara tres brazos —A: leer toda la normativa; B: NORMA selectiva (AGENTS + contexto, sin INDICE); C: sin guía (prompt libre)—, con el mismo conteo que `norma tokens` y los ficheros de la tarea en los tres brazos. Resultados en `docs/BENCHMARK_AB.md` (B ahorra 73,7 % frente a A y cuesta +106,5 % de lectura frente a C); paso propio en CI (`benchmark_ab.json`).
+- Nivel determinista ( implementado ): `scripts/benchmark_ab.py` compara tres brazos —A: leer toda la normativa; B: NORMA selectiva (AGENTS + contexto, sin INDICE); C: sin guía (prompt libre)—, con el mismo conteo que `norma tokens` y los ficheros de la tarea en los tres brazos. Resultados en `docs/BENCHMARK_AB.md` (B ahorra 73,0 % frente a A y cuesta +115,2 % de lectura frente a C); paso propio en CI (`benchmark_ab.json`).
 - Nivel con modelo real: ejecutar las mismas tareas con y sin NORMA
   (mismo modelo, configuración y caché) y comparar sobre el consumo total
   (`ahorro = 1 - tokens_NORMA/tokens_base`), llamadas, lecturas, errores,
@@ -60,7 +60,12 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
   publicación de un A/B real debe incluir el coste total con ejecución y
   llamadas al modelo: si NORMA sale más caro sin mejorar el resultado,
   no adoptarla —o adoptar proporcionalmente (estructura, nivel basica,
-  solo núcleo)— es una decisión legítima y registrable.
+  solo núcleo)— es una decisión legítima y registrable. Diseño del
+  experimento: mismas tareas, modelo, temperatura, herramientas y permisos
+  en cada brazo (`sin-norma`, B1, B2, B3), al menos 5 repeticiones por
+  variante y tarea con mediana y dispersión, evaluación funcional/
+  calidad/seguridad, y coste total (tokens de entrada/salida/caché,
+  llamadas y tiempo). Indicador: `E = Q/C` (calidad por coste).
 
 ## Documentos relacionados
 

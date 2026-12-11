@@ -4,6 +4,8 @@
 """Generador de contexto del proyecto para DevTools."""
 
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 from .core.config import leer_config
@@ -88,10 +90,46 @@ def _git(root: Path):
     }
 
 
+def _tokens_ruta(ruta: str) -> list:
+    """Tokens de una ruta por fronteras no alfanuméricas, sin acentos."""
+    plano = "".join(
+        c for c in unicodedata.normalize("NFKD", ruta.lower()) if not unicodedata.combining(c)
+    )
+    return [t for t in re.split(r"[^a-z0-9]+", plano) if t]
+
+
+def _coincide(ruta: str, claves) -> bool:
+    """Coincidencia precisa: extensión al final, palabra exacta por token o ruta compuesta.
+
+    Nunca subcadenas dentro de una palabra: `author` no es `auth` y
+    `monkey` no es `key`. Ante la duda, un falso positivo solo eleva el
+    nivel de revisión; un falso negativo no debe eludir protecciones.
+    """
+    p = ruta.lower()
+    tokens = set(_tokens_ruta(ruta))
+    for clave in claves:
+        c = clave.lower()
+        if "/" in c:
+            if c in p:
+                return True
+        elif c.startswith("."):
+            if p.endswith(c):
+                return True
+        elif c in tokens:
+            return True
+    return False
+
+
 _REGLAS_NORMAS = [
     ((".py",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md"]),
     (
-        ("cripto", "crypto", "pem", "key", "token", "auth", "secret", "password", "cert"),
+        (
+            "criptografia", "criptografico", "cripto", "crypto", "cryptography",
+            "pem", "key", "keys", "token", "tokens", "auth", "autenticacion",
+            "secret", "secreto", "secrets", "password", "passwd", "cert",
+            "certificado", "certificates", "credential", "credentials",
+            "credencial", "credenciales", "session", "sesion",
+        ),
         ["UNIVERSALES/criptografia.md", "UNIVERSALES/seguridad.md", "UNIVERSALES/identidad_y_acceso.md"],
     ),
     ((".md",), ["UNIVERSALES/documentacion.md"]),
@@ -120,9 +158,8 @@ def _normas_relevantes(root: Path, archivos) -> list:
                 reglas.append(((item["patron"].lower(),), [str(n) for n in item["normas"]]))
     encontradas = set()
     for ruta in archivos or []:
-        p = str(ruta).lower()
         for claves, normas in reglas:
-            if any(c in p for c in claves):
+            if _coincide(str(ruta), claves):
                 encontradas.update(normas)
     if not encontradas:
         encontradas = {"UNIVERSALES/arquitectura.md", "UNIVERSALES/seguridad.md"}
@@ -130,19 +167,39 @@ def _normas_relevantes(root: Path, archivos) -> list:
 
 
 _CLAVES_CRITICAS = (
+    "criptografia",
+    "criptografico",
     "cripto",
     "crypto",
+    "cryptography",
     "pem",
     "key",
+    "keys",
     "token",
+    "tokens",
     "auth",
+    "autenticacion",
     "secret",
+    "secreto",
+    "secrets",
     "password",
+    "passwd",
     "cert",
+    "certificado",
+    "certificates",
+    "credential",
+    "credentials",
+    "credencial",
+    "credenciales",
+    "session",
+    "sesion",
     ".github/workflows",
     "dockerfile",
     ".sql",
-    "migra",
+    "migracion",
+    "migraciones",
+    "migration",
+    "migrations",
 )
 
 
@@ -153,13 +210,15 @@ def _nivel_sugerido(archivos) -> str:
     - normal: varios ficheros o varias áreas.
     - minimo: cambios pequeños y localizados.
     El nivel mínimo nunca desactiva protecciones universales (secretos, PQC, DCO).
+    La coincidencia es por token de ruta exacto (ver `_coincide`): un falso
+    positivo solo eleva la revisión; ante la duda se clasifica hacia arriba.
     """
-    rutas = [str(a).lower() for a in (archivos or [])]
+    rutas = [str(a) for a in (archivos or [])]
     if not rutas:
         return "minimo"
-    if any(any(c in r for c in _CLAVES_CRITICAS) for r in rutas):
+    if any(_coincide(r, _CLAVES_CRITICAS) for r in rutas):
         return "critico"
-    areas = {r.split("/")[0] for r in rutas}
+    areas = {r.replace("\\", "/").split("/")[0] for r in rutas}
     if len(rutas) > 3 or len(areas) > 1:
         return "normal"
     return "minimo"
