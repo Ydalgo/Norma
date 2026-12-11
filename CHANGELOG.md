@@ -187,6 +187,13 @@ y el proyecto usa versionado semantico.
   de caché (sin datos del proveedor: `null`), y el protocolo A/B real queda
   fijado con ≥5 repeticiones, mediana/dispersión e indicador E=Q/C.
   Suite ampliada a 77 pruebas.
+- Protocolo del experimento A/B real instrumentado: recorder
+  `scripts/registrar_experimento.py` (variante, orden, evaluaciones
+  funcional y normativa independientes, requisitos superados/aplicables y
+  coste real del modelo) sobre la memoria de runs, con controles
+  metodológicos (orden aleatorizado, repos restaurados, ≥5 repeticiones
+  con mediana/dispersión), coste de cumplimiento complementario y
+  clasificación por tarea. Suite ampliada a 78 pruebas.
 - Variantes B1/B2/B3 en el benchmark (solo esencial / +documentación /
   +verificación) para localizar el sobrecoste por fuente, y niveles de
   intervención mínimo/normal/crítico calculados por `contexto` según lo

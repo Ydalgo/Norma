@@ -67,6 +67,18 @@ Disenar el registro de ejecuciones para dejar memoria de prompts, acciones y res
   calidad/seguridad, y coste total (tokens de entrada/salida/caché,
   llamadas y tiempo). Indicador: `E = Q/C` (calidad por coste).
 
+  Controles metodológicos: orden de variantes aleatorizado y ejecuciones
+  independientes con el repositorio restaurado al mismo estado inicial en
+  cada repetición (caché, contexto previo y familiaridad sesgan si no);
+  evaluación funcional y evaluación normativa separadas, con la misma
+  rúbrica para todos los brazos e independientes de la estrategia (NORMA
+  no se autoevalúa). Indicador complementario: coste de cumplimiento
+  `C = coste total / requisitos aplicables superados`, ponderado por
+  severidad —un crítico no se compensa con menores y nunca sustituye a
+  los bloqueos de seguridad—. Al publicar, cada tarea se clasifica como
+  ahorro real, sobrecoste justificado, sobrecoste injustificado o ahorro
+  peligroso. Registro de repeticiones: `scripts/registrar_experimento.py`.
+
 ## Documentos relacionados
 
 - [../../SIVP.md](../../SIVP.md)

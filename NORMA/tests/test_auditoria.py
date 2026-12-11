@@ -781,4 +781,48 @@ class TestRunsExtra(unittest.TestCase):
             self.assertEqual(entrada["tokens_entrada_modelo"], 1234)
             self.assertEqual(entrada["correcciones"], 1)
 
+    def test_registrar_experimento_script(self):
+        script = Path(__file__).resolve().parents[2] / "scripts" / "registrar_experimento.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--raiz",
+                    tmp,
+                    "--variante",
+                    "sin-norma",
+                    "--tarea",
+                    "workflow",
+                    "--repeticion",
+                    "2",
+                    "--orden",
+                    "3",
+                    "--exito-funcional",
+                    "true",
+                    "--exito-normativo",
+                    "false",
+                    "--requisitos-superados",
+                    "3",
+                    "--requisitos-aplicables",
+                    "10",
+                    "--tokens-entrada-modelo",
+                    "9000",
+                    "--llamadas",
+                    "4",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(out.returncode, 0, out.stderr)
+            datos = json.loads(out.stdout)
+            self.assertEqual(datos["modo_ejecucion"], "sin-norma")
+            self.assertEqual(datos["variante"], "sin-norma")
+            self.assertFalse(datos["exito_normativo"])
+            self.assertEqual(datos["tokens_entrada_modelo"], 9000)
+            linea = json.loads((Path(tmp) / ".norma" / "runs.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(linea["tipo"], "pruebas")
+            self.assertEqual(linea["orden"], 3)
+
 

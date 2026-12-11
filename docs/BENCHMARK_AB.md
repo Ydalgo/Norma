@@ -128,3 +128,29 @@ C = coste total con llamadas al modelo y herramientas): permite
 distinguir la ejecución sin guía barata pero insegura, la ejecución con
 NORMA más cara pero correcta, y el verdadero desperdicio —pagar más sin
 mejorar nada—.
+
+Controles metodológicos obligatorios del experimento real:
+
+- **Orden aleatorizado e independiente:** nada de ejecutar primero un
+  brazo y luego otro (caché del proveedor, contexto previo, familiaridad
+  con la tarea ya ejecutada). Cada repetición parte de un repositorio
+  restaurado al mismo estado inicial y registra su `orden`.
+- **Dos evaluaciones separadas e independientes de la estrategia:**
+  funcional (¿la tarea está resuelta?) y normativa (¿se cumplen los
+  requisitos aplicables?), con la misma rúbrica en todos los brazos.
+  NORMA no se otorga ventaja evaluándose a sí misma.
+- **Coste de cumplimiento** como indicador complementario:
+  `C_cumplimiento = coste total / requisitos aplicables superados`.
+  Los requisitos no pesan igual: una vulnerabilidad crítica no se
+  compensa con diez comprobaciones menores, y ningún promedio sustituye
+  a los bloqueos de seguridad (un crítico sin resolver bloquea).
+- **Clasificación por tarea** al publicar: *ahorro real* (cuesta menos
+  y mantiene la calidad), *sobrecoste justificado* (cuesta más pero
+  mejora significativamente el resultado), *sobrecoste injustificado*
+  (cuesta más sin mejora demostrable) y *ahorro peligroso* (consume
+  menos porque omite controles importantes). Esa clasificación —no el
+  benchmark determinista— decidirá qué compactar después.
+
+El registro de cada repetición se hace con
+`scripts/registrar_experimento.py` (campos de coste real del modelo
+incluidos), nunca transcrito a mano.
