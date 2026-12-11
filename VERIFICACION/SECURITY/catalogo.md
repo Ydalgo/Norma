@@ -6,6 +6,10 @@ verificación actual y su estado de automatización. Principio: lo ejecutable
 lo ejecuta el código (`norma auditar seguridad`, `norma verificar`, CI);
 el modelo no interpreta resultados.
 
+Las baterías SIVP se ejecutan con el ejecutor genérico cuando declaran
+comandos en `.norma/config.json` (`baterias.<NOMBRE>.comandos`); sin
+declaración quedan como no implementadas, nunca como superadas.
+
 Resultados posibles por control: SUPERADO · FALLIDO · ADVERTENCIA ·
 NO APLICABLE (justificado) · NO VERIFICABLE (nunca cuenta como superado).
 

@@ -65,7 +65,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [ ] Validar el flujo completo en un proyecto real y registrar las evidencias.
 
 ### Fase 4 - Consolidacion
-- [ ] Completar las baterias restantes del SIVP (`DATOS`, `DESPLIEGUE`, `INTEGRACION`, `RENDIMIENTO`, `CUMPLIMIENTO`): hoy se reportan como no implementadas; `COMPLETAS`/`PUBLICACION` ya fusionan verificar + documentacion + seguridad.
+- [x] Ejecutor generico de baterias por configuracion: `DATOS`, `DESPLIEGUE`, `INTEGRACION`, `RENDIMIENTO` y `CUMPLIMIENTO` (y cualquier bateria SEC-*) ejecutan los comandos declarados en `baterias.<NOMBRE>.comandos` de `.norma/config.json` sin shell, sumados al resultado; sin declaracion se reportan como no implementadas. `COMPLETAS`/`PUBLICACION` fusionan verificar + documentacion + seguridad.
 - [x] Convertir `verificar` en una verificacion real ejecutada por codigo: ademas del analisis de cambios, ejecuta los comandos de `verificar.comandos` de `.norma/config.json` (sin shell, con timeout) y los incorpora a `resumen`/`evidencia`; sin configuracion conserva el comportamiento anterior.
 - [ ] Completar `generar documento` y `documentar` con plantillas reales y uso del contexto.
 - [ ] Mejorar `diagnostico`: agrupacion de stack traces y analisis de multiples logs.

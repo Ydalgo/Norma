@@ -19,11 +19,10 @@ Configuración:
 """
 
 import json
-import subprocess
-import time
 from pathlib import Path
 
 from .analyzers.changes import analyze
+from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
 from .core.output import build_result
 
@@ -62,13 +61,7 @@ def verificar(repo: str = ".") -> dict:
     if not isinstance(cfg, dict):
         cfg = {}
     comandos_cfg = cfg.get("comandos")
-    timeout_cfg = cfg.get("timeout")
-    limite = (
-        timeout_cfg
-        if isinstance(timeout_cfg, int) and not isinstance(timeout_cfg, bool) and timeout_cfg > 0
-        else 120
-    )
-    limite = min(limite, 600)
+    limite = limite_timeout(cfg.get("timeout"))
 
     incidencias = list(analisis["incidencias"])
     ejecutados: list = []
@@ -76,69 +69,19 @@ def verificar(repo: str = ".") -> dict:
     superados_extra = 0
 
     if isinstance(comandos_cfg, list):
-        for cmd in comandos_cfg:
-            if not (
-                isinstance(cmd, list)
-                and cmd
-                and all(isinstance(p, str) and p for p in cmd)
-            ):
-                fallos_extra += 1
-                incidencias.append(
-                    _incidencia(
-                        "VER-002",
-                        "verificar.comandos",
-                        "comando invalido en la configuracion (debe ser una lista de textos no vacios)",
-                    )
-                )
-                ejecutados.append(
-                    {"comando": cmd if isinstance(cmd, list) else str(cmd), "exit": None, "timeout": False, "duracion_ms": 0}
-                )
-                continue
-            referencia = " ".join(cmd)[:120]
-            t0 = time.monotonic()
-            try:
-                proc = subprocess.run(
-                    cmd,
-                    cwd=str(root),
-                    capture_output=True,
-                    text=True,
-                    timeout=limite,
-                    check=False,
-                )
-                duracion = int((time.monotonic() - t0) * 1000)
-                ejecutados.append(
-                    {
-                        "comando": cmd,
-                        "exit": proc.returncode,
-                        "timeout": False,
-                        "duracion_ms": duracion,
-                        "stdout": (proc.stdout or "")[-500:],
-                        "stderr": (proc.stderr or "")[-500:],
-                    }
-                )
-                if proc.returncode == 0:
-                    superados_extra += 1
-                else:
-                    fallos_extra += 1
-                    incidencias.append(
-                        _incidencia("VER-005", referencia, f"comando fallo con exit {proc.returncode}")
-                    )
-            except subprocess.TimeoutExpired:
-                duracion = int((time.monotonic() - t0) * 1000)
-                fallos_extra += 1
-                incidencias.append(_incidencia("VER-003", referencia, f"timeout tras {limite}s"))
-                ejecutados.append(
-                    {"comando": cmd, "exit": None, "timeout": True, "duracion_ms": duracion}
-                )
-            except OSError as exc:
-                duracion = int((time.monotonic() - t0) * 1000)
-                fallos_extra += 1
-                incidencias.append(
-                    _incidencia("VER-004", referencia, f"ejecutable no encontrado o no ejecutable: {exc}")
-                )
-                ejecutados.append(
-                    {"comando": cmd, "exit": None, "timeout": False, "duracion_ms": duracion, "error": str(exc)}
-                )
+        ejecutados, inc_cmd, fallos_extra, superados_extra = ejecutar_comandos(
+            comandos_cfg,
+            root,
+            limite,
+            codigos={
+                "invalido": "VER-002",
+                "timeout": "VER-003",
+                "noejecutable": "VER-004",
+                "fallo": "VER-005",
+            },
+            tipo_incidencia=TIPO,
+        )
+        incidencias.extend(inc_cmd)
 
     resumen_base = analisis["resumen"]
     resumen = {

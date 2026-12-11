@@ -148,6 +148,12 @@ y el proyecto usa versionado semantico.
 - Créditos actualizados: incorporados **ChatGPT**, **Muse Ember 1.1** y
   **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** como colaboradores técnicos en `CREDITS.md` y en
   la sección de créditos del `README.md`.
+- Ejecutor genérico de baterías por configuración: cualquier batería
+  (DATOS, DESPLIEGUE, INTEGRACION, RENDIMIENTO, CUMPLIMIENTO o las SEC-*)
+  puede declarar comandos en `baterias.<NOMBRE>.comandos` de
+  `.norma/config.json` y el código los ejecuta sin shell, los cuenta y los
+  clasifica (BAT-011..014), sumándolos a los checks internos si los hay.
+  Suite ampliada a 70 pruebas.
 - NORMA-SEC-001 Fase 1 (consolidación normativa de seguridad): puerta de
   entrada en `UNIVERSALES/seguridad.md` y `criptografia.md` corregida
   (política de protección completa en vez de PQC universal, HSM/KMS según

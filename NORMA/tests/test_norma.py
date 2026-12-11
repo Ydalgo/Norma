@@ -803,5 +803,52 @@ class TestVerificarReal(unittest.TestCase):
             self.assertIn("no implementada", r["incidencias"][0]["detalle"])
 
 
+class TestBateriasPorConfiguracion(unittest.TestCase):
+    """El ejecutor genérico corre los comandos declarados por batería en config."""
+
+    def _config_baterias(self, root: Path, baterias_cfg):
+        capa = root / ".norma"
+        capa.mkdir(parents=True, exist_ok=True)
+        (capa / "config.json").write_text(json.dumps({"baterias": baterias_cfg}), encoding="utf-8")
+
+    def test_datos_con_comandos_ok(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._config_baterias(
+                Path(tmp),
+                {"DATOS": {"comandos": [[sys.executable, "-c", "print('datos ok')"]]}},
+            )
+            r = ejecutar_bateria("DATOS", tmp)
+            self.assertEqual(r["tipo"], "pruebas")
+            self.assertEqual(r["estado"], "ok")
+            self.assertEqual(r["resumen"]["verificados"], 1)
+            self.assertEqual(r["resumen"]["superados"], 1)
+            self.assertEqual(r["resumen"]["fallidos"], 0)
+            evidencia = json.loads(r["evidencia"])
+            self.assertEqual(evidencia["comandos"][0]["exit"], 0)
+
+    def test_datos_comando_invalido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._config_baterias(Path(tmp), {"DATOS": {"comandos": ["no-lista"]}})
+            r = ejecutar_bateria("DATOS", tmp)
+            self.assertEqual(r["estado"], "incidencias")
+            self.assertEqual(r["resumen"]["fallidos"], 1)
+            self.assertEqual(r["incidencias"][0]["identificador"], "BAT-011")
+
+    def test_config_suma_a_completas(self):
+        with _repo_tmp() as tmp:
+            self._config_baterias(
+                Path(tmp),
+                {"COMPLETAS": {"comandos": [[sys.executable, "-c", "pass"]]}},
+            )
+            r = ejecutar_bateria("COMPLETAS", tmp)
+            self.assertEqual(r["tipo"], "pruebas")
+            # 25 de los checks + 1 comando + 1 cambio (el propio config.json nuevo).
+            self.assertEqual(r["resumen"]["verificados"], 27)
+            self.assertEqual(r["resumen"]["fallidos"], 20)
+            evidencia = json.loads(r["evidencia"])
+            self.assertEqual(len(evidencia["checks"]), 3)
+            self.assertEqual(len(evidencia["comandos"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

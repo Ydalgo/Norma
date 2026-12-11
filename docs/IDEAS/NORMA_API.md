@@ -67,6 +67,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 - Modo por defecto `vibecoding`: si una salida supera 20 incidencias, se emiten las 20 primeras y la `evidencia` incluye `resumen_compacto` (total, mostradas y grupos por detalle normalizado con cantidades y ejemplos); `tipo`, `estado` y `resumen` no cambian. `--modo governance` emite la lista completa. El servidor MCP aplica siempre la compactacion `vibecoding`.
 - La auditoria documental aplica el perfil segun `estructura.nivel` en `.norma/config.json`: `basica` exige 12 documentos obligatorios; `completa` (o ausente/desconocido) exige los 21.
 - `verificar` ejecuta los comandos de `verificar.comandos` en `.norma/config.json` (listas de argumentos sin shell; `verificar.timeout` en segundos, defecto 120, maximo 600) desde el repo y los incorpora al resumen y a la evidencia. Las baterias `COMPLETAS`/`PUBLICACION` fusionan `verificar` + auditoria documental + auditoria de seguridad con tipo `pruebas`.
+- Cualquier bateria puede declarar comandos propios en `baterias.<NOMBRE>.comandos` (o la lista directamente) con `timeout` opcional; el ejecutor generico los corre sin shell y los suma al resultado (BAT-011..014). Sin comandos ni ejecutor interno, la bateria se reporta como no implementada (BAT-001).
 
 ## 6. Versionado
 
