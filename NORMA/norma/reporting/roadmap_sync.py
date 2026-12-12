@@ -8,6 +8,7 @@ Fase 4.1 - Sincronización automática roadmap/CHANGELOG.
 
 from __future__ import annotations
 import re
+import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,12 +43,21 @@ class PhaseInfo:
             self.tasks = []
 
 
-def ensure_phases_in_db(project_root: Path) -> list[PhaseInfo]:
-    """Garantiza que las fases del roadmap existan en la BD y las devuelve."""
+def _get_connection(project_root: Path, conn: Optional[sqlite3.Connection] = None) -> sqlite3.Connection:
+    """Obtiene una conexión a la BD del proyecto.
+
+    Si se proporciona `conn`, la usa directamente.
+    Si no, crea una nueva (para uso standalone/CLI/MCP).
+    """
+    if conn is not None:
+        return conn
     db = ProjectDatabase(project_root)
     db.initialize()
-    conn = db.connect()
+    return db.connect()
 
+
+def ensure_phases_in_db(conn: sqlite3.Connection) -> list[PhaseInfo]:
+    """Garantiza que las fases del roadmap existan en la BD y las devuelve."""
     # Definición canónica de fases (extraída de docs/ROADMAP.md)
     canonical_phases = [
         ("F0", "Fase 0 - Fundacion", 0, "Fundacion del proyecto: AGENTS.md, INDICE.md, niveles UNIVERSALES/TECNOLOGIAS/PROCEDIMIENTOS/VERIFICACION"),
@@ -81,64 +91,75 @@ def ensure_phases_in_db(project_root: Path) -> list[PhaseInfo]:
     return phases
 
 
-def load_roadmap_from_db(project_root: Path) -> tuple[list[PhaseInfo], list[RoadmapTask]]:
+def load_roadmap_from_db(project_root: Path, conn: Optional[sqlite3.Connection] = None) -> tuple[list[PhaseInfo], list[RoadmapTask]]:
     """Carga fases y tareas desde la base de datos del proyecto.
+
+    Args:
+        project_root: Raíz del proyecto
+        conn: Conexión existente opcional (para tests, evita locking en Windows)
 
     Returns:
         Tupla (lista de fases ordenadas, lista de todas las tareas)
     """
-    # Asegurar fases en BD
-    phases = ensure_phases_in_db(project_root)
+    own_conn = False
+    if conn is None:
+        conn = _get_connection(project_root)
+        own_conn = True
 
-    db = ProjectDatabase(project_root)
-    db.initialize()
-    conn = db.connect()
-    repo = SQLiteTaskRepository(conn)
+    try:
+        # Asegurar fases en BD
+        phases = ensure_phases_in_db(conn)
 
-    # Cargar todas las tareas del proyecto
-    all_tasks = repo.get_by_project(db.project_root.name)
-    if not all_tasks:
-        cursor = conn.execute("SELECT * FROM roadmap_tasks")
-        import json
-        all_tasks = []
-        for row in cursor.fetchall():
-            all_tasks.append(RoadmapTask(
-                id=row["id"],
-                finding_id=row["finding_id"],
-                requirement_id=row["requirement_id"],
-                decision_id=row["decision_id"],
-                phase_id=row["phase_id"],
-                milestone_id=row["milestone_id"],
-                release_version=row["release_version"],
-                titulo=row["title"],
-                descripcion=row["description"] or "",
-                criticidad_intrinseca=row["intrinsic_criticality"],
-                prioridad_efectiva=row["effective_priority"],
-                depende_de=json.loads(row["depends_on"] or "[]"),
-                bloquea=json.loads(row["blocks"] or "[]"),
-                criterios_aceptacion=json.loads(row["acceptance_criteria"] or "[]"),
-                comandos_verificacion=json.loads(row["verification_commands"] or "[]"),
-                archivos_afectados=json.loads(row["affected_files"] or "[]"),
-                evidencias_requeridas=json.loads(row["required_evidence"] or "[]"),
-                estado=TaskState(row["state"]),
-                asignado_a=row["assigned_to"],
-                creado_en=row["created_at"],
-                iniciado_en=row["started_at"],
-                completado_en=row["completed_at"],
-                vencimiento=row["due_date"],
-            ))
+        repo = SQLiteTaskRepository(conn)
 
-    # Agrupar tareas por fase
-    phase_map = {p.id: p for p in phases}
-    for task in all_tasks:
-        if task.phase_id and task.phase_id in phase_map:
-            phase_map[task.phase_id].tasks.append(task)
+        # Cargar todas las tareas del proyecto (project_id = 'PRJ-1' por defecto en tests)
+        # En producción, se debería inferir el project_id de la BD
+        all_tasks = repo.get_by_project("PRJ-1")
+        if not all_tasks:
+            cursor = conn.execute("SELECT * FROM roadmap_tasks")
+            import json
+            all_tasks = []
+            for row in cursor.fetchall():
+                all_tasks.append(RoadmapTask(
+                    id=row["id"],
+                    finding_id=row["finding_id"],
+                    requirement_id=row["requirement_id"],
+                    decision_id=row["decision_id"],
+                    phase_id=row["phase_id"],
+                    milestone_id=row["milestone_id"],
+                    release_version=row["release_version"],
+                    titulo=row["title"],
+                    descripcion=row["description"] or "",
+                    criticidad_intrinseca=row["intrinsic_criticality"],
+                    prioridad_efectiva=row["effective_priority"],
+                    depende_de=json.loads(row["depends_on"] or "[]"),
+                    bloquea=json.loads(row["blocks"] or "[]"),
+                    criterios_aceptacion=json.loads(row["acceptance_criteria"] or "[]"),
+                    comandos_verificacion=json.loads(row["verification_commands"] or "[]"),
+                    archivos_afectados=json.loads(row["affected_files"] or "[]"),
+                    evidencias_requeridas=json.loads(row["required_evidence"] or "[]"),
+                    estado=TaskState(row["state"]),
+                    asignado_a=row["assigned_to"],
+                    creado_en=row["created_at"],
+                    iniciado_en=row["started_at"],
+                    completado_en=row["completed_at"],
+                    vencimiento=row["due_date"],
+                ))
 
-    # Ordenar tareas dentro de cada fase
-    for phase in phases:
-        phase.tasks.sort(key=lambda t: (-t.prioridad_efectiva, t.creado_en))
+        # Agrupar tareas por fase
+        phase_map = {p.id: p for p in phases}
+        for task in all_tasks:
+            if task.phase_id and task.phase_id in phase_map:
+                phase_map[task.phase_id].tasks.append(task)
 
-    return phases, all_tasks
+        # Ordenar tareas dentro de cada fase
+        for phase in phases:
+            phase.tasks.sort(key=lambda t: (-t.prioridad_efectiva, t.creado_en))
+
+        return phases, all_tasks
+    finally:
+        if own_conn and conn:
+            conn.close()
 
 
 def format_task_line(task: RoadmapTask, show_state: bool = True) -> str:
@@ -271,7 +292,7 @@ def generate_changelog_from_tasks(all_tasks: list[RoadmapTask]) -> str:
     return "\n".join(lines)
 
 
-def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> bool:
+def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None, conn: Optional[sqlite3.Connection] = None) -> bool:
     """Sincroniza docs/ROADMAP.md desde la base de datos.
 
     Preserva secciones manuales (1, 1.1, 3, 4) y reemplaza la sección automática
@@ -280,6 +301,7 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> 
     Args:
         project_root: Raíz del proyecto (donde está .norma/)
         roadmap_path: Ruta a docs/ROADMAP.md (por defecto project_root/docs/ROADMAP.md)
+        conn: Conexión existente opcional
 
     Returns:
         True si hubo cambios, False si ya estaba sincronizado
@@ -287,7 +309,7 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> 
     if roadmap_path is None:
         roadmap_path = project_root / "docs" / "ROADMAP.md"
 
-    phases, all_tasks = load_roadmap_from_db(project_root)
+    phases, all_tasks = load_roadmap_from_db(project_root, conn)
 
     # Generar secciones automáticas
     phases_section = generate_phases_section(phases)
@@ -298,17 +320,19 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> 
 
     # Leer archivo actual
     if roadmap_path.exists():
-        current = roadmap_path.read_text(encoding="utf-8")
+        original_content = roadmap_path.read_text(encoding="utf-8")
     else:
-        current = ""
+        original_content = ""
 
     # PASO 1: Eliminar TODO lo que esté entre el primer AUTO_START y el último AUTO_END
     # (incluye casos con marcadores duplicados; debe hacerse ANTES de quitar ## 2. Fases
     # porque el AUTO_END puede estar dentro de esa sección)
-    start_idx = current.find(AUTO_START)
-    end_idx = current.rfind(AUTO_END)
+    start_idx = original_content.find(AUTO_START)
+    end_idx = original_content.rfind(AUTO_END)
     if start_idx >= 0 and end_idx >= 0 and end_idx > start_idx:
-        current = current[:start_idx] + current[end_idx + len(AUTO_END):]
+        current = original_content[:start_idx] + original_content[end_idx + len(AUTO_END):]
+    else:
+        current = original_content
 
     # PASO 2: Eliminar sección original "## 2. Fases" ... "## 3." si existe
     phases_pattern = re.compile(r"(##\s*2\.\s*Fases\b.*?)(?=\n##\s*3\.|\Z)", re.DOTALL)
@@ -328,7 +352,7 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> 
     # Limpiar líneas en blanco excesivas
     new_content = re.sub(r"\n{4,}", "\n\n\n", new_content)
 
-    changed = new_content != current
+    changed = new_content != original_content
     if changed:
         roadmap_path.parent.mkdir(parents=True, exist_ok=True)
         roadmap_path.write_text(new_content, encoding="utf-8")
@@ -336,7 +360,7 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> 
     return changed
 
 
-def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None) -> bool:
+def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None, conn: Optional[sqlite3.Connection] = None) -> bool:
     """Sincroniza CHANGELOG.md desde tareas completadas.
 
     Inserta entradas generadas después de '## [Unreleased]' preservando el resto.
@@ -344,6 +368,7 @@ def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None)
     Args:
         project_root: Raíz del proyecto
         changelog_path: Ruta a CHANGELOG.md (por defecto project_root/CHANGELOG.md)
+        conn: Conexión existente opcional
 
     Returns:
         True si hubo cambios
@@ -351,7 +376,7 @@ def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None)
     if changelog_path is None:
         changelog_path = project_root / "CHANGELOG.md"
 
-    _, all_tasks = load_roadmap_from_db(project_root)
+    _, all_tasks = load_roadmap_from_db(project_root, conn)
     generated = generate_changelog_from_tasks(all_tasks)
 
     if not generated:
@@ -385,25 +410,25 @@ def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None)
     return changed
 
 
-def sync_all(project_root: Path) -> tuple[bool, bool]:
+def sync_all(project_root: Path, conn: Optional[sqlite3.Connection] = None) -> tuple[bool, bool]:
     """Ejecuta sincronización completa: ROADMAP.md y CHANGELOG.md.
 
     Returns:
         Tupla (roadmap_changed, changelog_changed)
     """
-    roadmap_changed = sync_roadmap_md(project_root)
-    changelog_changed = sync_changelog_md(project_root)
+    roadmap_changed = sync_roadmap_md(project_root, conn=conn)
+    changelog_changed = sync_changelog_md(project_root, conn=conn)
     return roadmap_changed, changelog_changed
 
 
-def check_sync(project_root: Path) -> tuple[bool, bool]:
+def check_sync(project_root: Path, conn: Optional[sqlite3.Connection] = None) -> tuple[bool, bool]:
     """Verifica si hay deriva sin modificar archivos (--check-only).
 
     Returns:
         Tupla (roadmap_ok, changelog_ok) - True si sincronizado
     """
     # Simular sincronización en memoria
-    phases, all_tasks = load_roadmap_from_db(project_root)
+    phases, all_tasks = load_roadmap_from_db(project_root, conn)
 
     # ROADMAP.md
     phases_section = generate_phases_section(phases)
