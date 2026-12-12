@@ -4,6 +4,20 @@
 
 Definir la evolucion del estandar hacia un sistema de normas escalable, con carga selectiva, verificacion automatizada y ahorro de tokens.
 
+## 1.1 Definiciones y distinciones (criterio NORMA)
+
+| Termino | Ubicacion | Naturaleza | Actualizacion |
+|---|---|---|---|
+| **CHANGELOG.md** | Raiz del repo (`/CHANGELOG.md`) | Historico inmutable de releases | En cada release/publicacion (PROCEDIMIENTOS/publicar.md) |
+| **Roadmap (planificacion)** | `docs/ROADMAP.md` | Planificacion estrategica multi-fase con criterios de aceptacion | Cuando cambian fases, objetivos o hitos (Fase 0-4) |
+| **roadmap (runtime)** | `norma/reporting/roadmap.py` + vistas `OperationalSummary`/`DetailedRoadmap`/`History` | Artefacto generado *en tiempo de evaluacion* a partir de hallazgos, tareas, decisiones y criticidad | Automatico en cada `norma evaluar` / `generar informe` |
+
+**Regla de oro para «Roadmap y CHANGELOG.md actualizados» (publicar.md, CHECKLIST.md):**
+- **CHANGELOG.md** siempre (histórico de la release).
+- **docs/ROADMAP.md** si la release cierra/abre fases o hitos del plan estratégico.
+- **roadmap (runtime)** no se versiona: se genera bajo demanda y se adjunta al informe de evaluacion.
+
+
 ## 2. Fases
 
 ### Fase 0 - Fundacion
