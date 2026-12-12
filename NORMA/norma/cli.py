@@ -26,6 +26,7 @@ from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
 from .tokens import medir_tokens
 from .verificar import verificar
+from .reporting.roadmap_sync import sync_all, check_sync
 
 MODOS = ("vibecoding", "governance")
 
@@ -201,6 +202,16 @@ def main(argv=None):
     parser_adoptar.add_argument("--dry-run", action="store_true")
     parser_adoptar.add_argument("--force", action="store_true")
 
+    parser_roadmap = subparsers.add_parser(
+        "roadmap", help="Sincroniza docs/ROADMAP.md y CHANGELOG.md desde la base de datos"
+    )
+    sub_roadmap = parser_roadmap.add_subparsers(dest="sub")
+    parser_roadmap_sync = sub_roadmap.add_parser(
+        "sync", help="Sincroniza artefactos (o verifica con --check-only)"
+    )
+    parser_roadmap_sync.add_argument("--repo", default=".")
+    parser_roadmap_sync.add_argument("--check-only", action="store_true", help="Solo verifica, no modifica")
+
     args = parser.parse_args(argv)
 
     if args.comando == "cambios":
@@ -339,6 +350,48 @@ def main(argv=None):
     if args.comando == "adoptar":
         resultado = adoptar(args.repo, dry_run=args.dry_run, force=args.force)
         return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+
+    if args.comando == "roadmap":
+        sub = getattr(args, "sub", None)
+        if sub == "sync":
+            if getattr(args, "check_only", False):
+                roadmap_ok, changelog_ok = check_sync(Path(args.repo))
+                resultado = build_result(
+                    tipo="roadmap_sync",
+                    estado="ok" if (roadmap_ok and changelog_ok) else "incidencias",
+                    resumen={
+                        "verificados": 2 if (roadmap_ok and changelog_ok) else 1,
+                        "superados": 2 if (roadmap_ok and changelog_ok) else 1,
+                        "fallidos": 0 if (roadmap_ok and changelog_ok) else 1,
+                        "advertencias": 0,
+                    },
+                    incidencias=[] if (roadmap_ok and changelog_ok) else [
+                        {
+                            "identificador": "ROADMAP-SYNC-001",
+                            "tipo": "roadmap",
+                            "severidad": "error",
+                            "referencia": "ROADMAP.md/CHANGELOG.md",
+                            "detalle": f"Deriva detectada: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
+                        }
+                    ],
+                    evidencia=f"check_only=true, roadmap_ok={roadmap_ok}, changelog_ok={changelog_ok}",
+                )
+                return _salida(resultado, args.modo, args.repo)
+            else:
+                r_changed, c_changed = sync_all(Path(args.repo))
+                resultado = build_result(
+                    tipo="roadmap_sync",
+                    estado="ok",
+                    resumen={
+                        "verificados": 2,
+                        "superados": 2,
+                        "fallidos": 0,
+                        "advertencias": 0,
+                    },
+                    incidencias=[],
+                    evidencia=f"roadmap_changed={r_changed}, changelog_changed={c_changed}",
+                )
+                return _salida(resultado, args.modo, args.repo)
 
     parser.print_help()
     return 2

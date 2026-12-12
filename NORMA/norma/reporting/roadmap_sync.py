@@ -1,0 +1,461 @@
+# SPDX-FileCopyrightText: 2026 Ydalgo
+# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+
+"""Generador determinista de docs/ROADMAP.md y CHANGELOG.md desde base de datos.
+
+Fase 4.1 - Sincronización automática roadmap/CHANGELOG.
+"""
+
+from __future__ import annotations
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+from norma.persistence.connection import ProjectDatabase
+from norma.persistence.repositories import SQLiteTaskRepository
+from norma.domain.entities import TaskState, RoadmapTask
+from norma.domain.identifiers import generate_task_id
+
+
+# Marcadores para preservar secciones manuales
+AUTO_START = "<!-- NORMA:AUTO:START -->"
+AUTO_END = "<!-- NORMA:AUTO:END -->"
+
+# Estados considerados "activos" vs "completados"
+ACTIVE_STATES = {TaskState.PENDING, TaskState.IN_PROGRESS, TaskState.BLOCKED}
+COMPLETED_STATES = {TaskState.COMPLETED, TaskState.CANCELLED}
+
+
+@dataclass
+class PhaseInfo:
+    """Información de una fase del roadmap."""
+    id: str
+    name: str
+    display_order: int
+    description: str = ""
+    tasks: list[RoadmapTask] = None
+
+    def __post_init__(self):
+        if self.tasks is None:
+            self.tasks = []
+
+
+def ensure_phases_in_db(project_root: Path) -> list[PhaseInfo]:
+    """Garantiza que las fases del roadmap existan en la BD y las devuelve."""
+    db = ProjectDatabase(project_root)
+    db.initialize()
+    conn = db.connect()
+
+    # Definición canónica de fases (extraída de docs/ROADMAP.md)
+    canonical_phases = [
+        ("F0", "Fase 0 - Fundacion", 0, "Fundacion del proyecto: AGENTS.md, INDICE.md, niveles UNIVERSALES/TECNOLOGIAS/PROCEDIMIENTOS/VERIFICACION"),
+        ("F1", "Fase 1 - Contenido semilla", 1, "Contenido semilla: normas universales, tecnologias, procedimientos, criterios de verificacion"),
+        ("F2", "Fase 2 - Funciones de normas", 2, "Funciones de normas: esquema v1, 19 acciones CLI, 17 herramientas MCP, API formal, personalizacion, adoptar"),
+        ("F2.1", "Fase 2.1 - Coherencia y pruebas", 3, "Coherencia y pruebas: seccion Reglas, recuentos sincronizados, tokens en MCP, suite 27 tests en CI"),
+        ("F3", "Fase 3 - Adopcion", 4, "Adopcion: repositorio publico, DCO, PQC, licencia/estructura, adoptar, primer proyecto real (GTM)"),
+        ("F4", "Fase 4 - Consolidacion", 5, "Consolidacion: baterias genericas, verificar real, SBOM/SEC-SUP, controles v2, fragmentacion niveles, auditoria seguridad, renombrar, limite ficheros, NORMA-SEC-001"),
+        ("F4.1", "Fase 4.1 - Automatizacion roadmap/CHANGELOG", 6, "Automatizacion determinista roadmap/CHANGELOG desde BD: fases<->tareas, tasks COMPLETED->releases, vistas activos/completados, event log, CLI/MCP sync, check en verificar"),
+    ]
+
+    # Upsert fases
+    for phase_id, name, order, desc in canonical_phases:
+        conn.execute("""
+            INSERT OR REPLACE INTO roadmap_phases (id, name, display_order, description)
+            VALUES (?, ?, ?, ?)
+        """, (phase_id, name, order, desc))
+
+    conn.commit()
+
+    # Leer y devolver
+    phases = []
+    cursor = conn.execute("SELECT id, name, display_order, description FROM roadmap_phases ORDER BY display_order")
+    for row in cursor.fetchall():
+        phases.append(PhaseInfo(
+            id=row["id"],
+            name=row["name"],
+            display_order=row["display_order"],
+            description=row["description"] or "",
+        ))
+    return phases
+
+
+def load_roadmap_from_db(project_root: Path) -> tuple[list[PhaseInfo], list[RoadmapTask]]:
+    """Carga fases y tareas desde la base de datos del proyecto.
+
+    Returns:
+        Tupla (lista de fases ordenadas, lista de todas las tareas)
+    """
+    # Asegurar fases en BD
+    phases = ensure_phases_in_db(project_root)
+
+    db = ProjectDatabase(project_root)
+    db.initialize()
+    conn = db.connect()
+    repo = SQLiteTaskRepository(conn)
+
+    # Cargar todas las tareas del proyecto
+    all_tasks = repo.get_by_project(db.project_root.name)
+    if not all_tasks:
+        cursor = conn.execute("SELECT * FROM roadmap_tasks")
+        import json
+        all_tasks = []
+        for row in cursor.fetchall():
+            all_tasks.append(RoadmapTask(
+                id=row["id"],
+                finding_id=row["finding_id"],
+                requirement_id=row["requirement_id"],
+                decision_id=row["decision_id"],
+                phase_id=row["phase_id"],
+                milestone_id=row["milestone_id"],
+                release_version=row["release_version"],
+                titulo=row["title"],
+                descripcion=row["description"] or "",
+                criticidad_intrinseca=row["intrinsic_criticality"],
+                prioridad_efectiva=row["effective_priority"],
+                depende_de=json.loads(row["depends_on"] or "[]"),
+                bloquea=json.loads(row["blocks"] or "[]"),
+                criterios_aceptacion=json.loads(row["acceptance_criteria"] or "[]"),
+                comandos_verificacion=json.loads(row["verification_commands"] or "[]"),
+                archivos_afectados=json.loads(row["affected_files"] or "[]"),
+                evidencias_requeridas=json.loads(row["required_evidence"] or "[]"),
+                estado=TaskState(row["state"]),
+                asignado_a=row["assigned_to"],
+                creado_en=row["created_at"],
+                iniciado_en=row["started_at"],
+                completado_en=row["completed_at"],
+                vencimiento=row["due_date"],
+            ))
+
+    # Agrupar tareas por fase
+    phase_map = {p.id: p for p in phases}
+    for task in all_tasks:
+        if task.phase_id and task.phase_id in phase_map:
+            phase_map[task.phase_id].tasks.append(task)
+
+    # Ordenar tareas dentro de cada fase
+    for phase in phases:
+        phase.tasks.sort(key=lambda t: (-t.prioridad_efectiva, t.creado_en))
+
+    return phases, all_tasks
+
+
+def format_task_line(task: RoadmapTask, show_state: bool = True) -> str:
+    """Formatea una tarea como línea de checkbox markdown.
+
+    Args:
+        task: Tarea a formatear
+        show_state: Si True, añade estado entre paréntesis
+
+    Returns:
+        Línea tipo "- [x] Título (CRITICALITY) [phase: F4.1]"
+    """
+    checkbox = "[x]" if task.estado in COMPLETED_STATES else "[ ]"
+    crit = task.criticidad_intrinseca
+    parts = [f"- {checkbox} {task.titulo} ({crit})"]
+
+    if task.phase_id:
+        parts.append(f"[phase: {task.phase_id}]")
+    if task.milestone_id:
+        parts.append(f"[milestone: {task.milestone_id}]")
+    if task.release_version:
+        parts.append(f"[release: {task.release_version}]")
+
+    if show_state and task.estado not in (TaskState.PENDING,):
+        parts.append(f"({task.estado.value})")
+
+    return " ".join(parts)
+
+
+def generate_phases_section(phases: list[PhaseInfo]) -> str:
+    """Genera la sección '## 2. Fases' con checkboxes."""
+    lines = ["## 2. Fases", ""]
+
+    for phase in phases:
+        lines.append(f"### {phase.name}")
+        if phase.description:
+            lines.append(f">{phase.description}")
+            lines.append("")
+
+        if not phase.tasks:
+            lines.append("- [ ] *Sin tareas asignadas*")
+        else:
+            for task in phase.tasks:
+                lines.append(format_task_line(task, show_state=True))
+
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def generate_active_section(all_tasks: list[RoadmapTask]) -> str:
+    """Genera sección '## Activos' (PENDING, IN_PROGRESS, BLOCKED)."""
+    active = [t for t in all_tasks if t.estado in ACTIVE_STATES]
+    active.sort(key=lambda t: (-t.prioridad_efectiva, t.creado_en))
+
+    lines = ["## Activos", ""]
+    if not active:
+        lines.append("*Sin tareas activas*")
+    else:
+        for task in active:
+            lines.append(format_task_line(task, show_state=True))
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def generate_completed_section(all_tasks: list[RoadmapTask]) -> str:
+    """Genera sección '## Completados' (COMPLETED, CANCELLED)."""
+    completed = [t for t in all_tasks if t.estado in COMPLETED_STATES]
+    completed.sort(key=lambda t: (t.completado_en or t.creado_en), reverse=True)
+
+    lines = ["## Completados", ""]
+    if not completed:
+        lines.append("*Sin tareas completadas*")
+    else:
+        for task in completed:
+            lines.append(format_task_line(task, show_state=False))
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def generate_changelog_from_tasks(all_tasks: list[RoadmapTask]) -> str:
+    """Genera entradas de CHANGELOG.md desde tareas COMPLETED agrupadas por release_version.
+
+    Returns:
+        Texto en formato Keep a Changelog (solo secciones ### Añadido / ### Corregido)
+    """
+    completed = [t for t in all_tasks if t.estado == TaskState.COMPLETED and t.release_version]
+    if not completed:
+        return ""
+
+    # Agrupar por release_version
+    from collections import defaultdict
+    by_release = defaultdict(list)
+    for task in completed:
+        by_release[task.release_version].append(task)
+
+    # Ordenar releases por versión (semver simple)
+    def version_key(v: str):
+        try:
+            parts = v.split(".")
+            return tuple(int(p) for p in parts[:3])
+        except ValueError:
+            return (0, 0, 0)
+
+    lines = []
+    for version in sorted(by_release.keys(), key=version_key, reverse=True):
+        tasks = by_release[version]
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        lines.append(f"## [{version}] - {today}")
+        lines.append("")
+
+        # Separar por tipo: Añadido (nuevas funcionalidades) vs Corregido (fixes)
+        added = [t for t in tasks if "nueva" in t.titulo.lower() or "añad" in t.titulo.lower() or "implement" in t.titulo.lower()]
+        fixed = [t for t in tasks if t not in added]
+
+        if added:
+            lines.append("### Añadido")
+            for task in added:
+                lines.append(f"- {task.titulo}")
+            lines.append("")
+
+        if fixed:
+            lines.append("### Corregido")
+            for task in fixed:
+                lines.append(f"- {task.titulo}")
+            lines.append("")
+
+    return "\n".join(lines)
+
+
+def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> bool:
+    """Sincroniza docs/ROADMAP.md desde la base de datos.
+
+    Preserva secciones manuales (1, 1.1, 3, 4) y reemplaza la sección automática
+    entre marcadores NORMA:AUTO, eliminando la sección "## 2. Fases" original duplicada.
+
+    Args:
+        project_root: Raíz del proyecto (donde está .norma/)
+        roadmap_path: Ruta a docs/ROADMAP.md (por defecto project_root/docs/ROADMAP.md)
+
+    Returns:
+        True si hubo cambios, False si ya estaba sincronizado
+    """
+    if roadmap_path is None:
+        roadmap_path = project_root / "docs" / "ROADMAP.md"
+
+    phases, all_tasks = load_roadmap_from_db(project_root)
+
+    # Generar secciones automáticas
+    phases_section = generate_phases_section(phases)
+    active_section = generate_active_section(all_tasks)
+    completed_section = generate_completed_section(all_tasks)
+
+    auto_content = f"{AUTO_START}\n{phases_section}\n{active_section}\n{completed_section}\n{AUTO_END}"
+
+    # Leer archivo actual
+    if roadmap_path.exists():
+        current = roadmap_path.read_text(encoding="utf-8")
+    else:
+        current = ""
+
+    # PASO 1: Eliminar sección original "## 2. Fases" ... "## 3." si existe
+    # (para evitar duplicación con la sección generada)
+    phases_pattern = re.compile(r"(##\s*2\.\s*Fases\b.*?)(?=\n##\s*3\.|\Z)", re.DOTALL)
+    current = phases_pattern.sub("", current)
+
+    # PASO 2: Reemplazar o insertar sección automática entre marcadores
+    pattern = re.compile(re.escape(AUTO_START) + r".*?" + re.escape(AUTO_END), re.DOTALL)
+    if pattern.search(current):
+        new_content = pattern.sub(auto_content, current)
+    else:
+        # Insertar después de "## 1.1 Definiciones..." o al final de la sección 1
+        insert_after = "## 1.1 Definiciones y distinciones (criterio NORMA)"
+        idx = current.find(insert_after)
+        if idx >= 0:
+            next_section = current.find("\n## ", idx + len(insert_after))
+            if next_section < 0:
+                next_section = len(current)
+            new_content = current[:next_section] + "\n\n" + auto_content + "\n" + current[next_section:]
+        else:
+            new_content = current + "\n\n" + auto_content
+
+    changed = new_content != current
+    if changed:
+        roadmap_path.parent.mkdir(parents=True, exist_ok=True)
+        roadmap_path.write_text(new_content, encoding="utf-8")
+
+    return changed
+
+
+def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None) -> bool:
+    """Sincroniza CHANGELOG.md desde tareas completadas.
+
+    Inserta entradas generadas después de '## [Unreleased]' preservando el resto.
+
+    Args:
+        project_root: Raíz del proyecto
+        changelog_path: Ruta a CHANGELOG.md (por defecto project_root/CHANGELOG.md)
+
+    Returns:
+        True si hubo cambios
+    """
+    if changelog_path is None:
+        changelog_path = project_root / "CHANGELOG.md"
+
+    _, all_tasks = load_roadmap_from_db(project_root)
+    generated = generate_changelog_from_tasks(all_tasks)
+
+    if not generated:
+        return False
+
+    if changelog_path.exists():
+        current = changelog_path.read_text(encoding="utf-8")
+    else:
+        current = "# Changelog\n\nTodas las modificaciones relevantes se registran aquí.\n\n## [Unreleased]\n\n"
+
+    # Buscar sección [Unreleased] e insertar después
+    pattern = re.compile(r"(##\s*\[Unreleased\].*?)(?=\n##\s*\[|\Z)", re.DOTALL)
+    match = pattern.search(current)
+    if match:
+        insert_pos = match.end()
+        # Verificar si ya existe contenido generado (evitar duplicados)
+        marker = "<!-- NORMA:CHANGELOG:AUTO -->"
+        if marker in current[insert_pos:insert_pos + 500]:
+            # Ya existe, reemplazar sección generada
+            auto_pattern = re.compile(re.escape(marker) + r".*?(?=\n## |\Z)", re.DOTALL)
+            new_content = auto_pattern.sub(marker + "\n" + generated, current)
+        else:
+            new_content = current[:insert_pos] + "\n\n" + marker + "\n" + generated + current[insert_pos:]
+    else:
+        new_content = current + "\n\n" + marker + "\n" + generated
+
+    changed = new_content != current
+    if changed:
+        changelog_path.write_text(new_content, encoding="utf-8")
+
+    return changed
+
+
+def sync_all(project_root: Path) -> tuple[bool, bool]:
+    """Ejecuta sincronización completa: ROADMAP.md y CHANGELOG.md.
+
+    Returns:
+        Tupla (roadmap_changed, changelog_changed)
+    """
+    roadmap_changed = sync_roadmap_md(project_root)
+    changelog_changed = sync_changelog_md(project_root)
+    return roadmap_changed, changelog_changed
+
+
+def check_sync(project_root: Path) -> tuple[bool, bool]:
+    """Verifica si hay deriva sin modificar archivos (--check-only).
+
+    Returns:
+        Tupla (roadmap_ok, changelog_ok) - True si sincronizado
+    """
+    # Simular sincronización en memoria
+    phases, all_tasks = load_roadmap_from_db(project_root)
+
+    # ROADMAP.md
+    phases_section = generate_phases_section(phases)
+    active_section = generate_active_section(all_tasks)
+    completed_section = generate_completed_section(all_tasks)
+    expected_auto = f"{AUTO_START}\n{phases_section}\n{active_section}\n{completed_section}\n{AUTO_END}"
+
+    roadmap_path = project_root / "docs" / "ROADMAP.md"
+    roadmap_ok = True
+    if roadmap_path.exists():
+        current = roadmap_path.read_text(encoding="utf-8")
+        pattern = re.compile(re.escape(AUTO_START) + r".*?" + re.escape(AUTO_END), re.DOTALL)
+        match = pattern.search(current)
+        if match:
+            roadmap_ok = match.group(0) == expected_auto
+        else:
+            # Verificar si la sección "## 2. Fases" original coincide con lo generado
+            phases_pattern = re.compile(r"(##\s*2\.\s*Fases\b.*?)(?=\n##\s*3\.|\Z)", re.DOTALL)
+            match = phases_pattern.search(current)
+            if match:
+                roadmap_ok = match.group(1).strip() == phases_section.strip()
+            else:
+                roadmap_ok = False
+
+    # CHANGELOG.md
+    changelog_path = project_root / "CHANGELOG.md"
+    changelog_ok = True
+    if changelog_path.exists():
+        current = changelog_path.read_text(encoding="utf-8")
+        generated = generate_changelog_from_tasks(all_tasks)
+        if generated:
+            marker = "<!-- NORMA:CHANGELOG:AUTO -->"
+            auto_pattern = re.compile(re.escape(marker) + r".*?(?=\n## |\Z)", re.DOTALL)
+            match = auto_pattern.search(current)
+            if match:
+                changelog_ok = match.group(0).startswith(marker + "\n" + generated)
+            else:
+                changelog_ok = False
+
+    return roadmap_ok, changelog_ok
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+
+    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
+    check_only = "--check-only" in sys.argv
+
+    if check_only:
+        roadmap_ok, changelog_ok = check_sync(root)
+        if roadmap_ok and changelog_ok:
+            print("OK: ROADMAP.md y CHANGELOG.md sincronizados")
+            sys.exit(0)
+        else:
+            print(f"DERIVA: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}")
+            sys.exit(1)
+    else:
+        r_changed, c_changed = sync_all(root)
+        print(f"Sincronizado: ROADMAP={'SÍ' if r_changed else 'no'}, CHANGELOG={'SÍ' if c_changed else 'no'}")

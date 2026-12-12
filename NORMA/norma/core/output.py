@@ -30,6 +30,7 @@ TIPOS_CANONICOS = frozenset(
         "licencia",
         "estructura",
         "adopcion",
+        "roadmap_sync",
         "error",
     }
 )
