@@ -380,6 +380,10 @@ class RoadmapTask:
     finding_id: str = ""
     requirement_id: str = ""
     decision_id: Optional[str] = None
+    # Fases y releases (Fase 4.1 - automatización roadmap/CHANGELOG)
+    phase_id: Optional[str] = None
+    milestone_id: Optional[str] = None
+    release_version: Optional[str] = None
     # Contenido
     titulo: str = ""
     descripcion: str = ""

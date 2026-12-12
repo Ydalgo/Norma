@@ -339,11 +339,11 @@ class TestMigrations(unittest.TestCase):
 
         # Ejecuta las migraciones
         version = run_migrations(conn, "project")
-        self.assertEqual(version, 1)
+        self.assertEqual(version, 2)
 
         # Comprueba la versión registrada
         status = get_migration_status(conn, "project")
-        self.assertEqual(status["current_version"], 1)
+        self.assertEqual(status["current_version"], 2)
 
 
 class TestRepositories(unittest.TestCase):

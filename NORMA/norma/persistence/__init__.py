@@ -34,6 +34,15 @@ from .factories import (
     create_global_factory,
     create_project_factory,
 )
+from .events import (
+    configure_event_log,
+    log_event,
+    log_task_changed,
+    log_phase_changed,
+    log_release_created,
+    iter_events,
+    iter_events_by_type,
+)
 
 __all__ = [
     # Conexiones
@@ -63,4 +72,12 @@ __all__ = [
     "SQLiteRepositoryFactory",
     "create_global_factory",
     "create_project_factory",
+    # Eventos
+    "configure_event_log",
+    "log_event",
+    "log_task_changed",
+    "log_phase_changed",
+    "log_release_created",
+    "iter_events",
+    "iter_events_by_type",
 ]

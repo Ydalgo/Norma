@@ -10,7 +10,7 @@ from typing import Callable, Optional
 from datetime import datetime, timezone
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 @dataclass
@@ -140,6 +140,38 @@ PROJECT_MIGRATIONS: list[Migration] = [
         version=1,
         description="Esquema de proyecto inicial: project, requirements, assessments, findings, decisions, tasks, evidences, relationships, runs",
         up=lambda conn: None,  # Esquema creado en ProjectDatabase._create_schema
+    ),
+    Migration(
+        version=2,
+        description="Roadmap fases y releases: phase_id, milestone_id, release_version en roadmap_tasks; tabla roadmap_phases",
+        up=lambda conn: (
+            # Añade columnas a roadmap_tasks
+            conn.execute("ALTER TABLE roadmap_tasks ADD COLUMN phase_id TEXT"),
+            conn.execute("ALTER TABLE roadmap_tasks ADD COLUMN milestone_id TEXT"),
+            conn.execute("ALTER TABLE roadmap_tasks ADD COLUMN release_version TEXT"),
+            # Crea tabla roadmap_phases
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS roadmap_phases (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    display_order INTEGER NOT NULL,
+                    description TEXT
+                )
+            """),
+            # Índices para consultas frecuentes
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_phase ON roadmap_tasks(phase_id)"),
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_milestone ON roadmap_tasks(milestone_id)"),
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_release ON roadmap_tasks(release_version)"),
+            conn.commit()
+        ),
+        down=lambda conn: (
+            conn.execute("DROP INDEX IF EXISTS idx_tasks_release"),
+            conn.execute("DROP INDEX IF EXISTS idx_tasks_milestone"),
+            conn.execute("DROP INDEX IF EXISTS idx_tasks_phase"),
+            conn.execute("DROP TABLE IF EXISTS roadmap_phases"),
+            # SQLite no soporta DROP COLUMN directamente; se ignora en down
+            conn.commit()
+        ),
     ),
 ]
 

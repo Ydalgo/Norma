@@ -400,6 +400,10 @@ class ProjectDatabase(DatabaseConnection):
         if self._initialized:
             return
 
+        # Configura el log de eventos (append-only JSONL en .norma/events.jsonl)
+        from .events import configure_event_log
+        configure_event_log(self.project_root / ".norma" / "events.jsonl")
+
         conn = self.connect()
         self._create_schema(conn)
         if run_migrations:

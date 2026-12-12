@@ -742,34 +742,60 @@ class SQLiteTaskRepository(SQLiteBaseRepository, TaskRepository):
                     title = ?, description = ?, intrinsic_criticality = ?, effective_priority = ?,
                     priority_explanation = ?, depends_on = ?, blocks = ?, acceptance_criteria = ?,
                     verification_commands = ?, affected_files = ?, required_evidence = ?,
-                    state = ?, assigned_to = ?, started_at = ?, completed_at = ?, due_date = ?
+                    state = ?, assigned_to = ?, started_at = ?, completed_at = ?, due_date = ?,
+                    phase_id = ?, milestone_id = ?, release_version = ?
                 WHERE id = ?
             """, (
                 task.finding_id, task.requirement_id, task.decision_id, task.titulo, task.descripcion,
                 task.criticidad_intrinseca, task.prioridad_efectiva, task.prioridad_explicacion or "",
                 depends_json, blocks_json, criteria_json, commands_json, files_json, evidence_json,
                 task.estado.value, task.asignado_a, task.iniciado_en, task.completado_en, task.vencimiento,
+                task.phase_id, task.milestone_id, task.release_version,
                 task.id
             ))
+            # Log evento de actualización
+            from norma.persistence.events import log_task_changed
+            log_task_changed(
+                task_id=task.id,
+                old_state=existing.estado.value,
+                new_state=task.estado.value,
+                phase_id=task.phase_id,
+                milestone_id=task.milestone_id,
+                release_version=task.release_version,
+            )
         else:
             self._execute("""
                 INSERT INTO roadmap_tasks (id, finding_id, requirement_id, decision_id, title, description,
                     intrinsic_criticality, effective_priority, priority_explanation, depends_on, blocks,
                     acceptance_criteria, verification_commands, affected_files, required_evidence,
-                    state, assigned_to, created_at, started_at, completed_at, due_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    state, assigned_to, created_at, started_at, completed_at, due_date,
+                    phase_id, milestone_id, release_version)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 task.id, task.finding_id, task.requirement_id, task.decision_id, task.titulo, task.descripcion,
                 task.criticidad_intrinseca, task.prioridad_efectiva, task.prioridad_explicacion or "",
                 depends_json, blocks_json, criteria_json, commands_json, files_json, evidence_json,
-                task.estado.value, task.asignado_a, now, task.iniciado_en, task.completado_en, task.vencimiento
+                task.estado.value, task.asignado_a, now, task.iniciado_en, task.completado_en, task.vencimiento,
+                task.phase_id, task.milestone_id, task.release_version
             ))
+            # Log evento de creación
+            from norma.persistence.events import log_task_changed
+            log_task_changed(
+                task_id=task.id,
+                old_state=None,
+                new_state=task.estado.value,
+                phase_id=task.phase_id,
+                milestone_id=task.milestone_id,
+                release_version=task.release_version,
+            )
         return task
 
     def update_state(self, task_id: str, new_state: TaskState, actor: str) -> RoadmapTask:
         task = self.get_by_id(task_id)
         if not task:
             raise NotFoundError("Tarea", task_id)
+
+        old_state = task.estado.value
 
         # Validate transition (would use domain validate_transition)
         task.estado = new_state
@@ -778,7 +804,21 @@ class SQLiteTaskRepository(SQLiteBaseRepository, TaskRepository):
             task.asignado_a = actor
         elif new_state == TaskState.COMPLETED:
             task.completado_en = _now_iso()
-        return self.save(task)
+
+        saved = self.save(task)
+
+        # Log evento de cambio de estado (save ya loggea, pero aseguramos old_state correcto)
+        from norma.persistence.events import log_task_changed
+        log_task_changed(
+            task_id=task.id,
+            old_state=old_state,
+            new_state=new_state.value,
+            phase_id=saved.phase_id,
+            milestone_id=saved.milestone_id,
+            release_version=saved.release_version,
+        )
+
+        return saved
 
     def add_dependency(self, task_id: str, depends_on_id: str) -> RoadmapTask:
         task = self.get_by_id(task_id)
@@ -810,6 +850,9 @@ class SQLiteTaskRepository(SQLiteBaseRepository, TaskRepository):
             finding_id=row["finding_id"],
             requirement_id=row["requirement_id"],
             decision_id=row["decision_id"],
+            phase_id=row["phase_id"],
+            milestone_id=row["milestone_id"],
+            release_version=row["release_version"],
             titulo=row["title"],
             descripcion=row["description"] or "",
             criticidad_intrinseca=row["intrinsic_criticality"],
