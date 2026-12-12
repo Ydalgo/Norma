@@ -106,6 +106,13 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Norma de límite de ficheros: umbral de 500 líneas (advertencia) y 1000 líneas (error); script `scripts/check_ficheros_grandes.py` en CI; ADR asociada y norma de prevención para nuevos proyectos (Fase 4).
 - [x] NORMA-SEC-001 Fase 1 (consolidación normativa): `seguridad.md` como puerta de entrada (ENS ALTA de referencia, offline, híbrida, excepciones; jerarquía M/C/R/P) y `criptografia.md` corregida (protección completa, HSM condicionado, compensatorios por riesgo, inventario+plan verificables por código); sub-normas por área, procedimientos de seguridad, `VERIFICACION/SECURITY/catalogo.md` y matriz ENS inicial. Pendientes Fase 2-3: matriz ENS medida a medida, motor de baterías SEC en código y bloqueo de publicación en CI.
 - [ ] Cobertura de pruebas del resto de acciones (p. ej. exit codes de extremo a extremo vía subprocess).
+- [ ] **Automatizacion determinista roadmap/CHANGELOG desde base de datos (Fase 4.1)**: sincronizacion automatica bidireccional entre `roadmap_tasks` (SQLite, estados `TaskState`) y artefactos de proyecto:
+    - `docs/ROADMAP.md` (fases estratégicas, checkboxes) ↔ tareas operativas por fase/hito
+    - `CHANGELOG.md` (releases) ← tareas `COMPLETED` agrupadas por release/version
+    - Vistas separadas automáticas: activos (`PENDING`/`IN_PROGRESS`/`BLOCKED`) vs completados (`COMPLETED`/`CANCELLED`) en `reporting/roadmap.py` y `docs/ROADMAP.md`
+    - Motor de eventos en `persistence/` (triggers/listeners append-only en `.norma/events.jsonl`) que disparan actualizaciones atómicas sin intervención de modelo
+    - CLI `norma roadmap sync` (esquema v1) y herramienta MCP para forzar/verificar sincronización
+    - Criterio de aceptación: tras cualquier `RoadmapTask.complete()` o cambio de fase, `docs/ROADMAP.md` y `CHANGELOG.md` reflejan el estado real sin edición manual; `norma --modo vibecoding verificar` incluye check `roadmap-sync` (exit 1 si hay deriva)
 
 ## 3. Estado actual
 
