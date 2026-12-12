@@ -9,6 +9,7 @@ permitiendo que agentes como Antigravity y Codex consuman `norma` de forma nativ
 
 import json
 import sys
+from pathlib import Path
 
 from ..adoptar import adoptar
 from ..analyzers.changes import analyze
@@ -30,6 +31,7 @@ from ..runners.baterias import ejecutar_bateria
 from ..runners.entrega import preparar_entrega
 from ..tokens import medir_tokens
 from ..verificar import verificar
+from ..reporting.roadmap_sync import sync_all, check_sync
 
 SERVER_INFO = {"name": "norma", "version": "0.1.0"}
 PROTOCOL_VERSION = "2024-11-05"
@@ -217,6 +219,18 @@ TOOLS = [
             "required": ["repo"],
         },
     },
+    {
+        "name": "roadmap_sync",
+        "description": "Sincroniza docs/ROADMAP.md y CHANGELOG.md desde la base de datos (o verifica con check_only).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "default": "."},
+                "check_only": {"type": "boolean", "default": False},
+            },
+            "required": ["repo"],
+        },
+    },
 ]
 
 
@@ -275,6 +289,39 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
         return medir_tokens(args.get("repo", "."), args.get("operacion", "contexto"))
     if name == "adoptar":
         return adoptar(args.get("repo", "."), dry_run=bool(args.get("dry_run", True)), force=bool(args.get("force", False)))
+    if name == "roadmap_sync":
+        repo = args.get("repo", ".")
+        if bool(args.get("check_only", False)):
+            roadmap_ok, changelog_ok = check_sync(Path(repo))
+            return build_result(
+                tipo="roadmap_sync",
+                estado="ok" if (roadmap_ok and changelog_ok) else "incidencias",
+                resumen={
+                    "verificados": 2 if (roadmap_ok and changelog_ok) else 1,
+                    "superados": 2 if (roadmap_ok and changelog_ok) else 1,
+                    "fallidos": 0 if (roadmap_ok and changelog_ok) else 1,
+                    "advertencias": 0,
+                },
+                incidencias=[] if (roadmap_ok and changelog_ok) else [
+                    {
+                        "identificador": "ROADMAP-SYNC-001",
+                        "tipo": "roadmap",
+                        "severidad": "error",
+                        "referencia": "ROADMAP.md/CHANGELOG.md",
+                        "detalle": f"Deriva detectada: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
+                    }
+                ],
+                evidencia=f"check_only=true, roadmap_ok={roadmap_ok}, changelog_ok={changelog_ok}",
+            )
+        else:
+            r_changed, c_changed = sync_all(Path(repo))
+            return build_result(
+                tipo="roadmap_sync",
+                estado="ok",
+                resumen={"verificados": 2, "superados": 2, "fallidos": 0, "advertencias": 0},
+                incidencias=[],
+                evidencia=f"roadmap_changed={r_changed}, changelog_changed={c_changed}",
+            )
     return build_result(tipo="error", estado="error", resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0}, incidencias=[{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}], evidencia=name)
 
 

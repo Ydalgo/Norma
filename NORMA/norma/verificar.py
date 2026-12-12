@@ -16,6 +16,9 @@ Configuración:
     "timeout": 120
   }
 }
+
+Check `roadmap-sync`: verifica que docs/ROADMAP.md y CHANGELOG.md reflejen
+el estado real de la base de datos (roadmap_tasks). Falla si hay deriva.
 """
 
 import json
@@ -25,6 +28,7 @@ from .analyzers.changes import analyze
 from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
 from .core.output import build_result
+from .reporting.roadmap_sync import check_sync
 
 TIPO = "verificacion"
 
@@ -82,6 +86,14 @@ def verificar(repo: str = ".") -> dict:
             tipo_incidencia=TIPO,
         )
         incidencias.extend(inc_cmd)
+
+    # Check roadmap-sync (siempre se ejecuta, sin configuración)
+    roadmap_ok, changelog_ok = check_sync(root)
+    if not (roadmap_ok and changelog_ok):
+        incidencias.append(_incidencia(
+            "VER-006", "ROADMAP.md/CHANGELOG.md",
+            f"Deriva roadmap-sync: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
+        ))
 
     resumen_base = analisis["resumen"]
     resumen = {

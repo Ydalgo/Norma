@@ -18,8 +18,6 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - **roadmap (runtime)** no se versiona: se genera bajo demanda y se adjunta al informe de evaluacion.
 
 
-
-
 <!-- NORMA:AUTO:START -->
 ## 2. Fases
 

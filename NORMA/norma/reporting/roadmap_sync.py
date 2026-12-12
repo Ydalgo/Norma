@@ -302,26 +302,31 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None) -> 
     else:
         current = ""
 
-    # PASO 1: Eliminar sección original "## 2. Fases" ... "## 3." si existe
-    # (para evitar duplicación con la sección generada)
+    # PASO 1: Eliminar TODO lo que esté entre el primer AUTO_START y el último AUTO_END
+    # (incluye casos con marcadores duplicados; debe hacerse ANTES de quitar ## 2. Fases
+    # porque el AUTO_END puede estar dentro de esa sección)
+    start_idx = current.find(AUTO_START)
+    end_idx = current.rfind(AUTO_END)
+    if start_idx >= 0 and end_idx >= 0 and end_idx > start_idx:
+        current = current[:start_idx] + current[end_idx + len(AUTO_END):]
+
+    # PASO 2: Eliminar sección original "## 2. Fases" ... "## 3." si existe
     phases_pattern = re.compile(r"(##\s*2\.\s*Fases\b.*?)(?=\n##\s*3\.|\Z)", re.DOTALL)
     current = phases_pattern.sub("", current)
 
-    # PASO 2: Reemplazar o insertar sección automática entre marcadores
-    pattern = re.compile(re.escape(AUTO_START) + r".*?" + re.escape(AUTO_END), re.DOTALL)
-    if pattern.search(current):
-        new_content = pattern.sub(auto_content, current)
+    # PASO 3: Insertar sección automática después de "## 1.1 Definiciones..." o al final de la sección 1
+    insert_after = "## 1.1 Definiciones y distinciones (criterio NORMA)"
+    idx = current.find(insert_after)
+    if idx >= 0:
+        next_section = current.find("\n## ", idx + len(insert_after))
+        if next_section < 0:
+            next_section = len(current)
+        new_content = current[:next_section] + "\n\n" + auto_content + "\n" + current[next_section:]
     else:
-        # Insertar después de "## 1.1 Definiciones..." o al final de la sección 1
-        insert_after = "## 1.1 Definiciones y distinciones (criterio NORMA)"
-        idx = current.find(insert_after)
-        if idx >= 0:
-            next_section = current.find("\n## ", idx + len(insert_after))
-            if next_section < 0:
-                next_section = len(current)
-            new_content = current[:next_section] + "\n\n" + auto_content + "\n" + current[next_section:]
-        else:
-            new_content = current + "\n\n" + auto_content
+        new_content = current + "\n\n" + auto_content
+
+    # Limpiar líneas en blanco excesivas
+    new_content = re.sub(r"\n{4,}", "\n\n\n", new_content)
 
     changed = new_content != current
     if changed:
