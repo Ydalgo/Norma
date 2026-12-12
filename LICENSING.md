@@ -7,8 +7,8 @@ cada uso, una de estas dos licencias de software libre:
 
 | Opción | Texto completo | Identificador SPDX |
 |---|---|---|
-| **EUPL-1.2** — Licencia Pública de la Unión Europea v. 1.2 | [`LICENSE-EUPL-1.2.txt`](LICENSE-EUPL-1.2.txt) | `EUPL-1.2` |
-| **AGPL-3.0-or-later** — GNU Affero General Public License v3.0 o posterior | [`LICENSE-AGPL-3.0.txt`](LICENSE-AGPL-3.0.txt) | `AGPL-3.0-or-later` |
+| **EUPL-1.2** — Licencia Pública de la Unión Europea v. 1.2 | [`LICENSES/EUPL-1.2.txt`](LICENSES/EUPL-1.2.txt) | `EUPL-1.2` |
+| **AGPL-3.0-only** — GNU Affero General Public License v3.0 | [`LICENSES/AGPL-3.0-or-later.txt`](LICENSES/AGPL-3.0-or-later.txt) | `AGPL-3.0-only` |
 
 No es necesario elegir una sola licencia para siempre ni para todo el proyecto:
 la elección se hace **por uso**. Si vas a redistribuir NORMA o una obra
@@ -52,7 +52,7 @@ de los nombres y marcas en [`TRADEMARK.md`](TRADEMARK.md).
 
 Las contribuciones se aceptan bajo la misma licencia dual. Al enviar una
 contribución certificas su origen y la licencias bajo **EUPL-1.2 o
-AGPL-3.0-or-later**, a elección del usuario, mediante el
+AGPL-3.0-only**, a elección del usuario, mediante el
 [Developer Certificate of Origin (DCO)](DCO). Añade la firma con
 `git commit -s`; el flujo completo está en [CONTRIBUTING.md](CONTRIBUTING.md).
 Si tu aportación incluye código de terceros, debes indicarlo y asegurarte de
@@ -76,7 +76,7 @@ jurídico.
 NORMA is **dual-licensed**. You may choose, for each use, either:
 
 - **EUPL-1.2** — European Union Public Licence v. 1.2, or
-- **AGPL-3.0-or-later** — GNU Affero General Public License v3.0 or later.
+- **AGPL-3.0-only** — GNU Affero General Public License v3.0.
 
 The main difference is AGPL's section 13 network clause: if you offer a modified
 version as a network service, you must offer its source code to the users. The

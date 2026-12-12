@@ -4,7 +4,7 @@
 
 Estandar universal y propio de ingenieria de software para iniciar proyectos, unificar criterios y verificar el trabajo de personas y agentes de IA con el minimo gasto de tokens.
 
-[![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+[![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
 [![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
 ![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
 [![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
@@ -183,12 +183,12 @@ publicar su código fuente. La diferencia práctica es la protección frente al
 SaaS. El proyecto es y será siempre OpenSource.
 
 Consulta [LICENSING.md](LICENSING.md) para la comparación y la elección, y los
-textos completos en [LICENSE-EUPL-1.2.txt](LICENSE-EUPL-1.2.txt) y
-[LICENSE-AGPL-3.0.txt](LICENSE-AGPL-3.0.txt). La atribución se detalla en
+textos completos en [LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt) y
+[LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt). La atribución se detalla en
 [ATTRIBUTION.md](ATTRIBUTION.md) y [NOTICE](NOTICE); el uso de nombres y marcas,
 en [TRADEMARK.md](TRADEMARK.md).
 
-[![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+[![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
 
 ## Créditos y agradecimientos
 
@@ -201,9 +201,10 @@ Las herramientas y modelos principales han sido:
 | **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
 | **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
 | **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
-| **ChatGPT (OpenAI)** | Revisión de seguridad y borrador del estándar NORMA-SEC-001 (ENS ALTO, offline, cripto híbrida/PQC). |
+| **ChatGPT (OpenAI)** | Revisión de seguridad y diseño de NORMA-SEC-001. ENS ALTA, funcionamiento offline y criptografía híbrida/PQC. Auditorías, verificaciones y cumplimiento normativo. |
 | **Muse Ember 1.1** | Implementación P0–P3 de la auditoría completa, verificar real y consolidación NORMA-SEC-001 (2026-12-10/11). |
 | **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** | Colaborador técnico en el flujo vibecoding del proyecto. |
+| **NVIDIA Nemotron 3 Ultra 550B A55B** | Colaborador técnico en rediseño estructural del proyecto (fase 0 descubrimiento y arquitectura). |
 
 El diseño, las decisiones y la responsabilidad del proyecto corresponden a **Ydalgo**.
 Consulta [CREDITS.md](CREDITS.md) para el detalle.
@@ -218,7 +219,7 @@ invitarme a un café:
 
 ---
 
-[![License: EUPL-1.2 or AGPL-3.0](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0-blue.svg)](LICENSING.md)
+[![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
 [![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
 ![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
 [![Volver arriba](https://img.shields.io/badge/%E2%AC%86%EF%B8%8F%20Volver%20arriba-Inicio-555555)](#norma)

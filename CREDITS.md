@@ -14,9 +14,10 @@ del trabajo se realizó con:
 | **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
 | **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
 | **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
-| **ChatGPT (OpenAI)** | Revisión de seguridad y borrador del estándar NORMA-SEC-001 (referencia ENS ALTO, autonomía offline, criptografía híbrida/PQC y excepciones controladas). |
+| **ChatGPT (OpenAI)** | Revisión de seguridad y diseño de NORMA-SEC-001. ENS ALTA, funcionamiento offline y criptografía híbrida/PQC. Auditorías, verificaciones y cumplimiento normativo. |
 | **Muse Ember 1.1** | Implementación de las correcciones P0–P3 de la auditoría completa, modo vibecoding con compactación, verificar real, norma de límite de ficheros y consolidación NORMA-SEC-001 Fase 1 (2026-12-10/11). |
 | **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** | Colaborador técnico en el flujo vibecoding del proyecto. |
+| **NVIDIA Nemotron 3 Ultra 550B A55B** | Colaborador técnico en rediseño estructural del proyecto (fase 0 descubrimiento y arquitectura). |
 
 ## Tecnologías y lenguajes utilizados
 
@@ -32,9 +33,10 @@ garantizar la reproducibilidad y el mantenimiento futuro.
 | **Modelo de IA** | Flint40b Free | Modelo principal |
 | **Modelo de IA** | DeepSeek V4.1 Flash Free | Modelo de apoyo |
 | **Modelo de IA** | Kimi K3 | Modelo de apoyo para coherencia y pruebas |
-| **Modelo de IA** | ChatGPT (OpenAI) | Revisión de seguridad y borrador NORMA-SEC-001 |
+| **Modelo de IA** | ChatGPT (OpenAI) | Revisión de seguridad y diseño NORMA-SEC-001. ENS ALTA, offline, criptografía híbrida/PQC. Auditorías y cumplimiento. |
 | **Modelo de IA** | Muse Ember 1.1 | Implementación P0–P3, verificar real y NORMA-SEC-001 |
 | **Modelo de IA** | NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4 | Colaborador técnico en el flujo vibecoding |
+| **Modelo de IA** | NVIDIA Nemotron 3 Ultra 550B A55B | Colaborador técnico en rediseño estructural (fase 0) |
 | **Herramientas complementarias** | Git / GitHub | Control de versiones y colaboración |
 | **Herramientas complementarias** | Ruff | Linting (`ruff check`) y formateo de código |
 
@@ -71,8 +73,8 @@ automáticas de incorporación:
 NORMA se distribuye bajo **licencia dual**: **EUPL-1.2** o
 **AGPL-3.0-or-later**, a elección del usuario. Consulta
 [LICENSING.md](LICENSING.md) para la comparación y los textos completos en
-[LICENSE-EUPL-1.2.txt](LICENSE-EUPL-1.2.txt) y
-[LICENSE-AGPL-3.0.txt](LICENSE-AGPL-3.0.txt).
+[LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt) y
+[LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt).
 
 La atribución y el uso de marcas se detallan en
 [ATTRIBUTION.md](ATTRIBUTION.md), [NOTICE](NOTICE) y

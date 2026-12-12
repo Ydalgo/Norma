@@ -1,0 +1,223 @@
+# SPDX-FileCopyrightText: 2026 Ydalgo
+# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+
+"""Sistema de migraciones versionadas para las bases de datos de NORMA."""
+
+from __future__ import annotations
+import sqlite3
+from dataclasses import dataclass
+from typing import Callable, Optional
+from datetime import datetime, timezone
+
+
+SCHEMA_VERSION = 1
+
+
+@dataclass
+class Migration:
+    """Paso de migración individual."""
+    version: int
+    description: str
+    up: Callable[[sqlite3.Connection], None]
+    down: Optional[Callable[[sqlite3.Connection], None]] = None
+
+
+class MigrationManager:
+    """Gestiona las migraciones de esquema para un ámbito de base de datos."""
+
+    def __init__(self, conn: sqlite3.Connection, scope: str):
+        self.conn = conn
+        self.scope = scope  # 'global', 'project', 'catalog'
+        self._ensure_version_table()
+
+    def _ensure_version_table(self) -> None:
+        """Garantiza que exista la tabla schema_version."""
+        self.conn.execute("""
+            CREATE TABLE IF NOT EXISTS schema_version (
+                scope TEXT PRIMARY KEY,
+                version INTEGER NOT NULL,
+                applied_at TEXT NOT NULL DEFAULT (datetime('now')),
+                description TEXT
+            )
+        """)
+        self.conn.commit()
+
+    def current_version(self) -> int:
+        """Obtiene la versión actual del esquema."""
+        row = self.conn.execute(
+            "SELECT version FROM schema_version WHERE scope = ?",
+            (self.scope,)
+        ).fetchone()
+        return row["version"] if row else 0
+
+    def set_version(self, version: int, description: str = "") -> None:
+        """Establece la versión del esquema."""
+        now = datetime.now(timezone.utc).isoformat()
+        self.conn.execute("""
+            INSERT OR REPLACE INTO schema_version (scope, version, applied_at, description)
+            VALUES (?, ?, ?, ?)
+        """, (self.scope, version, now, description))
+        self.conn.commit()
+
+    def migrate(self, migrations: list[Migration], target_version: Optional[int] = None) -> int:
+        """Aplica migraciones hasta target_version (o la más reciente)."""
+        current = self.current_version()
+        target = target_version or max(m.version for m in migrations)
+
+        if current >= target:
+            return current
+
+        # Ordena las migraciones por versión
+        sorted_migrations = sorted(migrations, key=lambda m: m.version)
+        applied = 0
+
+        for migration in sorted_migrations:
+            if migration.version <= current:
+                continue
+            if migration.version > target:
+                break
+
+            print(f"  Aplicando migración {migration.version}: {migration.description}")
+            try:
+                migration.up(self.conn)
+                self.set_version(migration.version, migration.description)
+                applied += 1
+            except Exception as e:
+                raise RuntimeError(f"La migración {migration.version} falló: {e}") from e
+
+        return self.current_version()
+
+    def rollback(self, migrations: list[Migration], target_version: int) -> int:
+        """Deshace migraciones hasta target_version."""
+        current = self.current_version()
+
+        if current <= target_version:
+            return current
+
+        # Ordena las migraciones por versión descendente
+        sorted_migrations = sorted(migrations, key=lambda m: m.version, reverse=True)
+        rolled_back = 0
+
+        for migration in sorted_migrations:
+            if migration.version <= target_version:
+                break
+            if migration.version > current:
+                continue
+
+            if migration.down is None:
+                raise RuntimeError(f"La migración {migration.version} no tiene función de deshacer (down)")
+
+            print(f"  Deshaciendo migración {migration.version}: {migration.description}")
+            try:
+                migration.down(self.conn)
+                self.set_version(migration.version - 1, f"Deshacha {migration.description}")
+                rolled_back += 1
+            except Exception as e:
+                raise RuntimeError(f"El deshacer {migration.version} falló: {e}") from e
+
+        return self.current_version()
+
+
+# =============================================================================
+# MIGRACIONES GLOBALES
+# =============================================================================
+
+GLOBAL_MIGRATIONS: list[Migration] = [
+    Migration(
+        version=1,
+        description="Esquema global inicial: core_rules, learned_knowledge, tablas del catálogo",
+        up=lambda conn: None,  # Esquema creado en GlobalDatabase._create_schema
+    ),
+]
+
+
+# =============================================================================
+# MIGRACIONES DE PROYECTO
+# =============================================================================
+
+PROJECT_MIGRATIONS: list[Migration] = [
+    Migration(
+        version=1,
+        description="Esquema de proyecto inicial: project, requirements, assessments, findings, decisions, tasks, evidences, relationships, runs",
+        up=lambda conn: None,  # Esquema creado en ProjectDatabase._create_schema
+    ),
+]
+
+
+# =============================================================================
+# MIGRACIONES DEL CATÁLOGO (subconjunto del global)
+# =============================================================================
+
+CATALOG_MIGRATIONS: list[Migration] = [
+    Migration(
+        version=1,
+        description="Tablas del catálogo: jurisdictions, instruments, requirements, applicability_rules, dependencies, update_log",
+        up=lambda conn: None,
+    ),
+]
+
+
+# =============================================================================
+# FUNCIONES DE EJECUCIÓN
+# =============================================================================
+
+def run_migrations(conn: sqlite3.Connection, scope: str, target_version: Optional[int] = None) -> int:
+    """Ejecuta las migraciones de un ámbito dado."""
+    migrations_map = {
+        "global": GLOBAL_MIGRATIONS,
+        "project": PROJECT_MIGRATIONS,
+        "catalog": CATALOG_MIGRATIONS,
+    }
+
+    migrations = migrations_map.get(scope)
+    if not migrations:
+        raise ValueError(f"Ámbito de migración desconocido: {scope}")
+
+    manager = MigrationManager(conn, scope)
+    return manager.migrate(migrations, target_version)
+
+
+def rollback_migrations(conn: sqlite3.Connection, scope: str, target_version: int) -> int:
+    """Deshace las migraciones de un ámbito dado."""
+    migrations_map = {
+        "global": GLOBAL_MIGRATIONS,
+        "project": PROJECT_MIGRATIONS,
+        "catalog": CATALOG_MIGRATIONS,
+    }
+
+    migrations = migrations_map.get(scope)
+    if not migrations:
+        raise ValueError(f"Ámbito de migración desconocido: {scope}")
+
+    manager = MigrationManager(conn, scope)
+    return manager.rollback(migrations, target_version)
+
+
+def get_migration_status(conn: sqlite3.Connection, scope: str) -> dict:
+    """Obtiene el estado actual de las migraciones."""
+    manager = MigrationManager(conn, scope)
+    current = manager.current_version()
+
+    migrations_map = {
+        "global": GLOBAL_MIGRATIONS,
+        "project": PROJECT_MIGRATIONS,
+        "catalog": CATALOG_MIGRATIONS,
+    }
+
+    migrations = migrations_map.get(scope, [])
+    latest = max(m.version for m in migrations) if migrations else 0
+
+    return {
+        "scope": scope,
+        "current_version": current,
+        "latest_version": latest,
+        "pending": latest - current,
+        "migrations": [
+            {
+                "version": m.version,
+                "description": m.description,
+                "applied": m.version <= current,
+            }
+            for m in migrations
+        ],
+    }

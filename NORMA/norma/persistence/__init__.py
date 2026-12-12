@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 Ydalgo
+# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+
+"""Capa de persistencia de NORMA: SQLite con migraciones versionadas."""
+
+from .connection import (
+    DatabaseConnection,
+    GlobalDatabase,
+    ProjectDatabase,
+    EphemeralDatabase,
+    get_global_db,
+    get_project_db,
+    get_ephemeral_db,
+)
+from .migrations import (
+    Migration,
+    MigrationManager,
+    SCHEMA_VERSION,
+    run_migrations,
+)
+from .repositories import (
+    SQLiteRequirementRepository,
+    SQLiteFindingRepository,
+    SQLiteDecisionRepository,
+    SQLiteTaskRepository,
+    SQLiteEvidenceRepository,
+    SQLiteProjectRepository,
+    SQLiteAssessmentRepository,
+    SQLiteCatalogRepository,
+    SQLiteKnowledgeRepository,
+)
+from .factories import (
+    SQLiteRepositoryFactory,
+    create_global_factory,
+    create_project_factory,
+)
+
+__all__ = [
+    # Conexiones
+    "DatabaseConnection",
+    "GlobalDatabase",
+    "ProjectDatabase",
+    "EphemeralDatabase",
+    "get_global_db",
+    "get_project_db",
+    "get_ephemeral_db",
+    # Migraciones
+    "Migration",
+    "MigrationManager",
+    "SCHEMA_VERSION",
+    "run_migrations",
+    # Repositorios
+    "SQLiteRequirementRepository",
+    "SQLiteFindingRepository",
+    "SQLiteDecisionRepository",
+    "SQLiteTaskRepository",
+    "SQLiteEvidenceRepository",
+    "SQLiteProjectRepository",
+    "SQLiteAssessmentRepository",
+    "SQLiteCatalogRepository",
+    "SQLiteKnowledgeRepository",
+    # Fábricas
+    "SQLiteRepositoryFactory",
+    "create_global_factory",
+    "create_project_factory",
+]

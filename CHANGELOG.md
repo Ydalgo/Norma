@@ -9,7 +9,7 @@ y el proyecto usa versionado semantico.
 
 ### Añadido
 
-- SBOM SPDX 2.3 por código y check SEC-SUP en el auditor (SEC-SUP-001/002/003;
+- SBOM SPDX 2.3 por código y comprobación SEC-SUP en el auditor (SEC-SUP-001/002/003;
   perfil en `UNIVERSALES/cadena_suministro.md`): `scripts/sbom.py`
   (`generar`/`comprobar`, nunca reescribe al comprobar) sobre
   `norma/core/sbom*.py`, solo biblioteca estándar y sin red. Catálogo
@@ -86,7 +86,7 @@ y el proyecto usa versionado semantico.
 - `CREDITS.md` y `.github/FUNDING.yml`.
 - Metadatos de autor, licencia y URLs en `pyproject.toml`.
 - Licencia dual **EUPL-1.2 / AGPL-3.0-or-later**, con los textos oficiales en
-  `LICENSE-EUPL-1.2.txt` y `LICENSE-AGPL-3.0.txt`.
+  `LICENSES/EUPL-1.2.txt` y `LICENSES/AGPL-3.0-or-later.txt`.
 - `LICENSING.md`, `NOTICE`, `ATTRIBUTION.md` y `TRADEMARK.md` con la elección de
   licencia, la atribución y la política de marcas.
 - `CONTRIBUTING.md` y `DCO` (Developer Certificate of Origin 1.1) para aceptar
@@ -135,6 +135,22 @@ y el proyecto usa versionado semantico.
 
 ### Corregido
 
+- Idioma del código unificado al español (idioma efectivo del proyecto):
+  docstrings, comentarios, rótulos de sección y mensajes visibles de los
+  módulos nuevos (`catalog`, `domain`, `persistence`, `storage`, `retrieval`,
+  `evaluation`, `updater`, `reporting`) y de sus pruebas en `tests/`. Se
+  conservan identificadores, claves de esquema, SQL, valores de enumeraciones,
+  expresiones SPDX, mensajes de protocolo (JSON-RPC) y términos técnicos
+  estándar (`human-in-the-loop`, `human-on-the-loop`, `privacy by design`).
+  Aserciones de pruebas sincronizadas con los mensajes traducidos.
+- Eliminados 16 scripts de depuración sueltos en `NORMA/` (debug de FTS,
+  de pruebas y un analizador AST provisional); la funcionalidad equivalente
+  vive en los analizadores del paquete.
+- Defectos detectados al revisar el idioma: import de `timedelta` ausente en
+  `updater/models.py`; imports finales reubicados al inicio en
+  `reporting/executive.py` y `reporting/roadmap.py`; errata `r.actions` →
+  `rule.actions` en `evaluation/critical_controls.py`; helpers duplicados
+  `_get_connection`, `_calculate_file_checksum` y `_load_manifest` eliminados.
 - Correcciones P0 de la auditoría completa (`docs/AUDITORIA_COMPLETA.md`):
   `personalizar` fusiona `.norma/config.json` sin borrar el bloque de licencia;
   la batería SEGURIDAD funciona (import ausente) y DATOS/DESPLIEGUE se reportan

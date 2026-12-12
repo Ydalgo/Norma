@@ -34,7 +34,16 @@ from norma.renombrar import renombrar
 from norma.runners.baterias import ejecutar_bateria
 from norma.tokens import medir_tokens
 from norma.verificar import verificar
-from test_norma import _repo_tmp
+def _repo_tmp():
+    tmp = tempfile.TemporaryDirectory()
+    root = Path(tmp.name)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+    (root / "README.md").write_text("# test\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "inicial"], cwd=root, check=True)
+    return tmp
 
 
 class TestCorreccionesP0(unittest.TestCase):
