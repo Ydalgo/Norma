@@ -265,12 +265,14 @@ class TestAuditorSuministro(CasoSbom):
     def test_sin_manifiestos_no_aplica(self):
         _escribir(self.raiz / "app.py", "x = 1\n")
         resultado = auditar_seguridad(str(self.raiz))
-        self.assertEqual(resultado["resumen"]["verificados"], 4)
+        # 4 originales + ia_security + ia_security_doc = 6
+        self.assertEqual(resultado["resumen"]["verificados"], 6)
 
     def test_manifiesto_sin_sbom_falla(self):
         _escribir(self.raiz / "requirements.txt", "click==8.0\n")
         resultado = auditar_seguridad(str(self.raiz))
-        self.assertEqual(resultado["resumen"]["verificados"], 5)
+        # 4 originales + ia_security + ia_security_doc = 6 verificados + 1 supply = 7, 1 fallido (suministro)
+        self.assertEqual(resultado["resumen"]["verificados"], 7)
         self.assertEqual(resultado["resumen"]["fallidos"], 1)
         self.assertTrue(self._incidencias_sbom(resultado))
         self.assertTrue(any(i["severidad"] == "error"
@@ -280,7 +282,8 @@ class TestAuditorSuministro(CasoSbom):
         _escribir(self.raiz / "requirements.txt", "click==8.0\n")
         self.generar_escribir()
         resultado = auditar_seguridad(str(self.raiz))
-        self.assertEqual(resultado["resumen"]["verificados"], 5)
+        # 4 originales + ia_security + ia_security_doc = 6 verificados + 1 supply = 7, 0 fallidos
+        self.assertEqual(resultado["resumen"]["verificados"], 7)
         self.assertEqual(resultado["resumen"]["fallidos"], 0)
         self.assertFalse(self._incidencias_sbom(resultado))
 

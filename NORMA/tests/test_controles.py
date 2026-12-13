@@ -99,7 +99,8 @@ class TestAfirmaciones(CasoTmp):
         self.assertEqual(len(fallos), 1)
         self.assertEqual(fallos[0]["severidad"], "error")
         self.assertIn("certificacion", fallos[0]["detalle"])
-        self.assertEqual(resultado["resumen"]["verificados"], 22)
+        # 23 obligatorios + 1 check de afirmaciones = 24
+        self.assertEqual(resultado["resumen"]["verificados"], 24)
 
     def test_postcuantica_sin_declaracion_es_error(self):
         _escribir(self.raiz / "README.md",
@@ -119,7 +120,8 @@ class TestAfirmaciones(CasoTmp):
                   "## Plan de migracion\n\nPasos.\n")
         resultado = auditar_documentacion(str(self.raiz))
         self.assertFalse(self._doc_afi(resultado))
-        self.assertEqual(resultado["resumen"]["verificados"], 22)
+        # 23 obligatorios + 1 check afirmaciones = 24
+        self.assertEqual(resultado["resumen"]["verificados"], 24)
         # README + criptografia existentes + afirmaciones superadas.
         self.assertEqual(resultado["resumen"]["superados"], 3)
 
@@ -138,7 +140,8 @@ class TestAfirmaciones(CasoTmp):
                   "Todo proyecto debe usar criptografía postcuántica.\n")
         resultado = auditar_documentacion(str(self.raiz))
         self.assertFalse(self._doc_afi(resultado))
-        self.assertEqual(resultado["resumen"]["verificados"], 21)
+        # 23 obligatorios, sin check de afirmaciones (no hay afirmaciones detectadas)
+        self.assertEqual(resultado["resumen"]["verificados"], 23)
 
 
 class TestWorkflow(CasoTmp):
@@ -151,7 +154,8 @@ class TestWorkflow(CasoTmp):
                   "name: CI\njobs:\n  t:\n    runs-on: ubuntu-latest\n"
                   "    steps:\n      - uses: actions/checkout@v4\n")
         resultado = auditar_seguridad(str(self.raiz))
-        self.assertEqual(resultado["resumen"]["verificados"], 5)
+        # 4 originales + ia_security + ia_security_doc = 7
+        self.assertEqual(resultado["resumen"]["verificados"], 7)
         detalles = " ".join(i["detalle"] for i in self._workflow())
         self.assertIn("permissions", detalles)
         self.assertIn("SHA completo", detalles)
@@ -163,7 +167,8 @@ class TestWorkflow(CasoTmp):
                   "  t:\n    runs-on: ubuntu-latest\n    steps:\n"
                   f"      - uses: actions/checkout@{sha}\n")
         resultado = auditar_seguridad(str(self.raiz))
-        self.assertEqual(resultado["resumen"]["verificados"], 5)
+        # 4 originales + ia_security + ia_security_doc = 7
+        self.assertEqual(resultado["resumen"]["verificados"], 7)
         self.assertFalse(self._workflow())
 
     def test_contents_write_avisa(self):

@@ -38,6 +38,8 @@ OBLIGATORIOS = [
     "UNIVERSALES/licencias.md",
     "UNIVERSALES/repositorio.md",
     "UNIVERSALES/pruebas.md",
+    "UNIVERSALES/equidad.md",
+    "UNIVERSALES/ia.md",
     "PROCEDIMIENTOS/verificar-cambios.md",
     "VERIFICACION/baterias.md",
 ]
@@ -55,6 +57,8 @@ OBLIGATORIOS_BASICOS = [
     "UNIVERSALES/criptografia.md",
     "UNIVERSALES/licencias.md",
     "UNIVERSALES/pruebas.md",
+    "UNIVERSALES/equidad.md",
+    "UNIVERSALES/ia.md",
 ]
 
 
@@ -73,6 +77,15 @@ _RE_AFIRMACION_CERT = re.compile(
     r"|cuenta\s+con\s+(la\s+)?certificaci[óo]n"
     r"|certificaci[óo]n\s+de\s+seguridad\s+(obtenida|vigente|superada)",
     re.IGNORECASE)
+# Equidad / Fairness (DOC-EQU-001)
+_RE_AFIRMACION_EQU = re.compile(
+    r"(usa|utiliza|emplea|incorpora|adopta|implementa|garantiza|asegura)"
+    r"[^.\n]{0,40}(equidad|fairness|no\s+discriminacion|no\s+discriminatory"
+    r"|sesgo\s+(justo|equitativo|mitigado|evaluado|controlado)"
+    r"|bias\s+(fair|equitable|mitigated|evaluated|controlled)"
+    r"|disparidad\s+(demografica|mitigada|evaluada)"
+    r"|demographic\s+parity|equalized\s+odds|equal\s+opportunity"
+    r"|calibracion\s+entre\s+grupos|group\s+fairness)", re.IGNORECASE)
 _GUARDIA_NEGACION = (
     " no ", " sin ", "nunca", "todavía no", "aún no", "sin evidencia", "not yet")
 _GUARDIA_NORMATIVA = (
@@ -117,6 +130,37 @@ def _evidencia_certificado(root: Path) -> bool:
     return False
 
 
+def _evidencia_equidad(root: Path) -> bool:
+    """Verifica si existe evidencia de evaluación de equidad/fairness.
+    
+    Busca: model cards con métricas de fairness, datasets con evaluación de sesgo,
+    métricas de fairness (DP, EO, EOpp, calibration), informes de bias testing."""
+    for ruta in root.rglob("*"):
+        if not ruta.is_file():
+            continue
+        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
+            continue
+        nombre = ruta.name.lower()
+        if any(pal in nombre for pal in (
+                "fairness", "equidad", "bias", "sesgo",
+                "model_card", "modelcard", "dataset_card",
+                "fairness_report", "bias_report", "bias_evaluation")):
+            return True
+        # Buscar en contenido si es un archivo de texto pequeño
+        if ruta.suffix.lower() in (".md", ".txt", ".json", ".yaml", ".yml"):
+            try:
+                contenido = ruta.read_text(encoding="utf-8", errors="ignore").lower()
+                if any(pal in contenido for pal in (
+                        "demographic parity", "equalized odds", "equal opportunity",
+                        "calibracion entre grupos", "group fairness",
+                        "disparate impact", "statistical parity",
+                        "fairness metric", "bias metric", "equidad metric")):
+                    return True
+            except OSError:
+                pass
+    return False
+
+
 def _afirmaciones(root: Path):
     """(aplica, incidencias): afirmaciones de proyecto sin evidencia.
 
@@ -136,7 +180,8 @@ def _afirmaciones(root: Path):
             baja = linea.lower()
             for tipo, patron in (
                     ("postcuantica", _RE_AFIRMACION_PQC),
-                    ("certificacion", _RE_AFIRMACION_CERT)):
+                    ("certificacion", _RE_AFIRMACION_CERT),
+                    ("equidad", _RE_AFIRMACION_EQU)):
                 for coincidencia in patron.finditer(linea):
                     if not _protegida(baja, coincidencia.start()):
                         candidatas.append(
@@ -146,19 +191,27 @@ def _afirmaciones(root: Path):
         return False, []
     pqc_ok = _declara_pqc(root)
     cert_ok = _evidencia_certificado(root)
+    equ_ok = _evidencia_equidad(root)
     incidencias = []
     for tipo, rel, numero, extracto in candidatas:
         if tipo == "postcuantica" and pqc_ok:
             continue
         if tipo == "certificacion" and cert_ok:
             continue
-        motivo = (
-            "sin declaracion PQC completa (inventario + plan de migracion)"
-            if tipo == "postcuantica"
-            else "sin evidencia de certificacion en el repositorio")
+        if tipo == "equidad" and equ_ok:
+            continue
+        if tipo == "postcuantica":
+            motivo = "sin declaracion PQC completa (inventario + plan de migracion)"
+        elif tipo == "certificacion":
+            motivo = "sin evidencia de certificacion en el repositorio"
+        else:  # equidad
+            motivo = ("sin evidencia de evaluacion de equidad/fairness "
+                      "(model card con metricas, bias testing, datasets evaluados)")
         incidencias.append(
             {
-                "identificador": f"DOC-AFI-{len(incidencias) + 1:03d}",
+                "identificador": f"DOC-EQU-{len(incidencias) + 1:03d}"
+                                 if tipo == "equidad"
+                                 else f"DOC-AFI-{len(incidencias) + 1:03d}",
                 "tipo": TIPO,
                 "severidad": "error",
                 "referencia": rel,

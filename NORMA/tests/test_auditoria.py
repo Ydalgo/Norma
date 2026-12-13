@@ -92,7 +92,8 @@ class TestCorreccionesP0(unittest.TestCase):
             clave = "AKIA" + "IOSFODNN7EXAMPLE"
             (Path(tmp) / "config.py").write_text(f"clave = '{clave}'\n", encoding="utf-8")
             r = auditar_seguridad(tmp)
-            self.assertEqual(r["resumen"]["verificados"], 4)
+            # 4 originales + ia_security + ia_security_doc = 6
+            self.assertEqual(r["resumen"]["verificados"], 6)
             self.assertEqual(r["resumen"]["fallidos"], 1)
             for inc in r["incidencias"]:
                 self.assertNotIn(clave, inc["detalle"])
@@ -103,9 +104,10 @@ class TestCorreccionesP0(unittest.TestCase):
             (Path(tmp) / "README.md").write_text("# x\n", encoding="utf-8")
             (Path(tmp) / "AGENTS.md").write_text("# ag\n", encoding="utf-8")
             r = auditar_documentacion(tmp)
-            self.assertEqual(r["resumen"]["verificados"], 21)
+            # 23 obligatorios + 1 afirmaciones check (no afirmaciones detectadas = 0)
+            self.assertEqual(r["resumen"]["verificados"], 23)
             self.assertEqual(r["resumen"]["superados"], 2)
-            self.assertEqual(r["resumen"]["fallidos"], 19)
+            self.assertEqual(r["resumen"]["fallidos"], 21)
 
     def test_errores_estructurados_fallidos_uno(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -295,14 +297,14 @@ class TestModoYContexto(unittest.TestCase):
                 codigo_g = cli_main(["--modo", "governance", "auditar", "seguridad", "--repo", tmp])
             datos_g = json.loads(salida_g.getvalue())
             self.assertEqual(codigo_g, 1)
-            # 30 secretos + 1 advertencia de declaración PQC ausente.
-            self.assertEqual(len(datos_g["incidencias"]), 31)
+            # 30 secretos + 1 advertencia PQC + 1 advertencia IA security doc = 32
+            self.assertEqual(len(datos_g["incidencias"]), 32)
 
 
 class TestPerfilesYConfig(unittest.TestCase):
     """Perfiles de obligatorios por nivel y módulo único de configuración."""
 
-    def test_perfil_basico_12_documentos(self):
+    def test_perfil_basico_14_documentos(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             capa = root / ".norma"
@@ -311,8 +313,9 @@ class TestPerfilesYConfig(unittest.TestCase):
                 json.dumps({"estructura": {"nivel": "basica"}}), encoding="utf-8"
             )
             r = auditar_documentacion(tmp)
-            self.assertEqual(r["resumen"]["verificados"], 12)
-            self.assertEqual(r["resumen"]["fallidos"], 12)
+            # OBLIGATORIOS_BASICOS ahora tiene 14 items (12 originales + equidad.md + ia.md)
+            self.assertEqual(r["resumen"]["verificados"], 14)
+            self.assertEqual(r["resumen"]["fallidos"], 14)
             self.assertEqual(r["resumen"]["superados"], 0)
             for rel in OBLIGATORIOS_BASICOS:
                 ruta = root / rel
@@ -320,7 +323,7 @@ class TestPerfilesYConfig(unittest.TestCase):
                 ruta.write_text("# doc\n", encoding="utf-8")
             r2 = auditar_documentacion(tmp)
             self.assertEqual(r2["estado"], "ok")
-            self.assertEqual(r2["resumen"]["superados"], 12)
+            self.assertEqual(r2["resumen"]["superados"], 14)
             self.assertEqual(r2["resumen"]["fallidos"], 0)
 
     def test_nivel_desconocido_es_completa(self):
@@ -332,7 +335,8 @@ class TestPerfilesYConfig(unittest.TestCase):
                 json.dumps({"estructura": {"nivel": "premium"}}), encoding="utf-8"
             )
             r = auditar_documentacion(tmp)
-            self.assertEqual(r["resumen"]["verificados"], 21)
+            # OBLIGATORIOS ahora tiene 23 items (21 originales + equidad.md + ia.md)
+            self.assertEqual(r["resumen"]["verificados"], 23)
             self.assertEqual(nivel_estructura({"estructura": {"nivel": "premium"}}), "completa")
             self.assertEqual(nivel_estructura({}), "completa")
 
@@ -564,10 +568,11 @@ class TestVerificarReal(unittest.TestCase):
         with _repo_tmp() as tmp:
             r = ejecutar_bateria("COMPLETAS", tmp)
             self.assertEqual(r["tipo"], "pruebas")
-            # verificar (0) + documentacion (21 verificados, 20 fallidos)
-            # + seguridad (4 verificados, 0 fallidos).
-            self.assertEqual(r["resumen"]["verificados"], 25)
-            self.assertEqual(r["resumen"]["fallidos"], 20)
+            # verificar (0) + documentacion (23 obligatorios, 1 superado, 22 fallidos, 0 afirmaciones)
+            # + seguridad (6 verificados: 4 originales + ia_security + ia_security_doc)
+            # Total: 23 + 6 = 29 verificados, 22 fallidos
+            self.assertEqual(r["resumen"]["verificados"], 29)
+            self.assertEqual(r["resumen"]["fallidos"], 22)
             evidencia = json.loads(r["evidencia"])
             self.assertEqual(
                 [c["check"] for c in evidencia["checks"]],
@@ -621,9 +626,9 @@ class TestBateriasPorConfiguracion(unittest.TestCase):
             )
             r = ejecutar_bateria("COMPLETAS", tmp)
             self.assertEqual(r["tipo"], "pruebas")
-            # 25 de los checks + 1 comando + 1 cambio (el propio config.json nuevo).
-            self.assertEqual(r["resumen"]["verificados"], 27)
-            self.assertEqual(r["resumen"]["fallidos"], 20)
+            # 29 de los checks (23 doc + 6 seg) + 1 comando + 1 cambio (config.json).
+            self.assertEqual(r["resumen"]["verificados"], 31)
+            self.assertEqual(r["resumen"]["fallidos"], 22)
             evidencia = json.loads(r["evidencia"])
             self.assertEqual(len(evidencia["checks"]), 3)
             self.assertEqual(len(evidencia["comandos"]), 1)

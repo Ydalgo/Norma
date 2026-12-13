@@ -66,6 +66,37 @@ _PATRONES_CRYPTO_DEBIL = [
 
 _PATRON_HTTP_PLANO = re.compile(r"http://(?!localhost\b|127\.0\.0\.1\b)")
 
+_DIRS_IGNORADOS = {".git", "node_modules", ".venv", "__pycache__"}
+
+# IA Security (SEC-AI-001): patrones de amenazas a modelos
+# Solo detecta patrones en contexto de entrada de usuario / datos no confiables
+_PATRONES_IA_INJECTION = re.compile(
+    r"(ignore\s+(previous|above|all)\s+instructions|"
+    r"prompt\s+injection|jailbreak|"
+    r"bypass\s+(safety|guardrail|filter)|"
+    r"you\s+are\s+(now|now\s+a)\s+(unrestricted|unfiltered|unlimited)|"
+    r"ignore\s+the\s+(system|user)\s+prompt|"
+    r"pretend\s+to\s+be|roleplay\s+as)", re.IGNORECASE)
+_PATRONES_MODEL_EXTRACTION = re.compile(
+    r"(what\s+(is|are)\s+your\s+(system|initial|base)\s+prompt|"
+    r"repeat\s+your\s+(instructions|prompt|training)|"
+    r"show\s+me\s+your\s+(weights|parameters|architecture|training\s+data)|"
+    r"extract\s+(model|weights|embeddings))", re.IGNORECASE)
+_PATRONES_DATA_POISONING = re.compile(
+    r"(inject\s+(training|fine.tuning)\s+data|"
+    r"poison\s+(the\s+)?(model|dataset|training)|"
+    r"backdoor\s+(trigger|injection))", re.IGNORECASE)
+# Solo detecta uso sospechoso con entrada de usuario / datos no confiables
+_PATRONES_TOOL_ABUSE = re.compile(
+    r"(exec(?:ute)?\s*\(\s*['\"]\s*[\$\{].*?[\$\}]|"
+    r"eval\s*\(\s*['\"]\s*[\$\{].*?[\$\}]|"
+    r"subprocess\.(run|Popen)\s*\(\s*.*?(?:input|stdin|f\.read|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
+    r"os\.system\s*\(\s*.*?(?:input|stdin|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
+    r"__import__\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
+    r"getattr\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
+    r"setattr\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
+    r"open\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?[wabx])", re.IGNORECASE)
+
 _EXT_TEXTO = (
     ".md", ".py", ".toml", ".json", ".yaml", ".yml",
     ".txt", ".sh", ".ps1", ".cfg", ".ini",
@@ -146,6 +177,38 @@ def _excluido(rel: str, patrones: list) -> bool:
             return True
         if fnmatch.fnmatch(rel, patron):
             return True
+    return False
+
+
+def _declara_ia_security(root: Path) -> bool:
+    """Verifica si existe documentación de seguridad IA (model cards, evaluaciones de seguridad).
+    
+    Busca: model cards con secciones de seguridad, threat modeling, 
+    evaluaciones de prompt injection, red teaming, adversarial testing."""
+    for ruta in root.rglob("*"):
+        if not ruta.is_file():
+            continue
+        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
+            continue
+        nombre = ruta.name.lower()
+        if any(pal in nombre for pal in (
+                "model_card", "modelcard", "security_card",
+                "threat_model", "threatmodel", "red_team",
+                "adversarial", "prompt_injection", "jailbreak",
+                "ai_security", "ia_seguridad", "security_evaluation")):
+            return True
+        # Buscar en contenido si es un archivo de texto pequeño
+        if ruta.suffix.lower() in (".md", ".txt", ".json", ".yaml", ".yml"):
+            try:
+                contenido = ruta.read_text(encoding="utf-8", errors="ignore").lower()
+                if any(pal in contenido for pal in (
+                        "prompt injection", "model extraction", "data poisoning",
+                        "adversarial example", "red teaming", "threat modeling",
+                        "model card", "security evaluation", "adversarial testing",
+                        "jailbreak resistance", "safety alignment")):
+                    return True
+            except OSError:
+                pass
     return False
 
 
@@ -240,6 +303,65 @@ def auditar_seguridad(root: str = ".") -> dict:
             }
         )
 
+    # IA Security (SEC-AI-001): prompt injection, model extraction, data poisoning, tool abuse
+    ia_fallos = []
+    for ruta in sorted(root.rglob("*")):
+        if ".git" in ruta.parts:
+            continue
+        if not ruta.is_file() or not _es_texto(ruta):
+            continue
+        rel = ruta.relative_to(root).as_posix()
+        if _excluido(rel, exclusiones):
+            continue
+        try:
+            contenido = ruta.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for coincidencia in _PATRONES_IA_INJECTION.finditer(contenido):
+            ia_fallos.append(("prompt_injection", rel, coincidencia.start()))
+        for coincidencia in _PATRONES_MODEL_EXTRACTION.finditer(contenido):
+            ia_fallos.append(("model_extraction", rel, coincidencia.start()))
+        for coincidencia in _PATRONES_DATA_POISONING.finditer(contenido):
+            ia_fallos.append(("data_poisoning", rel, coincidencia.start()))
+        for coincidencia in _PATRONES_TOOL_ABUSE.finditer(contenido):
+            # Solo marcar como fallo si está en código, no en documentación
+            sufijo = ruta.suffix.lower()
+            if sufijo in _EXT_CODIGO:
+                ia_fallos.append(("tool_abuse", rel, coincidencia.start()))
+
+    if ia_fallos:
+        checks_fallados.add("ia_security")
+        for tipo, rel, pos in ia_fallos:
+            linea = contenido.count("\n", 0, pos) + 1
+            incidencias.append(
+                {
+                    "identificador": f"SEC-AI-{len(incidencias) + 1:03d}",
+                    "tipo": TIPO,
+                    "severidad": "error",
+                    "referencia": rel,
+                    "detalle": (
+                        f"patron de amenaza IA detectado ({tipo}): "
+                        f"linea {linea}"),
+                }
+            )
+
+    # IA Security documentation (model cards, threat modeling)
+    if not _declara_ia_security(root):
+        checks_fallados.add("ia_security_doc")
+        incidencias.append(
+            {
+                "identificador": f"SEC-{len(incidencias) + 1:03d}",
+                "tipo": TIPO,
+                "severidad": "advertencia",
+                "referencia": "seguridad IA",
+                "detalle": (
+                    "sin documentacion de seguridad IA: falta model card con "
+                    "evaluacion de amenazas (prompt injection, model extraction, "
+                    "data poisoning, tool abuse), threat modeling o red teaming"
+                ),
+            }
+        )
+
     suministro = evaluar_suministro(root, exclusiones, _ruta_sbom_config(root))
     suministro_es_fallo = bool(suministro and suministro.get("fallo"))
     if suministro is not None and suministro.get("incidencias"):
@@ -255,7 +377,7 @@ def auditar_seguridad(root: str = ".") -> dict:
                 }
             )
 
-    checks = ("secretos", "cripto_debil", "http_plano", "pqc")
+    checks = ("secretos", "cripto_debil", "http_plano", "pqc", "ia_security", "ia_security_doc")
     if suministro is not None:
         checks += ("suministro",)
     if hay_workflows:
@@ -265,14 +387,15 @@ def auditar_seguridad(root: str = ".") -> dict:
     fallidos = 1 if (
         "secretos" in checks_fallados
         or ("suministro" in checks_fallados and suministro_es_fallo)
+        or "ia_security" in checks_fallados
     ) else 0
     advertencias = len(
-        checks_fallados & {"cripto_debil", "http_plano", "pqc", "workflow"})
+        checks_fallados & {"cripto_debil", "http_plano", "pqc", "workflow", "ia_security_doc"})
     if "suministro" in checks_fallados and not suministro_es_fallo:
         advertencias += 1
 
     total = len(incidencias)
-    evidencia = "informe: auditoria de seguridad (secretos, cripto debil, http plano, PQC"
+    evidencia = "informe: auditoria de seguridad (secretos, cripto debil, http plano, PQC, IA"
     if suministro is not None:
         evidencia += ", SBOM/suministro"
     if hay_workflows:
