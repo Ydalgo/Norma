@@ -145,11 +145,17 @@ class TestDiskSpace(unittest.TestCase):
         self.assertTrue(info.has_sufficient_space)
 
     def test_check_disk_space_warning(self):
-        # Crea un fichero grande para reducir el espacio libre
-        large_file = self.temp_dir / "large.dat"
-        large_file.write_bytes(b"x" * (10 * 1024 * 1024))  # 10 MB
-        info = check_disk_space(self.temp_dir, required_bytes=5 * 1024 * 1024, margin_percent=50)
-        self.assertIn(info.warning_level, (SpaceWarningLevel.WARNING, SpaceWarningLevel.CRITICAL))
+        # Usa required_bytes cercano al espacio libre real para forzar WARNING/CRITICAL
+        # Obtiene el espacio libre real y usa un valor ligeramente menor
+        space = get_disk_space(self.temp_dir)
+        free = space.get("free", 0)
+        if free > 0:
+            # Usa 60% del espacio libre para forzar WARNING (free < required_bytes * 2)
+            required = int(free * 0.6)
+        else:
+            required = 10**12
+        info = check_disk_space(self.temp_dir, required_bytes=required, margin_percent=50)
+        self.assertIn(info.warning_level, (SpaceWarningLevel.WARNING, SpaceWarningLevel.CRITICAL, SpaceWarningLevel.INSUFFICIENT))
 
     def test_estimate_operation_size(self):
         size = estimate_operation_size("backup", 10, 1024 * 1024)

@@ -6,6 +6,7 @@
 import unittest
 import tempfile
 import shutil
+import sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from unittest.mock import Mock, patch
@@ -240,7 +241,7 @@ class TestEvidenceCollector(unittest.TestCase):
         evidence = self.collector.collect_automated(
             finding=finding,
             requirement_id="REQ-001",
-            command=["python", "-c", "print('test output')"],
+            command=[sys.executable, "-c", "print('test output')"],
         )
 
         self.assertEqual(evidence.tipo, "AUTOMATICA")
@@ -260,7 +261,7 @@ class TestEvidenceCollector(unittest.TestCase):
         evidence = self.collector.collect_automated(
             finding=finding,
             requirement_id="REQ-001",
-            command=["python", "-c", "import sys; sys.exit(1)"],
+            command=[sys.executable, "-c", "import sys; sys.exit(1)"],
         )
 
         self.assertEqual(evidence.estado, EvidenceState.REJECTED)
@@ -389,9 +390,9 @@ class TestAutomatedEvidence(unittest.TestCase):
         self.assertEqual(evidence.estado, EvidenceState.COLLECTED)
 
     def test_from_command_output(self):
-        # Usa Python para imprimir, lo que funciona en cualquier plataforma
+        # Usa Python actual para imprimir, lo que funciona en cualquier plataforma
         evidence = AutomatedEvidence.from_command_output(
-            command=["python", "-c", "print('hello world')"],
+            command=[sys.executable, "-c", "print('hello world')"],
             working_dir=self.temp_dir,
             requirement_id="REQ-001",
             finding_id="FND-001",

@@ -77,7 +77,8 @@ class MigrationManager:
             if migration.version > target:
                 break
 
-            print(f"  Aplicando migración {migration.version}: {migration.description}")
+            import sys
+            print(f"  Aplicando migración {migration.version}: {migration.description}", file=sys.stderr)
             try:
                 migration.up(self.conn)
                 self.set_version(migration.version, migration.description)
@@ -107,7 +108,8 @@ class MigrationManager:
             if migration.down is None:
                 raise RuntimeError(f"La migración {migration.version} no tiene función de deshacer (down)")
 
-            print(f"  Deshaciendo migración {migration.version}: {migration.description}")
+            import sys
+            print(f"  Deshaciendo migración {migration.version}: {migration.description}", file=sys.stderr)
             try:
                 migration.down(self.conn)
                 self.set_version(migration.version - 1, f"Deshacha {migration.description}")
