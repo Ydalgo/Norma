@@ -24,6 +24,10 @@ from norma.domain.identifiers import generate_task_id
 AUTO_START = "<!-- NORMA:AUTO:START -->"
 AUTO_END = "<!-- NORMA:AUTO:END -->"
 
+# Marcadores para CHANGELOG
+CHANGELOG_AUTO_START = "<!-- NORMA:CHANGELOG:AUTO:START -->"
+CHANGELOG_AUTO_END = "<!-- NORMA:CHANGELOG:AUTO:END -->"
+
 # Estados considerados "activos" vs "completados"
 ACTIVE_STATES = {TaskState.PENDING, TaskState.IN_PROGRESS, TaskState.BLOCKED}
 COMPLETED_STATES = {TaskState.COMPLETED, TaskState.CANCELLED}
@@ -364,6 +368,7 @@ def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None,
     """Sincroniza CHANGELOG.md desde tareas completadas.
 
     Inserta entradas generadas después de '## [Unreleased]' preservando el resto.
+    Usa marcadores de inicio/fin para reemplazar solo la sección auto-generada.
 
     Args:
         project_root: Raíz del proyecto
@@ -387,21 +392,63 @@ def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None,
     else:
         current = "# Changelog\n\nTodas las modificaciones relevantes se registran aquí.\n\n## [Unreleased]\n\n"
 
-    # Buscar sección [Unreleased] e insertar después
-    pattern = re.compile(r"(##\s*\[Unreleased\].*?)(?=\n##\s*\[|\Z)", re.DOTALL)
-    match = pattern.search(current)
-    if match:
-        insert_pos = match.end()
-        # Verificar si ya existe contenido generado (evitar duplicados)
-        marker = "<!-- NORMA:CHANGELOG:AUTO -->"
-        if marker in current[insert_pos:insert_pos + 500]:
-            # Ya existe, reemplazar sección generada
-            auto_pattern = re.compile(re.escape(marker) + r".*?(?=\n## |\Z)", re.DOTALL)
-            new_content = auto_pattern.sub(marker + "\n" + generated, current)
+    # Buscar sección [Unreleased]
+    unreleased_pattern = re.compile(r"(##\s*\[Unreleased\])")
+    match = unreleased_pattern.search(current)
+    if not match:
+        # No hay sección Unreleased, añadir al final
+        new_content = current + "\n\n" + CHANGELOG_AUTO_START + "\n" + generated + "\n" + CHANGELOG_AUTO_END
+        changed = new_content != current
+        if changed:
+            changelog_path.write_text(new_content, encoding="utf-8")
+        return changed
+
+    insert_pos = match.end()  # Justo después de "## [Unreleased]"
+
+    # Verificar si ya existen marcadores
+    start_marker_pos = current.find(CHANGELOG_AUTO_START, insert_pos)
+    end_marker_pos = current.find(CHANGELOG_AUTO_END, insert_pos)
+
+    auto_content = f"{CHANGELOG_AUTO_START}\n{generated}\n{CHANGELOG_AUTO_END}"
+
+    if start_marker_pos >= 0 and end_marker_pos >= 0 and end_marker_pos > start_marker_pos:
+        # Ya existen ambos marcadores nuevos: reemplazar contenido entre ellos
+        new_content = (
+            current[:start_marker_pos] +
+            auto_content +
+            current[end_marker_pos + len(CHANGELOG_AUTO_END):]
+        )
+        # Limpiar marcador antiguo y su contenido si existe en cualquier parte después del nuevo END
+        old_marker = "<!-- NORMA:CHANGELOG:AUTO -->"
+        old_pos = new_content.find(old_marker, end_marker_pos + len(CHANGELOG_AUTO_END))
+        if old_pos >= 0:
+            # Eliminar desde el marcador antiguo hasta el final (es contenido duplicado auto-generado)
+            new_content = new_content[:old_pos]
         else:
-            new_content = current[:insert_pos] + "\n\n" + marker + "\n" + generated + current[insert_pos:]
+            # También buscar el marcador antiguo ANTES del nuevo START (por si el archivo se invirtió)
+            old_pos_before = new_content.find(old_marker, 0, start_marker_pos)
+            if old_pos_before >= 0:
+                # Eliminar marcador antiguo y su contenido si está antes del nuevo START
+                next_section = new_content.find("\n## [", old_pos_before)
+                if next_section >= 0 and next_section < start_marker_pos:
+                    new_content = new_content[:old_pos_before] + new_content[next_section:]
+                else:
+                    new_content = new_content[:old_pos_before]
+    elif start_marker_pos >= 0 or end_marker_pos >= 0:
+        # Marcadores inconsistentes: limpiar y reinsetar
+        cleaned = current
+        if start_marker_pos >= 0:
+            end_pos = cleaned.find(CHANGELOG_AUTO_END, start_marker_pos)
+            if end_pos >= 0:
+                cleaned = cleaned[:start_marker_pos] + cleaned[end_pos + len(CHANGELOG_AUTO_END):]
+            else:
+                cleaned = cleaned[:start_marker_pos]
+        elif end_marker_pos >= 0:
+            cleaned = cleaned[end_marker_pos + len(CHANGELOG_AUTO_END):]
+        new_content = cleaned[:insert_pos] + "\n\n" + auto_content + "\n" + cleaned[insert_pos:]
     else:
-        new_content = current + "\n\n" + marker + "\n" + generated
+        # Primera vez: insertar después de Unreleased
+        new_content = current[:insert_pos] + "\n\n" + auto_content + "\n" + current[insert_pos:]
 
     changed = new_content != current
     if changed:
