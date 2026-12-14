@@ -377,6 +377,30 @@ class AssessmentRepository(Protocol):
         ...
 
 
+class RunRepository(Protocol):
+    """Repositorio de memoria de runs (ámbito C)."""
+
+    @abstractmethod
+    def get_by_id(self, run_id: str) -> Optional[Run]:
+        ...
+
+    @abstractmethod
+    def get_by_project(self, project_id: str, limit: int = 100) -> list[Run]:
+        ...
+
+    @abstractmethod
+    def get_by_type(self, project_id: str, tipo: str, limit: int = 100) -> list[Run]:
+        ...
+
+    @abstractmethod
+    def save(self, run: Run) -> Run:
+        ...
+
+    @abstractmethod
+    def delete_old(self, project_id: str, max_runs: int) -> int:
+        ...
+
+
 # =============================================================================
 # SERVICE CONTRACTS (Casos de uso / Application Services)
 # =============================================================================

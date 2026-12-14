@@ -45,6 +45,7 @@ from .entities import (
     Assessment,
     AssessmentItem,
     RiskAcceptance,
+    Run,
 )
 
 from .relationships import (
@@ -71,6 +72,7 @@ from .contracts import (
     EvidenceRepository,
     ProjectRepository,
     AssessmentRepository,
+    RunRepository,
     ComplianceEngine,
     CatalogService,
 )
@@ -114,6 +116,7 @@ __all__ = [
     "Assessment",
     "AssessmentItem",
     "RiskAcceptance",
+    "Run",
     # Relationships
     "RelationshipType",
     "Relationship",
@@ -134,6 +137,7 @@ __all__ = [
     "EvidenceRepository",
     "ProjectRepository",
     "AssessmentRepository",
+    "RunRepository",
     "ComplianceEngine",
     "CatalogService",
 ]

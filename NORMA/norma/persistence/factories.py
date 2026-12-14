@@ -130,6 +130,13 @@ class SQLiteRepositoryFactory(DomainServiceFactory):
             self._repos["assessment"] = SQLiteAssessmentRepository(self.project_db.connect())
         return self._repos["assessment"]
 
+    def run_repository(self) -> RunRepository:
+        if "run" not in self._repos:
+            if not self.project_db:
+                raise RuntimeError("Se requiere la base de datos de proyecto para el repositorio de runs")
+            self._repos["run"] = SQLiteRunRepository(self.project_db.connect())
+        return self._repos["run"]
+
     # --- Servicios (requieren global y proyecto) ---
 
     def compliance_engine(self) -> ComplianceEngine:

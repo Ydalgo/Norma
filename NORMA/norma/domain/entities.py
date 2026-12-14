@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 from enum import Enum
+import uuid
 
 from .identifiers import (
     generate_id,
@@ -107,6 +108,7 @@ class Project:
     id: str = field(default_factory=generate_project_id)
     nombre: str = ""
     descripcion: str = ""
+    version: str = "0.1.0"                      # Versión del proyecto (SemVer)
     perfil: ProjectProfile = field(default_factory=ProjectProfile)
     creado_en: str = field(default_factory=_now_iso)
     actualizado_en: str = field(default_factory=_now_iso)
@@ -120,6 +122,47 @@ class Project:
 
     def touch(self) -> Project:
         return replace(self, actualizado_en=_now_iso())
+
+    def bump_version(self, tipo: str = "patch") -> Project:
+        """Incrementa versión SemVer (major/minor/patch)."""
+        parts = self.version.split(".")
+        if len(parts) != 3:
+            return self
+        major, minor, patch = map(int, parts)
+        if tipo == "major":
+            major += 1; minor = 0; patch = 0
+        elif tipo == "minor":
+            minor += 1; patch = 0
+        elif tipo == "patch":
+            patch += 1
+        return replace(self, version=f"{major}.{minor}.{patch}", actualizado_en=_now_iso())
+
+
+# =============================================================================
+# RUN (memoria de ejecuciones - ámbito C)
+# =============================================================================
+
+@dataclass
+class Run:
+    """Registro de ejecución (memoria de runs por proyecto)."""
+    id: str = field(default_factory=lambda: f"RUN-{uuid.uuid4().hex[:12]}")
+    project_id: str = ""
+    run_id: str = field(default_factory=lambda: uuid.uuid4().hex)
+    branch: Optional[str] = None
+    tipo: str = ""
+    estado: str = ""
+    resumen: dict = field(default_factory=dict)
+    exit_code: int = 0
+    bytes_output: int = 0
+    tokens_est: int = 0
+    extra_json: str = ""
+    timestamp: str = field(default_factory=_now_iso)
+
+    def __post_init__(self):
+        if not self.project_id:
+            raise ValueError("project_id es requerido para Run")
+        if not self.tipo:
+            raise ValueError("tipo es requerido para Run")
 
 
 # =============================================================================

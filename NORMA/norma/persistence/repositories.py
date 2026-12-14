@@ -22,6 +22,10 @@ from norma.domain.entities import (
     Evidence,
     Assessment,
     AssessmentItem,
+    Run,
+)
+from norma.domain.contracts import (
+    RunRepository,
 )
 from norma.domain.identifiers import (
     generate_requirement_id,
@@ -447,14 +451,14 @@ class SQLiteProjectRepository(SQLiteBaseRepository, ProjectRepository):
 
         if existing:
             self._execute("""
-                UPDATE project SET name = ?, description = ?, profile_json = ?, config_json = ?, updated_at = ?
+                UPDATE project SET name = ?, description = ?, version = ?, profile_json = ?, config_json = ?, updated_at = ?
                 WHERE id = ?
-            """, (project.nombre, project.descripcion, profile_json, config_json, now, project.id))
+            """, (project.nombre, project.descripcion, project.version, profile_json, config_json, now, project.id))
         else:
             self._execute("""
-                INSERT INTO project (id, name, description, profile_json, config_json, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (project.id, project.nombre, project.descripcion, profile_json, config_json, now, now))
+                INSERT INTO project (id, name, description, version, profile_json, config_json, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (project.id, project.nombre, project.descripcion, project.version, profile_json, config_json, now, now))
         return project
 
     def update_profile(self, project_id: str, profile: ProjectProfile) -> Project:
@@ -478,6 +482,7 @@ class SQLiteProjectRepository(SQLiteBaseRepository, ProjectRepository):
             id=row["id"],
             nombre=row["name"],
             descripcion=row["description"] or "",
+            version=row["version"] or "0.1.0",
             perfil=ProjectProfile(**_json_loads(row["profile_json"])) if row["profile_json"] else ProjectProfile(),
             configuracion_local=_json_loads(row["config_json"]) or {},
             creado_en=row["created_at"],
@@ -1084,4 +1089,97 @@ class SQLiteAssessmentRepository(SQLiteBaseRepository, AssessmentRepository):
             completada_en=row["completed_at"],
             evaluado_por=row["evaluated_by"],
             revisado_por=row["reviewed_by"],
+        )
+
+
+# =============================================================================
+# RUN REPOSITORY (memoria de ejecuciones)
+# =============================================================================
+
+class SQLiteRunRepository(SQLiteBaseRepository, RunRepository):
+    """Implementación SQLite para memoria de runs."""
+
+    def get_by_id(self, run_id: str) -> Optional[Run]:
+        row = self._fetchone("SELECT * FROM runs WHERE run_id = ?", (run_id,))
+        return self._row_to_run(row) if row else None
+
+    def get_by_project(self, project_id: str, limit: int = 100) -> List[Run]:
+        rows = self._fetchall(
+            "SELECT * FROM runs WHERE project_id = ? ORDER BY timestamp DESC LIMIT ?",
+            (project_id, limit)
+        )
+        return [self._row_to_run(r) for r in rows]
+
+    def get_by_type(self, project_id: str, tipo: str, limit: int = 100) -> List[Run]:
+        rows = self._fetchall(
+            "SELECT * FROM runs WHERE project_id = ? AND tipo = ? ORDER BY timestamp DESC LIMIT ?",
+            (project_id, tipo, limit)
+        )
+        return [self._row_to_run(r) for r in rows]
+
+    def save(self, run: Run) -> Run:
+        if not run.id:
+            run.id = f"RUN-{uuid.uuid4().hex[:12]}"
+        if not run.run_id:
+            run.run_id = uuid.uuid4().hex
+
+        existing = self.get_by_id(run.run_id)
+        resumen_json = _json_dumps(run.resumen)
+        extra_json = run.extra_json
+        timestamp = run.timestamp or _now_iso()
+
+        if existing:
+            self._execute("""
+                UPDATE runs SET project_id = ?, branch = ?, tipo = ?, estado = ?,
+                    resumen = ?, exit_code = ?, bytes_output = ?, tokens_est = ?,
+                    extra_json = ?, timestamp = ?
+                WHERE run_id = ?
+            """, (
+                run.project_id, run.branch, run.tipo, run.estado, resumen_json,
+                run.exit_code, run.bytes_output, run.tokens_est, extra_json,
+                timestamp, run.run_id
+            ))
+        else:
+            self._execute("""
+                INSERT INTO runs (id, run_id, project_id, branch, tipo, estado,
+                    resumen, exit_code, bytes_output, tokens_est, extra_json, timestamp)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                run.id, run.run_id, run.project_id, run.branch, run.tipo,
+                run.estado, resumen_json, run.exit_code, run.bytes_output,
+                run.tokens_est, extra_json, timestamp
+            ))
+        return run
+
+    def delete_old(self, project_id: str, max_runs: int) -> int:
+        # Obtener runs a mantener (los más recientes)
+        rows_to_keep = self._fetchall(
+            "SELECT run_id FROM runs WHERE project_id = ? ORDER BY timestamp DESC LIMIT ?",
+            (project_id, max_runs)
+        )
+        if len(rows_to_keep) < max_runs:
+            return 0
+
+        keep_ids = [r["run_id"] for r in rows_to_keep]
+        placeholders = ",".join("?" for _ in keep_ids)
+        cursor = self._execute(
+            f"DELETE FROM runs WHERE project_id = ? AND run_id NOT IN ({placeholders})",
+            (project_id, *keep_ids)
+        )
+        return cursor.rowcount
+
+    def _row_to_run(self, row: dict) -> Run:
+        return Run(
+            id=row["id"],
+            project_id=row["project_id"],
+            run_id=row["run_id"],
+            branch=row["branch"],
+            tipo=row["tipo"],
+            estado=row["estado"],
+            resumen=_json_loads(row["resumen"]) or {},
+            exit_code=row["exit_code"] or 0,
+            bytes_output=row["bytes_output"] or 0,
+            tokens_est=row["tokens_est"] or 0,
+            extra_json=row["extra_json"] or "",
+            timestamp=row["timestamp"],
         )

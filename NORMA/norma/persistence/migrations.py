@@ -175,6 +175,20 @@ PROJECT_MIGRATIONS: list[Migration] = [
             conn.commit()
         ),
     ),
+    Migration(
+        version=3,
+        description="Versión del proyecto (SemVer): columna version en tabla project",
+        up=lambda conn: (
+            cursor := conn.execute("PRAGMA table_info(project)"),
+            columns := [row[1] for row in cursor.fetchall()],
+            conn.execute("ALTER TABLE project ADD COLUMN version TEXT NOT NULL DEFAULT '0.1.0'") if 'version' not in columns else None,
+            conn.commit()
+        ),
+        down=lambda conn: (
+            # SQLite no soporta DROP COLUMN directamente; se ignora en down
+            conn.commit()
+        ),
+    ),
 ]
 
 

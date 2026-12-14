@@ -429,6 +429,7 @@ class ProjectDatabase(DatabaseConnection):
                 id TEXT PRIMARY KEY,
                 name TEXT NOT NULL,
                 description TEXT,
+                version TEXT NOT NULL DEFAULT '0.1.0',  -- Versión proyecto (SemVer)
                 profile_json TEXT NOT NULL,    -- JSON: ProjectProfile
                 config_json TEXT,              -- JSON: .norma/config.json
                 schema_version INTEGER NOT NULL DEFAULT 1,
