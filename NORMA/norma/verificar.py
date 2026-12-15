@@ -88,7 +88,20 @@ def verificar(repo: str = ".") -> dict:
         incidencias.extend(inc_cmd)
 
     # Check roadmap-sync (siempre se ejecuta, sin configuración)
-    roadmap_ok, changelog_ok = check_sync(root)
+    # Usar el raíz del repositorio (donde están docs/ROADMAP.md y CHANGELOG.md)
+    # Buscar hacia arriba hasta encontrar ambos archivos (marca del repo root)
+    repo_root = root
+    while repo_root != repo_root.parent:
+        has_roadmap = (repo_root / "docs" / "ROADMAP.md").exists()
+        has_changelog = (repo_root / "CHANGELOG.md").exists()
+        if has_roadmap and has_changelog:
+            break
+        repo_root = repo_root.parent
+    # Si no se encuentra ambos, usar root como fallback
+    if not ((repo_root / "docs" / "ROADMAP.md").exists() and (repo_root / "CHANGELOG.md").exists()):
+        repo_root = root
+
+    roadmap_ok, changelog_ok = check_sync(repo_root)
     if not (roadmap_ok and changelog_ok):
         incidencias.append(_incidencia(
             "VER-006", "ROADMAP.md/CHANGELOG.md",

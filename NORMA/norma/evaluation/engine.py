@@ -27,6 +27,7 @@ from norma.domain.entities import (
     Project,
     ProjectProfile,
     ComplianceState,
+    CriticalityLevel,
 )
 from norma.domain.states import (
     FindingState,
@@ -45,6 +46,13 @@ from norma.domain.relationships import RelationshipType
 from norma.catalog.models import Requirement as CatalogRequirement
 from norma.catalog.applicability import ApplicabilityEngine, ProjectProfile as CatalogProjectProfile
 from norma.catalog.service import CatalogService
+from norma.evaluation.evidence_requirements import (
+    get_required_evidence_types,
+    get_all_evidence_requirements,
+    validate_evidence_completeness,
+    get_minimum_evidence_count,
+    EvidenceType,
+)
 
 
 class VerificationMethodType(str, Enum):
@@ -503,7 +511,10 @@ class EvaluationEngine:
         requirement: CatalogRequirement,
         context: EvaluationContext,
     ) -> Tuple[ComplianceState, List[str], Optional[Finding]]:
-        """Evalúa un requisito individual y devuelve estado, identificadores de evidencias y el hallazgo si no cumple."""
+        """Evalúa un requisito individual y devuelve estado, identificadores de evidencias y el hallazgo si no cumple.
+
+        Fase 3.2: Valida completitud de evidencias según criticidad.
+        """
 
         # Obtiene el método de verificación de este requisito
         method = self._get_verification_method(requirement)
@@ -535,10 +546,41 @@ class EvaluationEngine:
         result = executor.execute(requirement, method, context)
         context.verification_results.append(result)
 
+        # Fase 3.2: Validar completitud de evidencias según criticidad
+        criticidad = getattr(requirement, 'criticality', 'MEDIA') or 'MEDIA'
+        evidence_types = [e.value if hasattr(e, 'value') else e for e in result.evidence_types] if result.evidence_types else []
+
+        # Obtener tipos de evidencia de los evidence_ids (simplificado: asumimos AUTOMATICA para automáticas)
+        if result.evidence_ids and not evidence_types:
+            evidence_types = ["AUTOMATICA"] * len(result.evidence_ids)
+
+        # Validar completitud de evidencias
+        is_complete, missing_types = validate_evidence_completeness(criticidad, evidence_types)
+        min_count = get_minimum_evidence_count(criticidad)
+
+        # Verificar cantidad mínima
+        evidence_count = len(result.evidence_ids) if result.evidence_ids else 0
+        if evidence_count < min_count:
+            missing_types.append(f"min_count:{min_count}")
+
         # Determina el estado de cumplimiento a partir del resultado
         if result.success:
             compliance_state = ComplianceState.CONFORME
             finding = None
+
+            # Fase 3.2: Si la verificación fue exitosa pero faltan evidencias requeridas,
+            # marcar como PENDIENTE y crear hallazgo
+            if missing_types:
+                compliance_state = ComplianceState.PENDIENTE
+                missing_desc = ", ".join(missing_types)
+                finding = self._create_finding(
+                    requirement=requirement,
+                    context=context,
+                    compliance_state=ComplianceState.PENDIENTE,
+                    description=f"Verificación exitosa pero faltan evidencias requeridas para criticidad {criticidad}: {missing_desc}",
+                )
+                context.findings.append(finding)
+                return ComplianceState.PENDIENTE, result.evidence_ids, finding
         else:
             # Comprueba si el requisito permite sustitución manual
             if requirement.requires_human_review or method.requires_human:

@@ -296,7 +296,21 @@ def generate_changelog_from_tasks(all_tasks: list[RoadmapTask]) -> str:
     return "\n".join(lines)
 
 
-def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None, conn: Optional[sqlite3.Connection] = None) -> bool:
+def _find_repo_root(project_root: Path) -> Path:
+    """Encuentra la raíz del repositorio (donde están CHANGELOG.md y docs/ROADMAP.md)."""
+    repo_root = project_root
+    while repo_root != repo_root.parent:
+        # CHANGELOG.md está en la raíz del repo, docs/ROADMAP.md está en subdirectorio docs/
+        has_changelog = (repo_root / "CHANGELOG.md").exists()
+        has_roadmap = (repo_root / "docs" / "ROADMAP.md").exists()
+        if has_changelog and has_roadmap:
+            return repo_root
+        repo_root = repo_root.parent
+    # Fallback: si no se encuentra, usar project_root
+    return project_root
+
+
+def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None, conn: Optional[sqlite3.Connection] = None, repo_root: Optional[Path] = None) -> bool:
     """Sincroniza docs/ROADMAP.md desde la base de datos.
 
     Preserva secciones manuales (1, 1.1, 3, 4) y reemplaza la sección automática
@@ -304,14 +318,17 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None, con
 
     Args:
         project_root: Raíz del proyecto (donde está .norma/)
-        roadmap_path: Ruta a docs/ROADMAP.md (por defecto project_root/docs/ROADMAP.md)
+        roadmap_path: Ruta a docs/ROADMAP.md (por defecto repo_root/docs/ROADMAP.md)
         conn: Conexión existente opcional
+        repo_root: Raíz del repositorio (donde están CHANGELOG.md y docs/). Si None, se auto-detecta.
 
     Returns:
         True si hubo cambios, False si ya estaba sincronizado
     """
+    if repo_root is None:
+        repo_root = _find_repo_root(project_root)
     if roadmap_path is None:
-        roadmap_path = project_root / "docs" / "ROADMAP.md"
+        roadmap_path = repo_root / "docs" / "ROADMAP.md"
 
     phases, all_tasks = load_roadmap_from_db(project_root, conn)
 
@@ -364,22 +381,25 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None, con
     return changed
 
 
-def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None, conn: Optional[sqlite3.Connection] = None) -> bool:
+def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None, conn: Optional[sqlite3.Connection] = None, repo_root: Optional[Path] = None) -> bool:
     """Sincroniza CHANGELOG.md desde tareas completadas.
 
     Inserta entradas generadas después de '## [Unreleased]' preservando el resto.
     Usa marcadores de inicio/fin para reemplazar solo la sección auto-generada.
 
     Args:
-        project_root: Raíz del proyecto
-        changelog_path: Ruta a CHANGELOG.md (por defecto project_root/CHANGELOG.md)
+        project_root: Raíz del proyecto (donde está .norma/)
+        changelog_path: Ruta a CHANGELOG.md (por defecto repo_root/CHANGELOG.md)
         conn: Conexión existente opcional
+        repo_root: Raíz del repositorio (donde está CHANGELOG.md). Si None, se auto-detecta.
 
     Returns:
         True si hubo cambios
     """
+    if repo_root is None:
+        repo_root = _find_repo_root(project_root)
     if changelog_path is None:
-        changelog_path = project_root / "CHANGELOG.md"
+        changelog_path = repo_root / "CHANGELOG.md"
 
     _, all_tasks = load_roadmap_from_db(project_root, conn)
     generated = generate_changelog_from_tasks(all_tasks)
@@ -463,8 +483,11 @@ def sync_all(project_root: Path, conn: Optional[sqlite3.Connection] = None) -> t
     Returns:
         Tupla (roadmap_changed, changelog_changed)
     """
-    roadmap_changed = sync_roadmap_md(project_root, conn=conn)
-    changelog_changed = sync_changelog_md(project_root, conn=conn)
+    # Resolver a ruta absoluta para que _find_repo_root funcione correctamente
+    project_root = project_root.resolve()
+    repo_root = _find_repo_root(project_root)
+    roadmap_changed = sync_roadmap_md(project_root, conn=conn, repo_root=repo_root)
+    changelog_changed = sync_changelog_md(project_root, conn=conn, repo_root=repo_root)
     return roadmap_changed, changelog_changed
 
 
@@ -474,6 +497,9 @@ def check_sync(project_root: Path, conn: Optional[sqlite3.Connection] = None) ->
     Returns:
         Tupla (roadmap_ok, changelog_ok) - True si sincronizado
     """
+    # Auto-detectar repo_root para leer los archivos correctos
+    repo_root = _find_repo_root(project_root)
+    
     # Simular sincronización en memoria
     phases, all_tasks = load_roadmap_from_db(project_root, conn)
 
@@ -483,7 +509,7 @@ def check_sync(project_root: Path, conn: Optional[sqlite3.Connection] = None) ->
     completed_section = generate_completed_section(all_tasks)
     expected_auto = f"{AUTO_START}\n{phases_section}\n{active_section}\n{completed_section}\n{AUTO_END}"
 
-    roadmap_path = project_root / "docs" / "ROADMAP.md"
+    roadmap_path = repo_root / "docs" / "ROADMAP.md"
     roadmap_ok = True
     if roadmap_path.exists():
         current = roadmap_path.read_text(encoding="utf-8")
@@ -501,7 +527,7 @@ def check_sync(project_root: Path, conn: Optional[sqlite3.Connection] = None) ->
                 roadmap_ok = False
 
     # CHANGELOG.md
-    changelog_path = project_root / "CHANGELOG.md"
+    changelog_path = repo_root / "CHANGELOG.md"
     changelog_ok = True
     if changelog_path.exists():
         current = changelog_path.read_text(encoding="utf-8")

@@ -46,6 +46,7 @@ from .entities import (
     AssessmentItem,
     RiskAcceptance,
     Run,
+    CriticalityLevel,
 )
 
 from .relationships import (
@@ -117,6 +118,7 @@ __all__ = [
     "AssessmentItem",
     "RiskAcceptance",
     "Run",
+    "CriticalityLevel",
     # Relationships
     "RelationshipType",
     "Relationship",

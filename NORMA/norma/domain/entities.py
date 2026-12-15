@@ -42,6 +42,14 @@ from .states import (
 )
 
 
+class CriticalityLevel(str, Enum):
+    """Niveles de criticidad para requisitos y hallazgos."""
+    CRITICA = "CRITICA"
+    ALTA = "ALTA"
+    MEDIA = "MEDIA"
+    BAJA = "BAJA"
+
+
 # =============================================================================
 # HELPERS
 # =============================================================================
