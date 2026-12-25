@@ -68,17 +68,17 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ## 3. Estado actual
 
-Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 19 acciones de CLI en 17 comandos, 17 herramientas MCP, API formal, personalizacion, medicion de tokens y `adoptar`). Fase 2.1 completada: seccion `Reglas` restaurada en arquitectura, recuentos sincronizados, `tokens` en MCP y suite de pruebas (27 tests) en el CI. Fase 3 en curso: repositorio publicado en GitHub; preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA) y licencia unificada en todo el repo a `EUPL-1.2 OR AGPL-3.0-only`; primer proyecto real mergeado (PR #1 de GTM, merge commit `c256269`, CI verde); migracion documental de GTM a las zonas y activacion de `verificar.yml` mergeadas (PR #2 de GTM, merge commit `74ee4b8`). Consolidaciones recientes (`d474d2f`, `c64eb74`): `cli.py` restaurado, walker compartido respetando `.gitignore` y rutas ocultas, salida compacta en `adoptar --dry-run` con `--detallado`, reconocimiento de `REUSE.toml`, `# norma: allow-fixture` auditado, `contexto` ampliado, equivalencias en `auditar documentacion`, modulo de preferencias (`preferencias.json`), puertos dinamicos (`core/puertos.py`), integraciones opcionales de la triada, `TestFactories` aislado, `filter="data"` en `tarfile`, `.gitignore` WAL y ficha `docs/IDEAS/YDALGO_TRUST.md`.
+Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 19 acciones de CLI en 17 comandos, 17 herramientas MCP, API formal, personalizacion, medicion de tokens y `adoptar`). Fase 2.1 completada: seccion `Reglas` restaurada en arquitectura, recuentos sincronizados, `tokens` en MCP y suite de pruebas (27 tests) en el CI. Fase 3 en curso: repositorio publicado en GitHub; preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA) y licencia unificada en todo el repo a `EUPL-1.2 OR AGPL-3.0-only`; primer proyecto real mergeado (PR #1 de GTM, merge commit `c256269`, CI verde); migracion documental de GTM a las zonas y activacion de `verificar.yml` mergeadas (PR #2 de GTM, merge commit `74ee4b8`). Consolidaciones recientes (`d474d2f`, `c64eb74`): `cli.py` restaurado, walker compartido respetando `.gitignore` y rutas ocultas, salida compacta en `adoptar --dry-run` con `--detallado`, reconocimiento de `REUSE.toml`, `# norma: allow-fixture` auditado, `contexto` ampliado, equivalencias en `auditar documentacion`, modulo de preferencias (`preferencias.json`), puertos dinamicos (`core/puertos.py`), integraciones opcionales de la triada, `TestFactories` aislado, `filter="data"` en `tarfile`, `.gitignore` WAL y ficha `docs/IDEAS/SELLO.md`.
 
 ## 4. Ideas planificadas (incubadas en NORMA)
 
-- **Ydalgo Trust (confianza, procedencia e integridad):** evolucionar los controles actuales de SBOM (`SEC-SUP`), workflows y evidencias hacia hashes/firmas de artefactos, procedencia, reproducibilidad y atestaciones verificables bajo `norma/v1`. **No** se abre como repositorio independiente por ahora; ver [IDEAS/YDALGO_TRUST.md](IDEAS/YDALGO_TRUST.md).
+- **Sello (integridad, procedencia y atestación `sello/v1`):** evolucionar los controles actuales de SBOM (`SEC-SUP`), workflows y evidencias hacia hashes/firmas de artefactos, procedencia, reproducibilidad y sellos verificables bajo `norma/v1`. Fase 1 implementada en `NORMA/norma/core/sello.py`; ver [IDEAS/SELLO.md](IDEAS/SELLO.md).
 
 ## 5. Documentos relacionados
 
 - [PLANTILLAS/FICHA_ROADMAP.md](PLANTILLAS/FICHA_ROADMAP.md)
 - [IDEAS/NORMA_MEMORIA.md](IDEAS/NORMA_MEMORIA.md)
 - [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md)
-- [IDEAS/YDALGO_TRUST.md](IDEAS/YDALGO_TRUST.md)
+- [IDEAS/SELLO.md](IDEAS/SELLO.md)
 - [SIVP.md](../SIVP.md)
 - [CHECKLIST.md](../CHECKLIST.md)

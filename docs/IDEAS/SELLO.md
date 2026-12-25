@@ -1,8 +1,15 @@
-# Idea: Ydalgo Trust (incubado dentro de NORMA)
+# Idea: Sello (integrado en NORMA)
 
 ## Estado
-- **Estado:** idea planificada (no implementada como proyecto separado).
-- **Decisión actual:** incubar estas capacidades como módulos dentro de NORMA en lugar de abrir un repositorio independiente. Solo se valorará extraerla como proyecto aparte (`Ydalgo Trust`) cuando tenga identidad propia, casos de uso autónomos fuera de NORMA y contratos estables.
+- **Estado:** Fase 1 implementada dentro de NORMA (`NORMA/norma/core/sello.py`, CLI `norma sello generar|verificar`, esquema `sello/v1` y pruebas `NORMA/tests/test_sello.py`).
+- **Decisión actual:** incubar estas capacidades como módulos dentro de NORMA en lugar de abrir un repositorio independiente. Solo se valorará extraerla como proyecto aparte (`Sello`) cuando tenga identidad propia, casos de uso autónomos fuera de NORMA y contratos estables.
+
+## Implementado en Fase 1
+- Inventario determinista con hashes `SHA-256` por archivo y `digest_raiz` global (reutilizando `core/walker.py`, por lo que respeta `.gitignore` y exclusiones).
+- Procedencia Git (commit, rama y estado limpio/sucio) y enlace al estado del SBOM SPDX 2.3 (`core/sbom.py`).
+- Firma opcional `HMAC-SHA256` vía variable de entorno `NORMA_SELLO_KEY` (sin almacenar ni imprimir la clave), con verificación en tiempo constante.
+- Detección explícita de archivos `modificados`, `ausentes` y `nuevos`, y advertencia auditable si un manifiesto firmado se verifica sin clave.
+- Subcomandos CLI `norma sello generar` y `norma sello verificar` bajo contrato `norma/v1`.
 
 ## Objetivo
 Verificar de forma determinista y reproducible que lo que un proyecto instala, ejecuta, distribuye o entrega coincide realmente con lo que afirma ser.

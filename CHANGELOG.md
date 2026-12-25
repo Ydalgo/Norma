@@ -58,8 +58,9 @@ y el proyecto usa versionado semantico.
   reglas de amenazas IA en `.md` salvo modo estricto; `contexto` ampliado a
   `configuracion/pyproject.toml` y scripts de verificacion; equivalencias
   declarativas en `auditar documentacion`.
-- Ficha de idea `docs/IDEAS/YDALGO_TRUST.md` incubada dentro de NORMA y
-  referenciada en `docs/ROADMAP.md`.
+- Ficha de idea `docs/IDEAS/SELLO.md` y Fase 1 (`core/sello.py`, CLI
+  `norma sello generar|verificar`, esquema `sello/v1`) integradas dentro de
+  NORMA.
 - Unificacion completa de la licencia del repositorio a
   `EUPL-1.2 OR AGPL-3.0-only` (incluyendo `LICENSES/AGPL-3.0-only.txt`,
   `REUSE.toml`, `NOTICE`, `pyproject.toml`, `dependencias.py` y cabeceras

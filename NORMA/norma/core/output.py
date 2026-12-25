@@ -38,6 +38,7 @@ TIPOS_CANONICOS = frozenset(
         "integracion",
         "preferencias",
         "puerto",
+        "sello",
     }
 )
 

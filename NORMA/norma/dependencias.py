@@ -67,6 +67,8 @@ DEPENDENCIAS_EXTERNAS_OBLIGATORIAS: tuple[str, ...] = ()
 NORMA_DIR_NAME: str = ".norma"
 CONFIG_FILE_NAME: str = "config.json"
 PREFERENCIAS_FILE_NAME: str = "preferencias.json"
+SELLO_FILE_NAME: str = "sello.json"
+SELLO_SCHEMA: str = "sello/v1"
 RUNS_FILE_NAME: str = "runs.jsonl"
 PROJECT_DB_FILE_NAME: str = "project.db"
 EVENTS_FILE_NAME: str = "events.jsonl"
@@ -152,6 +154,10 @@ def ruta_preferencias_proyecto(root: Any) -> Path:
 
 def ruta_preferencias_global() -> Path:
     return norma_home() / PREFERENCIAS_FILE_NAME
+
+
+def ruta_sello(root: Any) -> Path:
+    return ruta_capa_norma(root) / SELLO_FILE_NAME
 
 
 def ruta_runs(root: Any) -> Path:

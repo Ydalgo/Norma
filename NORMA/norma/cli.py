@@ -32,6 +32,7 @@ from .core.preferencias import (
 )
 from .core.puertos import resolver_puerto_servicio
 from .core.runs import registrar_run
+from .core.sello import generar_sello, verificar_sello
 from .documentar import documentar
 from .ecosistema import diagnosticar_entorno, obtener_version_info
 from .estructura import aplicar_estructura
@@ -503,6 +504,22 @@ def main(argv=None):
     parser_puerto_resolver.add_argument("--host", default="127.0.0.1")
     _add_repo(parser_puerto_resolver)
 
+    parser_sello = subparsers.add_parser(
+        "sello",
+        help="Genera y verifica sellos de integridad y procedencia (sello/v1)",
+    )
+    sub_sello = parser_sello.add_subparsers(dest="accion")
+    parser_sello_generar = sub_sello.add_parser(
+        "generar", help="Genera el manifiesto sello/v1 del repositorio"
+    )
+    parser_sello_generar.add_argument("--salida", default=None, help="Ruta de salida del manifiesto JSON")
+    _add_repo(parser_sello_generar)
+    parser_sello_verificar = sub_sello.add_parser(
+        "verificar", help="Verifica integridad, deriva y firma opcional del sello"
+    )
+    parser_sello_verificar.add_argument("--archivo", default=None, help="Ruta del manifiesto JSON a verificar")
+    _add_repo(parser_sello_verificar)
+
     parser_roadmap = subparsers.add_parser(
         "roadmap", help="Sincroniza docs/ROADMAP.md y CHANGELOG.md desde la base de datos"
     )
@@ -763,6 +780,17 @@ def main(argv=None):
             incidencias=[],
             evidencia=evidencia,
         )
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "sello":
+        accion = getattr(args, "accion", None) or "verificar"
+        if accion == "generar":
+            resultado = generar_sello(repo, salida=getattr(args, "salida", None))
+        elif accion == "verificar":
+            resultado = verificar_sello(repo, archivo=getattr(args, "archivo", None))
+        else:
+            parser_sello.print_help()
+            return 2
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "roadmap":
