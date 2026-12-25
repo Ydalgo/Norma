@@ -89,7 +89,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - **Sincronización bidireccional `ROADMAP.md` / `CHANGELOG.md`:** consolidar el uso real de `roadmap_tasks` y `roadmap_phases` en `.norma/project.db` junto con el registro `.norma/events.jsonl` (`ADR-0004`).
 
 ### 4.3 Seguridad, cadena de suministro y cumplimiento
-- **Escaneo de vulnerabilidades offline (`SEC-SUP-004`):** cruzar SBOM SPDX 2.3 con licencias efectivas y avisos de vulnerabilidades sin depender de servicios externos obligatorios.
+- **Escaneo de vulnerabilidades offline (`SEC-SUP-004`):** cruce offline implementado en `NORMA/norma/core/sbom_vulns.py` (configurable vía `seguridad.vulns_db` en `.norma/config.json`, sin red ni dependencias externas). Pendiente: cruce con licencias efectivas y sincronización opcional de bases de avisos.
 - **Analizadores SBOM adicionales:** ampliar más allá de Python y npm.
 - **Matriz ENS medida a medida:** evolucionar [seguridad/matriz_ens.md](seguridad/matriz_ens.md) desde el mapeo por familias al desglose del Anexo II (incluidos refuerzos de categoría ALTA) por proyecto.
 - **Catálogo regulatorio España/UE:** poblar con fuentes oficiales y reglas de aplicabilidad explícita (ENS RD 311/2022, Reglamento IA 2024/1689, RGPD/LOPDGDD, CRA, NIS2).

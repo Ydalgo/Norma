@@ -195,6 +195,12 @@ def _ruta_sbom_config(root: Path):
     return ruta if isinstance(ruta, str) and ruta else None
 
 
+def _ruta_vulns_config(root: Path):
+    seguridad = _config(root).get("seguridad") or {}
+    ruta = seguridad.get("vulns_db") if isinstance(seguridad, dict) else None
+    return ruta if isinstance(ruta, str) and ruta else None
+
+
 _RE_WORKFLOW = re.compile(r"(^|/)\.github/workflows/[^/]+\.ya?ml$")
 
 
@@ -531,7 +537,12 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
             }
         )
 
-    suministro = evaluar_suministro(root, exclusiones_sbom, _ruta_sbom_config(root))
+    suministro = evaluar_suministro(
+        root,
+        exclusiones_sbom,
+        _ruta_sbom_config(root),
+        _ruta_vulns_config(root),
+    )
     suministro_es_fallo = bool(suministro and suministro.get("fallo"))
     if suministro is not None and suministro.get("incidencias"):
         checks_fallados.add("suministro")

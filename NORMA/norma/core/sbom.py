@@ -486,7 +486,12 @@ def comparar(raiz, excluir=(), sbom_rel: str | None = None):
     return False, mensajes, ruta_rel
 
 
-def evaluar_suministro(raiz, excluir=(), sbom_rel: str | None = None):
+def evaluar_suministro(
+    raiz,
+    excluir=(),
+    sbom_rel: str | None = None,
+    vulns_rel: str | None = None,
+):
     """Evaluacion para el auditor de seguridad. None = no aplicable."""
     raiz_path = Path(raiz).resolve()
     desc = descubrir(raiz_path, excluir, sbom_rel)
@@ -515,6 +520,22 @@ def evaluar_suministro(raiz, excluir=(), sbom_rel: str | None = None):
             fallo = True
             for mensaje in mensajes:
                 incidencias.append(("error", ruta_rel, mensaje))
+        if vulns_rel:
+            from .sbom_vulns import evaluar_vulns_offline
+
+            ruta_vulns = Path(vulns_rel)
+            if not ruta_vulns.is_absolute():
+                ruta_vulns = raiz_path / ruta_vulns
+            try:
+                sbom_doc = json.loads((raiz_path / ruta_rel).read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                sbom_doc = None
+            if isinstance(sbom_doc, dict):
+                res_vulns = evaluar_vulns_offline(sbom_doc, ruta_vulns, ruta_rel)
+                if res_vulns is not None:
+                    if res_vulns["fallo"]:
+                        fallo = True
+                    incidencias.extend(res_vulns["incidencias"])
     sin_resolver = sorted({
         f"{e['nombre']}"
         for e in _fusionar(desc)
