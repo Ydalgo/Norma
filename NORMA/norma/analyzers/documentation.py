@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Auditoria documental para DevTools.
 
@@ -12,8 +12,9 @@ sin evidencia es un error de integridad (DOC-AFI), no una opinion.
 import re
 from pathlib import Path
 
-from ..core.config import leer_config, nivel_estructura
+from ..core.config import leer_config, nivel_estructura, resolver_equivalencia
 from ..core.output import build_result
+from ..core.walker import listar_archivos
 from .security import _declara_pqc
 from ..evaluation.evidence_requirements import (
     get_required_evidence_types,
@@ -113,9 +114,7 @@ def _protegida(linea_baja: str, inicio: int) -> bool:
 def _ficheros_afirmaciones(root: Path) -> list:
     """Documentacion sobre el proyecto (no normas, plantillas ni registros)."""
     candidatos = []
-    for ruta in sorted(root.rglob("*.md")):
-        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
-            continue
+    for ruta in listar_archivos(root, extensiones=".md"):
         rel = ruta.relative_to(root).as_posix()
         if rel == "CHANGELOG.md" or rel.startswith(_EXCLUIR_AFIRMACIONES):
             continue
@@ -126,11 +125,7 @@ def _ficheros_afirmaciones(root: Path) -> list:
 
 
 def _evidencia_certificado(root: Path) -> bool:
-    for ruta in root.rglob("*"):
-        if not ruta.is_file():
-            continue
-        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
-            continue
+    for ruta in listar_archivos(root):
         if "certif" in ruta.name.lower():
             return True
     return False
@@ -141,11 +136,7 @@ def _evidencia_equidad(root: Path) -> bool:
     
     Busca: model cards con métricas de fairness, datasets con evaluación de sesgo,
     métricas de fairness (DP, EO, EOpp, calibration), informes de bias testing."""
-    for ruta in root.rglob("*"):
-        if not ruta.is_file():
-            continue
-        if any(parte in _DIRS_IGNORADOS for parte in ruta.parts):
-            continue
+    for ruta in listar_archivos(root):
         nombre = ruta.name.lower()
         if any(pal in nombre for pal in (
                 "fairness", "equidad", "bias", "sesgo",
@@ -236,9 +227,7 @@ def _enlaces_markdown(ruta: Path):
 
 def _rotos(root: Path):
     rotos = []
-    for ruta in sorted(root.rglob("*.md")):
-        if ".git" in ruta.parts:
-            continue
+    for ruta in listar_archivos(root, extensiones=".md"):
         for destino in _enlaces_markdown(ruta):
             if destino.startswith(("http://", "https://", "mailto:", "#")):
                 continue
@@ -258,7 +247,9 @@ def _rotos(root: Path):
 
 def auditar_documentacion(root: str = ".") -> dict:
     root = Path(root).resolve()
+    config = leer_config(root)
     incidencias = []
+    equivalencias = []
     existentes = 0
     ausentes = 0
     perfil = obligatorios_para(root)
@@ -267,16 +258,21 @@ def auditar_documentacion(root: str = ".") -> dict:
         if (root / rel).exists():
             existentes += 1
         else:
-            ausentes += 1
-            incidencias.append(
-                {
-                    "identificador": f"DOC-{len(incidencias) + 1:03d}",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": rel,
-                    "detalle": "documento obligatorio ausente",
-                }
-            )
+            equiv = resolver_equivalencia(root, rel, config)
+            if equiv:
+                existentes += 1
+                equivalencias.append({"requerido": rel, "equivalencia": equiv})
+            else:
+                ausentes += 1
+                incidencias.append(
+                    {
+                        "identificador": f"DOC-{len(incidencias) + 1:03d}",
+                        "tipo": TIPO,
+                        "severidad": "error",
+                        "referencia": rel,
+                        "detalle": "documento obligatorio ausente",
+                    }
+                )
 
     enlaces_rotos = _rotos(root)
     incidencias.extend(enlaces_rotos)
@@ -315,9 +311,16 @@ def auditar_documentacion(root: str = ".") -> dict:
                 pass
 
     estado = "ok" if not incidencias else "incidencias"
-    evidencia = "informe: auditoria documental"
-    if aplica_afirmaciones:
-        evidencia += ", afirmaciones verificadas contra evidencia"
+    if equivalencias:
+        evidencia = {
+            "informe": "auditoria documental"
+            + (", afirmaciones verificadas contra evidencia" if aplica_afirmaciones else ""),
+            "equivalencias": equivalencias,
+        }
+    else:
+        evidencia = "informe: auditoria documental"
+        if aplica_afirmaciones:
+            evidencia += ", afirmaciones verificadas contra evidencia"
     return build_result(
         tipo=TIPO,
         estado=estado,

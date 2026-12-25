@@ -31,6 +31,22 @@ python -m norma.mcp.server
 
 En Windows hay lanzadores en `scripts/norma.ps1` y `scripts/norma.cmd`.
 
+## Portabilidad, entorno y fuente unica
+
+- `norma/dependencias.py` es la fuente unica de verdad para identidad, version,
+  esquema de salida, rutas, nombres de ficheros, activos web, overrides y
+  pilares del ecosistema.
+- Variables de entorno soportadas: `NORMA_HOME` (carpeta base global; por
+  defecto `~/.norma`), `GT_TOOLS_DIR` o `NORMA_TOOLS_DIR` (destino de pilares
+  faltantes) y `GT_REPO_GT`, `GT_REPO_GTM`, `GT_REPO_NORMA` (URLs de
+  repositorios del ecosistema).
+- Los activos HTML, CSS y JS del informe estan separados y empaquetados en
+  `norma/plantillas/web/`.
+- Sin dependencias externas obligatorias en tiempo de ejecucion: funciona con
+  biblioteca estandar de Python 3.9 o superior en Windows y Linux.
+- `norma update --install-missing` instala los pilares faltantes (`gt`, `gtm`)
+  y `norma doctor` diagnostica el entorno sin crear `.norma/` ni migrar bases.
+
 ## Contrato `norma/v1` y flags globales
 
 Todas las salidas usan el sobre `norma/v1`: `schema`, `ok`, `version`, `tipo`,
@@ -124,7 +140,7 @@ disponibles.
 
 ## Licencia y créditos
 
-NORMA se distribuye bajo **licencia dual EUPL-1.2 o AGPL-3.0-or-later**.
+NORMA se distribuye bajo **licencia dual EUPL-1.2 o AGPL-3.0-only**.
 Consulta [LICENSING.md](../LICENSING.md), [ATTRIBUTION.md](../ATTRIBUTION.md)
 y [TRADEMARK.md](../TRADEMARK.md).
 

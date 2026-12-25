@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 """Registra una ejecucion del experimento A/B real en `.norma/runs.jsonl`.
 
 Lo usa el harness externo que ejecuta agentes (p. ej. GuarIdA): tras cada

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Gestión de conexiones de base de datos para la capa de persistencia de NORMA.
 
@@ -21,6 +21,15 @@ from typing import Optional, Iterator, Any
 from dataclasses import dataclass
 
 from norma.core.config import leer_config, guardar_config
+from norma.dependencias import (
+    EPHEMERAL_DB_FILE_NAME,
+    GLOBAL_DB_FILE_NAME,
+    PROJECT_VERSION_DEFECTO,
+    directorio_efimero_defecto,
+    directorio_global_defecto,
+    ruta_db_proyecto,
+    ruta_eventos,
+)
 
 
 # =============================================================================
@@ -28,8 +37,8 @@ from norma.core.config import leer_config, guardar_config
 # =============================================================================
 
 # Rutas por defecto (configurables por entorno o configuración)
-DEFAULT_GLOBAL_DIR = Path.home() / ".norma" / "global"
-DEFAULT_EPHEMERAL_DIR = Path.home() / ".norma" / "ephemeral"
+DEFAULT_GLOBAL_DIR = directorio_global_defecto()
+DEFAULT_EPHEMERAL_DIR = directorio_efimero_defecto()
 
 # Almacenamiento thread-local para conexiones
 _thread_local = threading.local()
@@ -160,7 +169,7 @@ class GlobalDatabase(DatabaseConnection):
 
     def __init__(self, db_path: Optional[Path] = None):
         if db_path is None:
-            db_path = DEFAULT_GLOBAL_DIR / "norma_global.db"
+            db_path = DEFAULT_GLOBAL_DIR / GLOBAL_DB_FILE_NAME
         super().__init__(db_path)
         self._initialized = False
 
@@ -389,8 +398,7 @@ class ProjectDatabase(DatabaseConnection):
     def __init__(self, project_root: Path, db_path: Optional[Path] = None):
         if db_path is None:
             # Por defecto: .norma/project.db dentro del proyecto
-            norma_dir = project_root / ".norma"
-            db_path = norma_dir / "project.db"
+            db_path = ruta_db_proyecto(project_root)
         super().__init__(db_path)
         self.project_root = project_root
         self._initialized = False
@@ -402,7 +410,7 @@ class ProjectDatabase(DatabaseConnection):
 
         # Configura el log de eventos (append-only JSONL en .norma/events.jsonl)
         from .events import configure_event_log
-        configure_event_log(self.project_root / ".norma" / "events.jsonl")
+        configure_event_log(ruta_eventos(self.project_root))
 
         conn = self.connect()
         self._create_schema(conn)
@@ -413,7 +421,7 @@ class ProjectDatabase(DatabaseConnection):
 
     def _create_schema(self, conn: sqlite3.Connection) -> None:
         """Crea el esquema de proyecto."""
-        conn.executescript("""
+        conn.executescript(f"""
             CREATE TABLE IF NOT EXISTS schema_version (
                 scope TEXT PRIMARY KEY,
                 version INTEGER NOT NULL,
@@ -429,7 +437,7 @@ class ProjectDatabase(DatabaseConnection):
                 id TEXT PRIMARY KEY,
                 name TEXT NOT NULL,
                 description TEXT,
-                version TEXT NOT NULL DEFAULT '0.1.0',  -- Versión proyecto (SemVer)
+                version TEXT NOT NULL DEFAULT '{PROJECT_VERSION_DEFECTO}',  -- Versión proyecto (SemVer)
                 profile_json TEXT NOT NULL,    -- JSON: ProjectProfile
                 config_json TEXT,              -- JSON: .norma/config.json
                 schema_version INTEGER NOT NULL DEFAULT 1,
@@ -724,7 +732,7 @@ class EphemeralDatabase(DatabaseConnection):
 
     def __init__(self, db_path: Optional[Path] = None, default_ttl_seconds: int = 86400):
         if db_path is None:
-            db_path = DEFAULT_EPHEMERAL_DIR / "ephemeral.db"
+            db_path = DEFAULT_EPHEMERAL_DIR / EPHEMERAL_DB_FILE_NAME
         super().__init__(db_path)
         self.default_ttl = default_ttl_seconds
         self._initialized = False
@@ -927,10 +935,10 @@ class DatabaseConfig:
     ephemeral_dir: Path = DEFAULT_EPHEMERAL_DIR
 
     def global_db_path(self) -> Path:
-        return self.global_dir / "norma_global.db"
+        return self.global_dir / GLOBAL_DB_FILE_NAME
 
     def ephemeral_db_path(self) -> Path:
-        return self.ephemeral_dir / "ephemeral.db"
+        return self.ephemeral_dir / EPHEMERAL_DB_FILE_NAME
 
     def project_db_path(self, project_root: Path) -> Path:
-        return project_root / ".norma" / "project.db"
+        return ruta_db_proyecto(project_root)

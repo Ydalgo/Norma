@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Autoactualizacion de NORMA, pilares del ecosistema e integracion en agentes.
 
@@ -23,29 +23,20 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
+# `shutil` se mantiene importado aqui para que las pruebas puedan mockear
+# `actualizador.shutil.which` sin acoplarse al modulo de dependencias.
+
 from . import __version__
-
-DIR_TOOLS_DEFECTO = Path(
-    os.environ.get("GT_TOOLS_DIR") or (Path.home() / ".local" / "share" / "ydalgo-tools")
+from .dependencias import (
+    DIR_TOOLS_DEFECTO,
+    REPOS_ECOSISTEMA,
+    es_archivo_seguro as _es_archivo_seguro,
+    es_dir_seguro as _es_dir_seguro,
+    home_seguro,
+    pilares_hermanos,
+    repo_url_ecosistema,
+    tools_dir_defecto,
 )
-
-REPOS_ECOSISTEMA: dict[str, dict[str, str]] = {
-    "gt": {
-        "ejecutable": "gt",
-        "repo_url": os.environ.get("GT_REPO_GT") or "https://github.com/Ydalgo/Guarda-Tokens.git",
-        "dir_nombre": "Guarda-Tokens",
-    },
-    "gtm": {
-        "ejecutable": "gtm",
-        "repo_url": os.environ.get("GT_REPO_GTM") or "https://github.com/Ydalgo/GitHub-Token-Manager.git",
-        "dir_nombre": "GitHub-Token-Manager",
-    },
-    "norma": {
-        "ejecutable": "norma",
-        "repo_url": os.environ.get("GT_REPO_NORMA") or "https://github.com/Ydalgo/Norma.git",
-        "dir_nombre": "Norma",
-    },
-}
 
 # Agentes con integracion gestionada. Las rutas relativas se resuelven contra
 # el home del usuario; solo se escriben si la carpeta base del agente existe.
@@ -121,20 +112,6 @@ def _run_cmd(
         return 1, "", str(exc)
 
 
-def _es_dir_seguro(ruta: Path) -> bool:
-    try:
-        return ruta.is_dir()
-    except OSError:
-        return False
-
-
-def _es_archivo_seguro(ruta: Path) -> bool:
-    try:
-        return ruta.is_file()
-    except OSError:
-        return False
-
-
 def _estado_git_remoto(repo_dir: Path, *, check_only: bool, git_bin: str = "git") -> dict[str, Any]:
     if not _es_dir_seguro(repo_dir / ".git"):
         return {"ok": True, "skipped": True, "reason": "No es un repositorio Git"}
@@ -165,10 +142,11 @@ def _base_agente(spec: dict[str, Any], home: Optional[Path]) -> Path:
     """Devuelve la primera carpeta base existente del agente, o la primaria."""
     agente = spec["agente"]
     if agente == "opencode" and home is None:
-        xdg = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
-        candidatas = [xdg / "opencode", Path.home() / ".opencode", Path.home() / ".config" / "opencode"]
+        home_usuario = home_seguro()
+        xdg = Path(os.environ.get("XDG_CONFIG_HOME", str(home_usuario / ".config")))
+        candidatas = [xdg / "opencode", home_usuario / ".opencode", home_usuario / ".config" / "opencode"]
     else:
-        raiz = home if home is not None else Path.home()
+        raiz = home if home is not None else home_seguro()
         candidatas = [raiz / rel for rel in spec["base_rels"]]
         if agente == "opencode":
             # En pruebas con home aislado la ruta .config/opencode es la habitual.
@@ -401,14 +379,15 @@ def gestion_pilar(
     if not spec:
         return {"ok": False, "nombre": nombre, "error": f"Herramienta no registrada: {nombre}"}
 
-    base_tools = Path(tools_dir) if tools_dir is not None else DIR_TOOLS_DEFECTO
+    base_tools = Path(tools_dir) if tools_dir is not None else tools_dir_defecto()
     destino = base_tools / spec["dir_nombre"]
     ruta_bin = shutil.which(spec["ejecutable"])
     instalada = ruta_bin is not None
+    repo_url = repo_url_ecosistema(nombre)
     info: dict[str, Any] = {
         "nombre": nombre,
         "ejecutable": spec["ejecutable"],
-        "repo_url": spec["repo_url"],
+        "repo_url": repo_url,
         "instalada": instalada,
         "ruta_bin": ruta_bin,
         "destino": str(destino),
@@ -421,7 +400,7 @@ def gestion_pilar(
 
         base_tools.mkdir(parents=True, exist_ok=True)
         if not _es_dir_seguro(destino / ".git"):
-            rc_c, out_c, err_c = _run_cmd([git_bin, "clone", spec["repo_url"], str(destino)], timeout_s=180)
+            rc_c, out_c, err_c = _run_cmd([git_bin, "clone", repo_url, str(destino)], timeout_s=180)
             if rc_c != 0:
                 info.update({"ok": False, "estado": "error_clone", "error": err_c or out_c})
                 return info
@@ -482,7 +461,7 @@ def ejecutar_actualizacion(
     )
 
     pilares: dict[str, dict[str, Any]] = {}
-    for nombre in ("gt", "gtm"):
+    for nombre in pilares_hermanos():
         pilares[nombre] = gestion_pilar(
             nombre,
             tools_dir=tools_dir,

@@ -1,10 +1,25 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """NORMA: normativa operativa y herramienta de verificacion para agentes."""
 
-__version__ = "0.1.0"
-__author__ = "Ydalgo"
-__license__ = "AGPL-3.0-or-later OR EUPL-1.2"
-__url__ = "https://github.com/Ydalgo/Norma"
-__copyright__ = "Copyright (C) 2026 Ydalgo"
+_META_DEPENDENCIAS = {
+    "__author__": "APP_AUTOR",
+    "__copyright__": "APP_COPYRIGHT",
+    "__license__": "APP_LICENCIA",
+    "__url__": "APP_URL",
+    "__version__": "APP_VERSION",
+}
+
+__all__ = list(_META_DEPENDENCIAS)
+
+
+def __getattr__(nombre: str):
+    """Expone metadatos desde `dependencias` sin cargarlo al importar el paquete."""
+    if nombre in _META_DEPENDENCIAS:
+        from . import dependencias
+
+        valor = getattr(dependencias, _META_DEPENDENCIAS[nombre])
+        globals()[nombre] = valor
+        return valor
+    raise AttributeError(f"module {__name__!r} has no attribute {nombre!r}")

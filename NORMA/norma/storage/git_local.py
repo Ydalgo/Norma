@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Operaciones Git locales para los proyectos de NORMA."""
 
@@ -13,6 +13,7 @@ from typing import List, Dict, Any, Optional, Tuple
 from datetime import datetime, timezone
 from enum import Enum
 
+from norma.dependencias import NORMA_DIR_NAME, RUNS_FILE_NAME
 from .paths import ensure_directory, validate_path
 
 
@@ -55,9 +56,9 @@ class GitLocalConfig:
         "*.swo",
         "*~",
         # Específicos de NORMA
-        ".norma/ephemeral/",
-        ".norma/backups/",
-        ".norma/runs.jsonl",  # Fichero grande, no necesario en Git
+        f"{NORMA_DIR_NAME}/ephemeral/",
+        f"{NORMA_DIR_NAME}/backups/",
+        f"{NORMA_DIR_NAME}/{RUNS_FILE_NAME}",  # Fichero grande, no necesario en Git
     ]
 
     def __init__(

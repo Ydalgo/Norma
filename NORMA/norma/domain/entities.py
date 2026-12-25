@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Entidades de dominio principales para la plataforma de cumplimiento NORMA."""
 
@@ -10,6 +10,7 @@ from typing import Optional
 from enum import Enum
 import uuid
 
+from ..dependencias import PROJECT_VERSION_DEFECTO
 from .identifiers import (
     generate_id,
     generate_requirement_id,
@@ -116,7 +117,7 @@ class Project:
     id: str = field(default_factory=generate_project_id)
     nombre: str = ""
     descripcion: str = ""
-    version: str = "0.1.0"                      # Versión del proyecto (SemVer)
+    version: str = PROJECT_VERSION_DEFECTO      # Versión del proyecto (SemVer)
     perfil: ProjectProfile = field(default_factory=ProjectProfile)
     creado_en: str = field(default_factory=_now_iso)
     actualizado_en: str = field(default_factory=_now_iso)

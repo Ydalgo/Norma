@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Gestión de migraciones para la capa de almacenamiento de NORMA."""
 
@@ -18,6 +18,14 @@ import threading
 
 from .paths import DatabaseConfig, ensure_directory, get_disk_space
 from .disk_space import check_disk_space, require_disk_space
+from norma.dependencias import (
+    CONFIG_FILE_NAME,
+    PROJECT_DB_FILE_NAME,
+    RUNS_FILE_NAME,
+    directorio_backups_defecto,
+    directorio_efimero_defecto,
+    directorio_global_defecto,
+)
 
 
 class MigrationStatus(str, Enum):
@@ -382,8 +390,8 @@ class MigrationManager:
 
     def _migrate_config(self, old_dir: Path, new_dir: Path) -> None:
         """Migra el fichero de configuración."""
-        old_config = old_dir / "config.json"
-        new_config = new_dir / "config.json"
+        old_config = old_dir / CONFIG_FILE_NAME
+        new_config = new_dir / CONFIG_FILE_NAME
 
         if old_config.exists():
             with open(old_config, "r", encoding="utf-8") as f:
@@ -393,9 +401,9 @@ class MigrationManager:
             # Añade campos nuevos con valores por defecto
             config.setdefault("version", 2)
             config.setdefault("storage", {
-                "global_dir": str(Path.home() / ".norma" / "global"),
-                "ephemeral_dir": str(Path.home() / ".norma" / "ephemeral"),
-                "backup_primary_dir": str(Path.home() / ".norma" / "backups" / "primary"),
+                "global_dir": str(directorio_global_defecto()),
+                "ephemeral_dir": str(directorio_efimero_defecto()),
+                "backup_primary_dir": str(directorio_backups_defecto()),
             })
             config.setdefault("git", {
                 "enabled": True,
@@ -403,7 +411,7 @@ class MigrationManager:
             })
             config.setdefault("backup", {
                 "enabled": True,
-                "primary_dir": str(Path.home() / ".norma" / "backups" / "primary"),
+                "primary_dir": str(directorio_backups_defecto()),
                 "retention_days": 90,
             })
 
@@ -412,8 +420,8 @@ class MigrationManager:
 
     def _migrate_runs(self, old_dir: Path, new_dir: Path) -> None:
         """Migra runs.jsonl a SQLite."""
-        old_runs = old_dir / "runs.jsonl"
-        new_db = new_dir / "project.db"
+        old_runs = old_dir / RUNS_FILE_NAME
+        new_db = new_dir / PROJECT_DB_FILE_NAME
 
         if not old_runs.exists():
             return

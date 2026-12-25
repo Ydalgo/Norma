@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Cumplimiento NORMA - {project_name}</title>
+    <style>
+{css}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Informe de Cumplimiento NORMA</h1>
+            <div class="meta">
+                Proyecto: {project_name} ({project_id}) | Catálogo: {catalog_id} v{catalog_version} |
+                Generado: {generated_at} por {generated_by}
+            </div>
+        </header>
+
+        <div class="section">
+            <h2>Resumen Ejecutivo</h2>
+            <div>{executive_summary}</div>
+        </div>
+
+        <div class="section">
+            <h2>Visión General de Cumplimiento</h2>
+            <div class="grid">
+                <div class="card conformes">
+                    <h3>{conformes}</h3>
+                    <p>Controles Conformes</p>
+                </div>
+                <div class="card no-conformes">
+                    <h3>{no_conformes}</h3>
+                    <p>No Conformes</p>
+                </div>
+                <div class="card pendientes">
+                    <h3>{pendientes}</h3>
+                    <p>Pendientes</p>
+                </div>
+                <div class="card no-verificable">
+                    <h3>{no_verificable}</h3>
+                    <p>No Verificables</p>
+                </div>
+                <div class="card excepciones">
+                    <h3>{excepciones}</h3>
+                    <p>Excepciones</p>
+                </div>
+            </div>
+            <p><strong>Tasa de cumplimiento:</strong> {compliance_rate:.1f}% ({compliant}/{total} controles)</p>
+            {compliance_table}
+        </div>
+
+        {critical_controls_section}
+
+        <div class="section">
+            <h2>Roadmap de Remediación</h2>
+            {roadmap_summary}
+            <div class="tabs" role="tablist">
+                <button class="tab active" role="tab" data-tab="pending">Pendientes ({pending_count})</button>
+                <button class="tab" role="tab" data-tab="in-progress">En Progreso ({in_progress_count})</button>
+                <button class="tab" role="tab" data-tab="blocked">Bloqueadas ({blocked_count})</button>
+                <button class="tab" role="tab" data-tab="completed">Completadas ({completed_count})</button>
+            </div>
+            <div class="tab-content active" data-tab="pending">{pending_tasks_table}</div>
+            <div class="tab-content" data-tab="in-progress">{in_progress_tasks_table}</div>
+            <div class="tab-content" data-tab="blocked">{blocked_tasks_table}</div>
+            <div class="tab-content" data-tab="completed">{completed_tasks_table}</div>
+        </div>
+
+        <div class="section">
+            <h2>Decisiones y Excepciones</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>{decisions_total}</h3>
+                    <p>Decisiones Totales</p>
+                </div>
+                <div class="card">
+                    <h3>{exceptions_active}</h3>
+                    <p>Excepciones Activas</p>
+                </div>
+            </div>
+            {decisions_table}
+            {exceptions_table}
+        </div>
+
+        <div class="section limitations">
+            <h2>Limitaciones y Advertencias</h2>
+            <ul>{limitations_list}</ul>
+        </div>
+
+        <footer class="footer">
+            Informe generado por NORMA v{version} el {generated_at} por {generated_by} |
+            No sustituye asesoramiento jurídico ni certificación oficial
+        </footer>
+    </div>
+
+    <script>
+{js}
+    </script>
+</body>
+</html>

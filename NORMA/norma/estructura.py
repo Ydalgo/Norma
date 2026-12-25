@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 """Estructura estandar de git y GitHub para proyectos que adoptan el estandar."""
 
 import json
@@ -8,10 +8,11 @@ from pathlib import Path
 
 from .core.config import guardar_config, leer_config
 from .core.output import build_result
+from .dependencias import CONFIG_FILE_NAME, NORMA_DIR_NAME, PLANTILLAS_DIR
 
 TIPO = "estructura"
 
-PLANTILLAS = Path(__file__).resolve().parent / "plantillas"
+PLANTILLAS = PLANTILLAS_DIR
 
 _GITIGNORE = """\
 # Python
@@ -309,6 +310,6 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
             "nivel": "basica",
             "creados": creados,
             "omitidos": omitidos,
-            "config": ".norma/config.json",
+            "config": f"{NORMA_DIR_NAME}/{CONFIG_FILE_NAME}",
         },
     )

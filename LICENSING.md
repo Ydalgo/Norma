@@ -8,7 +8,7 @@ cada uso, una de estas dos licencias de software libre:
 | Opción | Texto completo | Identificador SPDX |
 |---|---|---|
 | **EUPL-1.2** — Licencia Pública de la Unión Europea v. 1.2 | [`LICENSES/EUPL-1.2.txt`](LICENSES/EUPL-1.2.txt) | `EUPL-1.2` |
-| **AGPL-3.0-only** — GNU Affero General Public License v3.0 | [`LICENSES/AGPL-3.0-or-later.txt`](LICENSES/AGPL-3.0-or-later.txt) | `AGPL-3.0-only` |
+| **AGPL-3.0-only** — GNU Affero General Public License v3.0 | [`LICENSES/AGPL-3.0-only.txt`](LICENSES/AGPL-3.0-only.txt) | `AGPL-3.0-only` |
 
 No es necesario elegir una sola licencia para siempre ni para todo el proyecto:
 la elección se hace **por uso**. Si vas a redistribuir NORMA o una obra
@@ -16,7 +16,7 @@ derivada, indica en tu documentación bajo cuál de las dos lo haces.
 
 ## Qué implica cada opción
 
-| Situación | EUPL-1.2 | AGPL-3.0-or-later |
+| Situación | EUPL-1.2 | AGPL-3.0-only |
 |---|---|---|
 | Usar NORMA internamente | Sin obligación de publicar | Sin obligación de publicar |
 | Modificar y distribuir | Entregar el código fuente y mantener la licencia | Entregar el código fuente y mantener la licencia |

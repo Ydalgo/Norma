@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Gestión de decisiones: decisiones humanas, aceptación de riesgos y excepciones."""
 
@@ -12,6 +12,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 from pathlib import Path
 
+from norma.dependencias import ruta_capa_norma
 from norma.domain.entities import (
     Decision,
     Exception_,
@@ -92,7 +93,7 @@ class DecisionManager:
 
     def __init__(self, project_root: Path):
         self.project_root = project_root
-        self.decisions_dir = project_root / ".norma" / "decisions"
+        self.decisions_dir = ruta_capa_norma(project_root) / "decisions"
         self.decisions_dir.mkdir(parents=True, exist_ok=True)
 
     def propose_treatment(
@@ -298,7 +299,7 @@ class ExceptionManager:
 
     def __init__(self, project_root: Path):
         self.project_root = project_root
-        self.exceptions_dir = project_root / ".norma" / "exceptions"
+        self.exceptions_dir = ruta_capa_norma(project_root) / "exceptions"
         self.exceptions_dir.mkdir(parents=True, exist_ok=True)
 
     def create_exception(
@@ -381,7 +382,7 @@ class RiskAcceptanceManager:
 
     def __init__(self, project_root: Path):
         self.project_root = project_root
-        self.risk_dir = project_root / ".norma" / "risk_acceptances"
+        self.risk_dir = ruta_capa_norma(project_root) / "risk_acceptances"
         self.risk_dir.mkdir(parents=True, exist_ok=True)
 
     def create_acceptance(

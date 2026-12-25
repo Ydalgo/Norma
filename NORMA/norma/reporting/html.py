@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Generación de informes HTML para los informes ejecutivos de NORMA."""
 
@@ -8,187 +8,26 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
 
+from norma.dependencias import (
+    INFORME_CSS_NAME,
+    INFORME_HTML_NAME,
+    INFORME_JS_NAME,
+    leer_activo_web,
+)
 from norma.reporting.executive import ExecutiveReport, ExecutiveReportGenerator
 from norma.reporting.roadmap import RoadmapGenerator, TaskView, OperationalSummary
 from norma.reporting.summary import SummaryGenerator
 
 
-HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informe de Cumplimiento NORMA - {project_name}</title>
-    <style>
-        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #f8f9fa; }}
-        .container {{ max-width: 1200px; margin: 0 auto; padding: 20px; }}
-        header {{ background: #1a1a2e; color: white; padding: 30px 20px; border-radius: 8px 8px 0 0; margin-bottom: 0; }}
-        header h1 {{ font-size: 2.5rem; margin-bottom: 10px; }}
-        header .meta {{ opacity: 0.8; font-size: 1rem; }}
-        .alert-critical {{ background: #fee; border-left: 4px solid #dc3545; padding: 15px; margin: 20px 0; border-radius: 4px; }}
-        .alert-warning {{ background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px; }}
-        .alert-info {{ background: #d1ecf1; border-left: 4px solid #17a2b8; padding: 15px; margin: 20px 0; border-radius: 4px; }}
-        .section {{ background: white; margin: 20px 0; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }}
-        .section h2 {{ color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 10px; margin-bottom: 20px; }}
-        .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }}
-        .card {{ background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; }}
-        .card h3 {{ font-size: 2.5rem; color: #1a1a2e; margin: 5px 0; }}
-        .card p {{ color: #666; font-size: 0.9rem; }}
-        .card.conformes h3 {{ color: #28a745; }}
-        .card.no-conformes h3 {{ color: #dc3545; }}
-        .card.pendientes h3 {{ color: #ffc107; }}
-        .card.no-verificable h3 {{ color: #6c757d; }}
-        .card.excepciones h3 {{ color: #17a2b8; }}
-        table {{ width: 100%; border-collapse: collapse; margin: 15px 0; }}
-        th, td {{ padding: 12px; text-align: left; border-bottom: 1px solid #dee2e6; }}
-        th {{ background: #1a1a2e; color: white; font-weight: 600; }}
-        tr:hover {{ background: #f8f9fa; }}
-        .badge {{ display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }}
-        .badge-conforme {{ background: #d4edda; color: #155724; }}
-        .badge-no-conforme {{ background: #f8d7da; color: #721c24; }}
-        .badge-pendiente {{ background: #fff3cd; color: #856404; }}
-        .badge-no-aplica {{ background: #e2e3e5; color: #383d41; }}
-        .badge-no-verificable {{ background: #d6d8db; color: #383d41; }}
-        .badge-excepcion {{ background: #d1ecf1; color: #0c5460; }}
-        .badge-critica {{ background: #f8d7da; color: #721c24; }}
-        .badge-alta {{ background: #fff3cd; color: #856404; }}
-        .badge-media {{ background: #d1ecf1; color: #0c5460; }}
-        .badge-baja {{ background: #d4edda; color: #155724; }}
-        .task-row.critica {{ border-left: 4px solid #dc3545; }}
-        .task-row.alta {{ border-left: 4px solid #ffc107; }}
-        .task-row.media {{ border-left: 4px solid #17a2b8; }}
-        .task-row.baja {{ border-left: 4px solid #28a745; }}
-        .priority-urgente {{ background: #f8d7da; color: #721c24; }}
-        .priority-alta {{ background: #fff3cd; color: #856404; }}
-        .priority-media {{ background: #d1ecf1; color: #0c5460; }}
-        .priority-baja {{ background: #d4edda; color: #155724; }}
-        .footer {{ text-align: center; padding: 20px; color: #666; font-size: 0.85rem; }}
-        .limitations {{ background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; }}
-        .limitations ul {{ margin: 10px 0 0 20px; }}
-        .limitations li {{ margin: 5px 0; }}
-        .tabs {{ display: flex; border-bottom: 2px solid #dee2e6; margin-bottom: 20px; }}
-        .tab {{ padding: 12px 24px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; font-weight: 500; }}
-        .tab.active {{ border-bottom-color: #1a1a2e; color: #1a1a2e; }}
-        .tab-content {{ display: none; }}
-        .tab-content.active {{ display: block; }}
-        .timeline {{ position: relative; padding-left: 30px; border-left: 2px solid #dee2e6; }}
-        .timeline-item {{ position: relative; padding: 15px 0 15px 20px; }}
-        .timeline-item::before {{ content: ''; position: absolute; left: -31px; top: 20px; width: 12px; height: 12px; border-radius: 50%; background: #1a1a2e; border: 3px solid white; }}
-        .collapsible {{ cursor: pointer; }}
-        .collapsible-content {{ display: none; padding: 15px; background: #f8f9fa; border-radius: 4px; margin-top: 10px; }}
-        .collapsible.active + .collapsible-content {{ display: block; }}
-        @media print {{ .no-print {{ display: none; }} body {{ background: white; }} .section {{ box-shadow: none; border: 1px solid #dee2e6; }} }}
-    </style>
-</head>
-<body>
-    <div class="container">
-        <header>
-            <h1>Informe de Cumplimiento NORMA</h1>
-            <div class="meta">
-                Proyecto: {project_name} ({project_id}) | Catálogo: {catalog_id} v{catalog_version} |
-                Generado: {generated_at} por {generated_by}
-            </div>
-        </header>
+def _cargar_plantilla() -> str:
+    """Compone HTML, CSS y JS empaquetados en una plantilla formateable."""
+    html = leer_activo_web(INFORME_HTML_NAME)
+    css = leer_activo_web(INFORME_CSS_NAME).replace("{", "{{").replace("}", "}}")
+    js = leer_activo_web(INFORME_JS_NAME).replace("{", "{{").replace("}", "}}")
+    return html.replace("{css}", css).replace("{js}", js)
 
-        <div class="section">
-            <h2>Resumen Ejecutivo</h2>
-            <div>{executive_summary}</div>
-        </div>
 
-        <div class="section">
-            <h2>Visión General de Cumplimiento</h2>
-            <div class="grid">
-                <div class="card conformes">
-                    <h3>{conformes}</h3>
-                    <p>Controles Conformes</p>
-                </div>
-                <div class="card no-conformes">
-                    <h3>{no_conformes}</h3>
-                    <p>No Conformes</p>
-                </div>
-                <div class="card pendientes">
-                    <h3>{pendientes}</h3>
-                    <p>Pendientes</p>
-                </div>
-                <div class="card no-verificable">
-                    <h3>{no_verificable}</h3>
-                    <p>No Verificables</p>
-                </div>
-                <div class="card excepciones">
-                    <h3>{excepciones}</h3>
-                    <p>Excepciones</p>
-                </div>
-            </div>
-            <p><strong>Tasa de cumplimiento:</strong> {compliance_rate:.1f}% ({compliant}/{total} controles)</p>
-            {compliance_table}
-        </div>
-
-        {critical_controls_section}
-
-        <div class="section">
-            <h2>Roadmap de Remediación</h2>
-            {roadmap_summary}
-            <div class="tabs" role="tablist">
-                <button class="tab active" role="tab" data-tab="pending">Pendientes ({pending_count})</button>
-                <button class="tab" role="tab" data-tab="in-progress">En Progreso ({in_progress_count})</button>
-                <button class="tab" role="tab" data-tab="blocked">Bloqueadas ({blocked_count})</button>
-                <button class="tab" role="tab" data-tab="completed">Completadas ({completed_count})</button>
-            </div>
-            <div class="tab-content active" data-tab="pending">{pending_tasks_table}</div>
-            <div class="tab-content" data-tab="in-progress">{in_progress_tasks_table}</div>
-            <div class="tab-content" data-tab="blocked">{blocked_tasks_table}</div>
-            <div class="tab-content" data-tab="completed">{completed_tasks_table}</div>
-        </div>
-
-        <div class="section">
-            <h2>Decisiones y Excepciones</h2>
-            <div class="grid">
-                <div class="card">
-                    <h3>{decisions_total}</h3>
-                    <p>Decisiones Totales</p>
-                </div>
-                <div class="card">
-                    <h3>{exceptions_active}</h3>
-                    <p>Excepciones Activas</p>
-                </div>
-            </div>
-            {decisions_table}
-            {exceptions_table}
-        </div>
-
-        <div class="section limitations">
-            <h2>Limitaciones y Advertencias</h2>
-            <ul>{limitations_list}</ul>
-        </div>
-
-        <footer class="footer">
-            Informe generado por NORMA v{version} el {generated_at} por {generated_by} |
-            No sustituye asesoramiento jurídico ni certificación oficial
-        </footer>
-    </div>
-
-    <script>
-        // Cambio de pestañas
-        document.querySelectorAll('.tab').forEach(tab => {{
-            tab.addEventListener('click', () => {{
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                tab.classList.add('active');
-                document.querySelector('[data-tab="' + tab.dataset.tab + '"]').classList.add('active');
-            }});
-        }});
-
-        // Secciones plegables
-        document.querySelectorAll('.collapsible').forEach(btn => {{
-            btn.addEventListener('click', () => {{
-                btn.classList.toggle('active');
-            }});
-        }});
-    </script>
-</body>
-</html>
-"""
+HTML_TEMPLATE = _cargar_plantilla()
 
 
 class HTMLReportGenerator:

@@ -58,7 +58,7 @@ automáticas de incorporación:
    a la tabla anterior, con su función y versión.
 2. **Partes del estándar no modificables:** los núcleos del estándar (esquema
    v1 y tipos de salida, salida determinista, licencia dual EUPL-1.2 /
-   AGPL-3.0-or-later, DCO para contribuciones) no pueden ser modificados por
+   AGPL-3.0-only, DCO para contribuciones) no pueden ser modificados por
    el agente IA. Cualquier cambio debe proponerse como ADR o issue para
    revisión humana.
 3. **Nuevas normas por proyecto:** lo que el proyecto necesite y no esté en
@@ -71,10 +71,10 @@ automáticas de incorporación:
 ## Licencia
 
 NORMA se distribuye bajo **licencia dual**: **EUPL-1.2** o
-**AGPL-3.0-or-later**, a elección del usuario. Consulta
+**AGPL-3.0-only**, a elección del usuario. Consulta
 [LICENSING.md](LICENSING.md) para la comparación y los textos completos en
 [LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt) y
-[LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt).
+[LICENSES/AGPL-3.0-only.txt](LICENSES/AGPL-3.0-only.txt).
 
 La atribución y el uso de marcas se detallan en
 [ATTRIBUTION.md](ATTRIBUTION.md), [NOTICE](NOTICE) y

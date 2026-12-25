@@ -1,70 +1,41 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Version, diagnostico de salud y contrato comun `norma/v1` del ecosistema."""
 
 from __future__ import annotations
 
 import json
-import os
 import platform
-import sys
 from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .core.output import SCHEMA, build_result
-from .dependencias import HERRAMIENTAS_EXTERNAS_OPCIONALES, ruta_ejecutable
+from .core.output import build_result
+from .dependencias import (
+    APP_SLUG,
+    PYTHON_MINIMO_TEXTO,
+    SCHEMA,
+    disponibilidad_herramientas,
+    es_archivo_seguro,
+    es_dir_seguro,
+    es_escribible,
+    python_ok,
+    python_version,
+    ruta_capa_norma,
+    ruta_config,
+    ruta_db_global_defecto,
+    ruta_db_proyecto,
+    ruta_runs,
+)
 from .persistence.migrations import get_migration_status_readonly
 
 SCHEMA_ECOSISTEMA = SCHEMA
-PYTHON_MINIMO = (3, 9)
-
-
-def _python_version() -> str:
-    return f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-
-
-def _python_ok() -> bool:
-    return sys.version_info >= PYTHON_MINIMO
-
-
-def _es_dir_seguro(ruta: Path) -> bool:
-    try:
-        return ruta.is_dir()
-    except OSError:
-        return False
-
-
-def _es_archivo_seguro(ruta: Path) -> bool:
-    try:
-        return ruta.is_file()
-    except OSError:
-        return False
-
-
-def _escribible(ruta: Path) -> bool:
-    try:
-        return os.access(ruta, os.W_OK)
-    except OSError:
-        return False
-
-
-def _disponibilidad_herramientas() -> dict[str, dict[str, Any]]:
-    resultado: dict[str, dict[str, Any]] = {}
-    for nombre, info in HERRAMIENTAS_EXTERNAS_OPCIONALES.items():
-        ruta = ruta_ejecutable(nombre)
-        resultado[nombre] = {
-            "disponible": ruta is not None,
-            "ruta": ruta,
-            "delegacion": info["delegacion"],
-        }
-    return resultado
 
 
 def obtener_version_info(repo: str = ".") -> dict:
     """Resultado `norma version`: version, Python, plataforma y ecosistema."""
-    herramientas = _disponibilidad_herramientas()
+    herramientas = disponibilidad_herramientas()
     ecosistema = {nombre: datos["disponible"] for nombre, datos in herramientas.items()}
     root = Path(repo).resolve()
     return build_result(
@@ -78,10 +49,10 @@ def obtener_version_info(repo: str = ".") -> dict:
         },
         incidencias=[],
         evidencia={
-            "tool": "norma",
+            "tool": APP_SLUG,
             "version": __version__,
             "schema": SCHEMA_ECOSISTEMA,
-            "python": _python_version(),
+            "python": python_version(),
             "plataforma": platform.system(),
             "repo": str(root),
             "ecosistema": ecosistema,
@@ -97,26 +68,24 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
     bases de datos SQLite.
     """
     root = Path(repo).resolve()
-    repo_existe = _es_dir_seguro(root)
-    capa = root / ".norma"
-    capa_existe = _es_dir_seguro(capa)
-    config_path = capa / "config.json"
-    db_path = capa / "project.db"
-    runs_path = capa / "runs.jsonl"
+    repo_existe = es_dir_seguro(root)
+    capa = ruta_capa_norma(root)
+    capa_existe = es_dir_seguro(capa)
+    config_path = ruta_config(root)
+    db_path = ruta_db_proyecto(root)
+    runs_path = ruta_runs(root)
 
     escritura_base = capa if capa_existe else root
-    escribible = repo_existe and _escribible(escritura_base)
+    escribible = repo_existe and es_escribible(escritura_base)
 
     migraciones = {
         "project": get_migration_status_readonly(db_path, "project"),
-        "global": get_migration_status_readonly(
-            Path.home() / ".norma" / "global" / "norma_global.db", "global"
-        ),
+        "global": get_migration_status_readonly(ruta_db_global_defecto(), "global"),
     }
 
-    herramientas = _disponibilidad_herramientas()
+    herramientas = disponibilidad_herramientas()
     ecosistema = {nombre: datos["disponible"] for nombre, datos in herramientas.items()}
-    python_ok = _python_ok()
+    python_valido = python_ok()
 
     try:
         from .actualizador import detectar_integraciones_locales
@@ -139,7 +108,7 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
             }
         )
 
-    if not python_ok:
+    if not python_valido:
         incidencias.append(
             {
                 "identificador": "ECO-002",
@@ -147,13 +116,13 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
                 "severidad": "error",
                 "referencia": "python",
                 "detalle": (
-                    f"Python {_python_version()} no cumple el minimo "
-                    f"{PYTHON_MINIMO[0]}.{PYTHON_MINIMO[1]}"
+                    f"Python {python_version()} no cumple el minimo "
+                    f"{PYTHON_MINIMO_TEXTO}"
                 ),
             }
         )
         recomendaciones.append(
-            f"Actualiza Python a {PYTHON_MINIMO[0]}.{PYTHON_MINIMO[1]} o superior."
+            f"Actualiza Python a {PYTHON_MINIMO_TEXTO} o superior."
         )
 
     for nombre in ("project", "global"):
@@ -188,7 +157,7 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
             )
 
     config_valida = False
-    if capa_existe and _es_archivo_seguro(config_path):
+    if capa_existe and es_archivo_seguro(config_path):
         try:
             contenido = config_path.read_text(encoding="utf-8")
             config_valida = isinstance(json.loads(contenido), dict)
@@ -235,7 +204,7 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
         estado = "ok"
 
     checks = (
-        python_ok,
+        python_valido,
         repo_existe,
         escribible if repo_existe else False,
         (not migraciones["project"].get("exists")) or bool(migraciones["project"].get("up_to_date")),
@@ -257,21 +226,21 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
         },
         incidencias=incidencias,
         evidencia={
-            "tool": "norma",
+            "tool": APP_SLUG,
             "version": __version__,
             "schema": SCHEMA_ECOSISTEMA,
-            "python": _python_version(),
-            "python_minimo": f"{PYTHON_MINIMO[0]}.{PYTHON_MINIMO[1]}",
-            "python_ok": python_ok,
+            "python": python_version(),
+            "python_minimo": PYTHON_MINIMO_TEXTO,
+            "python_ok": python_valido,
             "plataforma": platform.system(),
             "repo": str(root),
             "norma_dir": {
                 "ruta": str(capa),
                 "existe": capa_existe,
-                "config_existe": _es_archivo_seguro(config_path),
+                "config_existe": es_archivo_seguro(config_path),
                 "config_valida": config_valida,
-                "db_existe": _es_archivo_seguro(db_path),
-                "runs_existe": _es_archivo_seguro(runs_path),
+                "db_existe": es_archivo_seguro(db_path),
+                "runs_existe": es_archivo_seguro(runs_path),
                 "escribible": escribible,
             },
             "migraciones": migraciones,

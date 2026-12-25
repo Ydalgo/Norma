@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Memoria de runs: registro append-only de ejecuciones en `.norma/runs.jsonl` y BD.
 
@@ -15,10 +15,17 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from ..dependencias import (
+    MEMORIA_MAX_RUNS_DEFECTO,
+    ahora_utc_iso,
+    es_archivo_seguro,
+    ruta_capa_norma,
+    ruta_db_proyecto,
+    ruta_runs,
+)
 from .config import leer_config
 from .git import run_git
 from .output import emit
@@ -34,12 +41,8 @@ def _rama(root: Path) -> str | None:
 
 def _get_project_id(root: Path) -> Optional[str]:
     """Obtiene el project_id de una BD de proyecto existente sin crearla ni migrarla."""
-    db_path = root / ".norma" / "project.db"
-    try:
-        existe = db_path.is_file()
-    except OSError:
-        existe = False
-    if not existe:
+    db_path = ruta_db_proyecto(root)
+    if not es_archivo_seguro(db_path):
         return None
     conn = None
     try:
@@ -74,7 +77,7 @@ def registrar_run(
         memoria_cfg = config.get("memoria") or {}
         max_runs = memoria_cfg.get("max_runs") if isinstance(memoria_cfg, dict) else None
         if not isinstance(max_runs, int) or isinstance(max_runs, bool) or max_runs <= 0:
-            max_runs = 1000
+            max_runs = MEMORIA_MAX_RUNS_DEFECTO
 
         if bytes_salida is None:
             bytes_salida = len(emit(resultado).encode("utf-8"))
@@ -87,7 +90,7 @@ def registrar_run(
             )
 
         run_id = uuid.uuid4().hex
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = ahora_utc_iso()
 
         entrada = {
             "run_id": run_id,
@@ -106,9 +109,9 @@ def registrar_run(
                 entrada.setdefault(str(clave), valor)
 
         # 1. Escribir a JSONL (compatibilidad)
-        capa = root / ".norma"
+        capa = ruta_capa_norma(root)
         capa.mkdir(parents=True, exist_ok=True)
-        ruta = capa / "runs.jsonl"
+        ruta = ruta_runs(root)
         with ruta.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entrada, ensure_ascii=False) + "\n")
 

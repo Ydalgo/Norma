@@ -28,6 +28,23 @@ y el proyecto usa versionado semantico.
 - Pruebas aisladas `tests/test_ecosistema.py` (version, doctor, update,
   integraciones idempotentes, flags y delegacion mockeada).
 
+### Cambiado
+
+- Saneamiento DRY: `norma/dependencias.py` ampliado como fuente unica de
+  identidad, version, esquema `norma/v1`, rutas, nombres de ficheros,
+  overrides (`NORMA_HOME`, `GT_TOOLS_DIR`, `GT_REPO_*`) y pilares del
+  ecosistema; `actualizador.py`, `ecosistema.py`, `core/config.py`,
+  `core/runs.py`, persistencia, almacenamiento y evaluacion consumen la fuente
+  unica.
+- Informe HTML: plantilla, CSS y JS extraidos a activos empaquetados
+  `norma/plantillas/web/informe.{html,css,js}` y declarados en
+  `[tool.setuptools.package-data]`.
+- `SCHEMA_VERSION` de `persistence/migrations.py` renombrado a
+  `PERSISTENCE_SCHEMA_VERSION` para eliminar la divergencia con el contrato de
+  salida `norma/v1` (COD-001).
+- Pruebas anti-deriva de version, overrides, rutas y activos web; el test de
+  espacio en disco usa un entorno simulado para no depender del disco real.
+
 <!-- NORMA:CHANGELOG:AUTO:START -->
 ## [0.2.0] - 2026-12-14
 

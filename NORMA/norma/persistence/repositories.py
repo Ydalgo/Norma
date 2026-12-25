@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Implementaciones SQLite de repositorios para las entidades de dominio de NORMA."""
 
@@ -11,6 +11,7 @@ from typing import Optional, List, Dict, Any
 from dataclasses import asdict
 from datetime import datetime, timezone
 
+from norma.dependencias import PROJECT_VERSION_DEFECTO
 from norma.domain.entities import (
     Project,
     ProjectProfile,
@@ -482,7 +483,7 @@ class SQLiteProjectRepository(SQLiteBaseRepository, ProjectRepository):
             id=row["id"],
             nombre=row["name"],
             descripcion=row["description"] or "",
-            version=row["version"] or "0.1.0",
+            version=row["version"] or PROJECT_VERSION_DEFECTO,
             perfil=ProjectProfile(**_json_loads(row["profile_json"])) if row["profile_json"] else ProjectProfile(),
             configuracion_local=_json_loads(row["config_json"]) or {},
             creado_en=row["created_at"],

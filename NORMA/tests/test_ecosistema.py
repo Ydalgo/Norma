@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Pruebas aisladas del contrato norma/v1, ecosistema, update e integraciones."""
 
@@ -456,6 +456,74 @@ class TestDelegacion(unittest.TestCase):
         self.assertTrue(delegacion["tokens"]["ok"])
         self.assertTrue(delegacion["git"]["disponible"])
         self.assertIn("ahorro_pct", res["evidencia"])
+
+
+class TestFuenteUnica(unittest.TestCase):
+    """Pruebas anti-deriva: identidad, rutas, overrides y activos web."""
+
+    def test_version_unica_en_paquete_pyproject_y_mcp(self):
+        from norma.mcp.server import SERVER_INFO
+
+        self.assertEqual(__version__, dependencias.APP_VERSION)
+        self.assertEqual(SERVER_INFO["version"], __version__)
+        pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{__version__}"', pyproject)
+
+    def test_registro_ecosistema_proviene_de_dependencias(self):
+        self.assertIs(actualizador.REPOS_ECOSISTEMA, dependencias.REPOS_ECOSISTEMA)
+        self.assertIs(actualizador.DIR_TOOLS_DEFECTO, dependencias.DIR_TOOLS_DEFECTO)
+
+    def test_override_de_repo_ecosistema(self):
+        with mock.patch.dict(
+            os.environ,
+            {"GT_REPO_GT": "https://example.invalid/guarda-tokens.git"},
+        ):
+            self.assertEqual(
+                dependencias.repo_url_ecosistema("gt"),
+                "https://example.invalid/guarda-tokens.git",
+            )
+
+    def test_rutas_y_tools_dir_respetan_overrides_de_entorno(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            entorno = {
+                "NORMA_HOME": str(base / "casa-norma"),
+                "GT_TOOLS_DIR": str(base / "tools"),
+            }
+            with mock.patch.dict(os.environ, entorno):
+                self.assertEqual(
+                    dependencias.ruta_db_global_defecto(),
+                    base / "casa-norma" / "global" / "norma_global.db",
+                )
+                self.assertEqual(
+                    dependencias.directorio_backups_defecto(),
+                    base / "casa-norma" / "backups" / "primary",
+                )
+                self.assertEqual(dependencias.tools_dir_defecto(), base / "tools")
+
+    def test_activos_web_separados_y_empaquetados(self):
+        for nombre in (
+            dependencias.INFORME_HTML_NAME,
+            dependencias.INFORME_CSS_NAME,
+            dependencias.INFORME_JS_NAME,
+        ):
+            ruta = dependencias.ruta_activo_web(nombre)
+            self.assertTrue(ruta.is_file(), str(ruta))
+            self.assertGreater(ruta.stat().st_size, 0)
+        pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
+        for patron in ('"web/*.html"', '"web/*.css"', '"web/*.js"'):
+            self.assertIn(patron, pyproject)
+
+    def test_licencia_unica_only_en_todo_el_repo(self):
+        esperada = "EUPL-1.2 OR AGPL-3.0-only"
+        self.assertEqual(dependencias.APP_LICENCIA, esperada)
+        self.assertEqual(dependencias.LICENCIA_SPDX_DEFECTO, esperada)
+        repo_root = RAIZ.parent
+        self.assertIn(esperada, (repo_root / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn(esperada, (repo_root / "REUSE.toml").read_text(encoding="utf-8"))
+        self.assertIn(esperada, (RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertTrue((repo_root / "LICENSES" / "AGPL-3.0-only.txt").is_file())
+        self.assertFalse((repo_root / "LICENSES" / "AGPL-3.0-or-later.txt").exists())
 
 
 if __name__ == "__main__":

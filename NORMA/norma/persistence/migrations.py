@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Sistema de migraciones versionadas para las bases de datos de NORMA."""
 
@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 from datetime import datetime, timezone
 
+from norma.dependencias import PROJECT_VERSION_DEFECTO
 
-SCHEMA_VERSION = 2
+
+PERSISTENCE_SCHEMA_VERSION = 2
 
 
 @dataclass
@@ -181,7 +183,7 @@ PROJECT_MIGRATIONS: list[Migration] = [
         up=lambda conn: (
             cursor := conn.execute("PRAGMA table_info(project)"),
             columns := [row[1] for row in cursor.fetchall()],
-            conn.execute("ALTER TABLE project ADD COLUMN version TEXT NOT NULL DEFAULT '0.1.0'") if 'version' not in columns else None,
+            conn.execute(f"ALTER TABLE project ADD COLUMN version TEXT NOT NULL DEFAULT '{PROJECT_VERSION_DEFECTO}'") if 'version' not in columns else None,
             conn.commit()
         ),
         down=lambda conn: (

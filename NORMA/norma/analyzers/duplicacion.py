@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Auditoria de codigo: fuentes unicas de verdad entre ficheros.
 
@@ -27,6 +27,7 @@ from pathlib import Path
 
 from ..core.config import leer_config
 from ..core.output import build_result
+from ..core.walker import listar_archivos
 
 TIPO = "codigo"
 
@@ -104,17 +105,12 @@ def _constantes(ruta: Path) -> dict:
 
 def auditar_codigo(root: str = ".") -> dict:
     root = Path(root).resolve()
-    exclusiones = _exclusiones(root)
     definiciones: dict = {}
     analizados = 0
-    for ruta in sorted(root.rglob("*.py")):
-        if any(parte in _DIR_EXCLUIDOS for parte in ruta.parts):
-            continue
+    for ruta in listar_archivos(root, extensiones=".py"):
         if "plantillas" in ruta.parts:
             continue  # copias autonomas por diseno (se distribuyen tal cual)
         rel = ruta.relative_to(root).as_posix()
-        if _excluido(rel, exclusiones):
-            continue
         constantes = _constantes(ruta)
         if constantes:
             analizados += 1

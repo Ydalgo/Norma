@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Pruebas del módulo de almacenamiento."""
 
@@ -140,7 +140,10 @@ class TestDiskSpace(unittest.TestCase):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def test_check_disk_space_ok(self):
-        info = check_disk_space(self.temp_dir, required_bytes=1024)
+        # El resultado no debe depender del espacio libre real de la maquina.
+        espacio = {"total": 10**12, "free": 10**12, "used": 0}
+        with patch("norma.storage.disk_space.get_disk_space", return_value=espacio):
+            info = check_disk_space(self.temp_dir, required_bytes=1024)
         self.assertEqual(info.warning_level, SpaceWarningLevel.OK)
         self.assertTrue(info.has_sufficient_space)
 

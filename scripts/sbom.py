@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 """Genera y comprueba el SBOM SPDX 2.3 del proyecto (SEC-SUP-001/002/003).
 
 `generar` escribe el SBOM versionado (por defecto `sbom.spdx.json` en la

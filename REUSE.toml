@@ -11,4 +11,4 @@ file = "LICENSES/EUPL-1.2.txt"
 
 [[licenses]]
 spdx_id = "AGPL-3.0-only"
-file = "LICENSES/AGPL-3.0-or-later.txt"
+file = "LICENSES/AGPL-3.0-only.txt"

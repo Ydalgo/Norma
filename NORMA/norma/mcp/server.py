@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Servidor MCP (stdio) para DevTools/Norma.
 
@@ -33,7 +33,9 @@ from ..tokens import medir_tokens
 from ..verificar import verificar
 from ..reporting.roadmap_sync import sync_all, check_sync
 
-SERVER_INFO = {"name": "norma", "version": "0.1.0"}
+from ..dependencias import APP_SLUG, APP_VERSION
+
+SERVER_INFO = {"name": APP_SLUG, "version": APP_VERSION}
 PROTOCOL_VERSION = "2024-11-05"
 
 TOOLS = [

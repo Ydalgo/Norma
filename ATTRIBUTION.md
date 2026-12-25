@@ -5,7 +5,7 @@
 
 Este documento explica qué atribución es **obligatoria** según la licencia y
 cuál es una **petición** del autor. No modifica los textos legales: en caso de
-duda prevalece la licencia elegida (`EUPL-1.2` o `AGPL-3.0-or-later`).
+duda prevalece la licencia elegida (`EUPL-1.2` o `AGPL-3.0-only`).
 
 ## 1. Obligatorio
 
@@ -17,7 +17,7 @@ Si distribuyes NORMA, una versión modificada o una obra derivada:
 - Indica de forma clara que has modificado el software y la fecha del cambio.
 - Mantén la licencia elegida, o una licencia compatible, en la obra derivada.
 
-Con **AGPL-3.0-or-later**, la conservación de los avisos de autoría se refuerza
+Con **AGPL-3.0-only**, la conservación de los avisos de autoría se refuerza
 mediante la sección 7(b) y la sección 5(d). Con **EUPL-1.2**, deriva de la
 obligación de conservar los avisos de copyright y de identificar las
 modificaciones.
@@ -43,7 +43,7 @@ formato concreto.
 ```text
 Este proyecto está basado en NORMA (https://github.com/Ydalgo/Norma),
 creado por Ydalgo. NORMA se distribuye bajo licencia dual EUPL-1.2 o
-AGPL-3.0-or-later. Esta versión ha sido modificada el AAAA-MM-DD.
+AGPL-3.0-only. Esta versión ha sido modificada el AAAA-MM-DD.
 ```
 
 ### Versión modificada distribuida
@@ -52,7 +52,7 @@ AGPL-3.0-or-later. Esta versión ha sido modificada el AAAA-MM-DD.
 NORMA — https://github.com/Ydalgo/Norma
 Copyright (C) 2026 Ydalgo.
 Esta distribución es una versión modificada de NORMA. Los cambios se
-realizaron el AAAA-MM-DD y se distribuyen bajo [EUPL-1.2 | AGPL-3.0-or-later].
+realizaron el AAAA-MM-DD y se distribuyen bajo [EUPL-1.2 | AGPL-3.0-only].
 Ydalgo no patrocina ni respalda esta versión.
 ```
 
@@ -60,7 +60,7 @@ Ydalgo no patrocina ni respalda esta versión.
 
 ```text
 Incluye NORMA (https://github.com/Ydalgo/Norma), Copyright (C) 2026 Ydalgo,
-bajo licencia [EUPL-1.2 | AGPL-3.0-or-later]. Véase NOTICE.
+bajo licencia [EUPL-1.2 | AGPL-3.0-only]. Véase NOTICE.
 ```
 
 ### Interfaz «Acerca de»

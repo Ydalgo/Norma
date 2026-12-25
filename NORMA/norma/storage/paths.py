@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Configuración y resolución de rutas para la capa de almacenamiento de NORMA."""
 
@@ -12,6 +12,15 @@ from typing import Optional, Dict, Any
 from enum import Enum
 
 from norma.core.config import leer_config
+from norma.dependencias import (
+    EPHEMERAL_DB_FILE_NAME,
+    GLOBAL_DB_FILE_NAME,
+    NORMA_DIR_NAME,
+    PROJECT_DB_FILE_NAME,
+    directorio_backups_defecto,
+    directorio_efimero_defecto,
+    directorio_global_defecto,
+)
 
 
 class StorageScope(str, Enum):
@@ -26,17 +35,17 @@ class StorageScope(str, Enum):
 @dataclass
 class DatabaseConfig:
     """Configuración de las rutas de las bases de datos."""
-    # Directorios base (configurables por el usuario)
-    global_dir: Path = Path.home() / ".norma" / "global"
-    ephemeral_dir: Path = Path.home() / ".norma" / "ephemeral"
-    backup_primary_dir: Path = Path.home() / ".norma" / "backups" / "primary"
+    # Directorios base (configurables por el usuario y por entorno)
+    global_dir: Path = field(default_factory=directorio_global_defecto)
+    ephemeral_dir: Path = field(default_factory=directorio_efimero_defecto)
+    backup_primary_dir: Path = field(default_factory=directorio_backups_defecto)
     backup_secondary_dir: Optional[Path] = None  # Debe estar en un volumen distinto
 
     # Específicos de proyecto (relativos a la raíz del proyecto o absolutos)
-    project_dir_name: str = ".norma"
-    project_db_name: str = "project.db"
-    global_db_name: str = "norma_global.db"
-    ephemeral_db_name: str = "ephemeral.db"
+    project_dir_name: str = NORMA_DIR_NAME
+    project_db_name: str = PROJECT_DB_FILE_NAME
+    global_db_name: str = GLOBAL_DB_FILE_NAME
+    ephemeral_db_name: str = EPHEMERAL_DB_FILE_NAME
 
     # Ajustes de copia de seguridad
     backup_manifest_name: str = "manifest.json"

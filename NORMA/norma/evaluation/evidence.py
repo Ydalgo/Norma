@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Recogida y validación de evidencias para la evaluación de cumplimiento."""
 
@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, BinaryIO, Dict, List, Optional, Set
 import mimetypes
 
+from norma.dependencias import ruta_capa_norma
 from norma.domain.entities import Evidence, EvidenceState, Finding
 from norma.domain.identifiers import generate_evidence_id
 from norma.evaluation.engine import EvaluationContext, VerificationMethod, VerificationMethodType
@@ -48,7 +49,7 @@ class EvidenceCollector:
 
     def __init__(self, project_root: Path, evidence_dir: Optional[Path] = None):
         self.project_root = project_root
-        self.evidence_dir = evidence_dir or project_root / ".norma" / "evidence"
+        self.evidence_dir = evidence_dir or ruta_capa_norma(project_root) / "evidence"
         self.evidence_dir.mkdir(parents=True, exist_ok=True)
 
     def collect_automated(

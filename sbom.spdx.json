@@ -5,7 +5,7 @@
   "name": "sbom-norma",
   "documentNamespace": "https://spdx.org/spdxdocs/norma-0.1.0",
   "creationInfo": {
-    "created": "2026-12-25T01:39:04Z",
+    "created": "2026-12-25T03:17:47Z",
     "creators": [
       "Tool: norma-sbom 0.1.0"
     ]
@@ -21,8 +21,8 @@
       "supplier": "NOASSERTION",
       "downloadLocation": "https://github.com/Ydalgo/Norma",
       "filesAnalyzed": true,
-      "licenseDeclared": "AGPL-3.0-or-later OR EUPL-1.2",
-      "licenseConcluded": "AGPL-3.0-or-later OR EUPL-1.2",
+      "licenseDeclared": "EUPL-1.2 OR AGPL-3.0-only",
+      "licenseConcluded": "EUPL-1.2 OR AGPL-3.0-only",
       "comment": "Paquete raiz del arbol analizado (manifiesto: NORMA/pyproject.toml)",
       "versionInfo": "0.1.0"
     },
@@ -49,7 +49,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "value": "005f934364bdc9c32683e7587e77ef3f88103fe8c40872f31dda4fabf817ddf7"
+          "value": "08610208ff13c2921f5cb0d3229838ea925f599f1ed8772f76d17a751cf3220f"
         }
       ]
     }

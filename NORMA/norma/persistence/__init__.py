@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Capa de persistencia de NORMA: SQLite con migraciones versionadas."""
 
@@ -15,7 +15,7 @@ from .connection import (
 from .migrations import (
     Migration,
     MigrationManager,
-    SCHEMA_VERSION,
+    PERSISTENCE_SCHEMA_VERSION,
     run_migrations,
 )
 from .repositories import (
@@ -56,7 +56,7 @@ __all__ = [
     # Migraciones
     "Migration",
     "MigrationManager",
-    "SCHEMA_VERSION",
+    "PERSISTENCE_SCHEMA_VERSION",
     "run_migrations",
     # Repositorios
     "SQLiteRequirementRepository",

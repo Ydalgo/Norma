@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 import argparse
 import json
@@ -21,6 +21,16 @@ from .analyzers.security import auditar_seguridad
 from .comparar import comparar
 from .contexto import generar_contexto
 from .core.output import build_result, compactar, emit
+from .core.preferencias import (
+    AMBITOS_VALIDOS,
+    CLAVES_EDITABLES,
+    cargar_preferencias,
+    crear_plantilla_preferencias,
+    establecer_preferencia,
+    restablecer_preferencias,
+    ruta_preferencias,
+)
+from .core.puertos import resolver_puerto_servicio
 from .core.runs import registrar_run
 from .documentar import documentar
 from .ecosistema import diagnosticar_entorno, obtener_version_info
@@ -447,6 +457,51 @@ def main(argv=None):
     _add_repo(parser_adoptar)
     parser_adoptar.add_argument("--dry-run", action="store_true")
     parser_adoptar.add_argument("--force", action="store_true")
+    parser_adoptar.add_argument(
+        "--detallado", action="store_true", help="Incluye el listado completo del plan"
+    )
+
+    parser_preferencias = subparsers.add_parser(
+        "preferencias",
+        help="Gestiona preferencias editables (idioma, pais, licencia, autor, puerto)",
+    )
+    sub_preferencias = parser_preferencias.add_subparsers(dest="accion")
+    parser_pref_mostrar = sub_preferencias.add_parser(
+        "mostrar", help="Muestra las preferencias efectivas o de un ambito"
+    )
+    parser_pref_mostrar.add_argument(
+        "--ambito", choices=("efectivo", *AMBITOS_VALIDOS), default="efectivo"
+    )
+    _add_repo(parser_pref_mostrar)
+    parser_pref_init = sub_preferencias.add_parser(
+        "init", help="Crea preferencias.json editable con los valores por defecto"
+    )
+    parser_pref_init.add_argument("--ambito", choices=AMBITOS_VALIDOS, default="proyecto")
+    parser_pref_init.add_argument("--force", action="store_true")
+    _add_repo(parser_pref_init)
+    parser_pref_fijar = sub_preferencias.add_parser(
+        "fijar", help="Cambia una preferencia concreta en preferencias.json"
+    )
+    parser_pref_fijar.add_argument("--clave", required=True, choices=CLAVES_EDITABLES)
+    parser_pref_fijar.add_argument("--valor", required=True)
+    parser_pref_fijar.add_argument("--ambito", choices=AMBITOS_VALIDOS, default="proyecto")
+    _add_repo(parser_pref_fijar)
+    parser_pref_reset = sub_preferencias.add_parser(
+        "restablecer", help="Restablece preferencias.json a los valores por defecto"
+    )
+    parser_pref_reset.add_argument("--ambito", choices=AMBITOS_VALIDOS, default="proyecto")
+    _add_repo(parser_pref_reset)
+
+    parser_puerto = subparsers.add_parser(
+        "puerto", help="Resuelve un puerto local libre respetando preferencias"
+    )
+    sub_puerto = parser_puerto.add_subparsers(dest="accion")
+    parser_puerto_resolver = sub_puerto.add_parser(
+        "resolver", help="Devuelve el puerto preferido si esta libre u otro libre"
+    )
+    parser_puerto_resolver.add_argument("--preferido", type=int, default=None)
+    parser_puerto_resolver.add_argument("--host", default="127.0.0.1")
+    _add_repo(parser_puerto_resolver)
 
     parser_roadmap = subparsers.add_parser(
         "roadmap", help="Sincroniza docs/ROADMAP.md y CHANGELOG.md desde la base de datos"
@@ -472,10 +527,12 @@ def main(argv=None):
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "update":
+        prefs = cargar_preferencias(repo)
+        auto_integraciones = bool(prefs.get("auto_integraciones", True))
         info = ejecutar_actualizacion(
             check_only=args.check,
             pull=not args.no_pull,
-            update_integrations=not args.no_integrations,
+            update_integrations=(not args.no_integrations) and auto_integraciones,
             install_missing=args.install_missing,
             sync_ecosystem=args.sync_ecosystem,
             tools_dir=Path(args.tools_dir) if args.tools_dir else None,
@@ -624,8 +681,89 @@ def main(argv=None):
         return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "adoptar":
-        resultado = adoptar(repo, dry_run=args.dry_run, force=args.force)
+        resultado = adoptar(
+            repo, dry_run=args.dry_run, force=args.force, detallado=args.detallado
+        )
         return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+
+    if args.comando == "preferencias":
+        accion = getattr(args, "accion", None) or "mostrar"
+        ambito = getattr(args, "ambito", "efectivo")
+        try:
+            if accion == "mostrar":
+                datos = cargar_preferencias(repo, ambito=ambito)
+                evidencia = {
+                    "ambito": ambito,
+                    "preferencias": datos,
+                    "rutas": {
+                        "global": str(ruta_preferencias(repo, "global")),
+                        "proyecto": str(ruta_preferencias(repo, "proyecto")),
+                    },
+                }
+            elif accion == "init":
+                ruta_p, creado = crear_plantilla_preferencias(
+                    repo, ambito=ambito, force=bool(args.force)
+                )
+                evidencia = {
+                    "ambito": ambito,
+                    "ruta": str(ruta_p),
+                    "creado": creado,
+                    "preferencias": cargar_preferencias(repo, ambito=ambito),
+                }
+            elif accion == "fijar":
+                ruta_p, actuales = establecer_preferencia(
+                    args.clave, args.valor, repo, ambito=ambito
+                )
+                evidencia = {
+                    "ambito": ambito,
+                    "ruta": str(ruta_p),
+                    "clave": args.clave,
+                    "valor": actuales.get(args.clave),
+                    "preferencias": actuales,
+                }
+            elif accion == "restablecer":
+                ruta_p, datos = restablecer_preferencias(repo, ambito=ambito)
+                evidencia = {"ambito": ambito, "ruta": str(ruta_p), "preferencias": datos}
+            else:
+                parser_preferencias.print_help()
+                return 2
+            resultado = build_result(
+                tipo="preferencias",
+                estado="ok",
+                resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
+                incidencias=[],
+                evidencia=evidencia,
+            )
+        except ValueError as exc:
+            resultado = build_result(
+                tipo="preferencias",
+                estado="error",
+                resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+                incidencias=[
+                    {
+                        "identificador": "PREF-001",
+                        "tipo": "preferencias",
+                        "severidad": "error",
+                        "referencia": accion,
+                        "detalle": str(exc),
+                    }
+                ],
+                evidencia={"ambito": ambito},
+            )
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "puerto" and getattr(args, "accion", None) == "resolver":
+        evidencia = resolver_puerto_servicio(
+            repo, preferido=args.preferido, host=args.host
+        )
+        resultado = build_result(
+            tipo="puerto",
+            estado="ok",
+            resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
+            incidencias=[],
+            evidencia=evidencia,
+        )
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "roadmap":
         sub = getattr(args, "sub", None)

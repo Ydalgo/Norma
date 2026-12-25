@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 """Gestion de licencias del proyecto: presets y aplicacion al repositorio."""
 
 import json
@@ -8,10 +8,11 @@ from pathlib import Path
 
 from .core.config import guardar_config, leer_config
 from .core.output import build_result
+from .dependencias import CONFIG_FILE_NAME, NORMA_DIR_NAME, PLANTILLAS_DIR
 
 TIPO = "licencia"
 
-PLANTILLAS_LICENCIAS = Path(__file__).resolve().parent / "plantillas" / "licencias"
+PLANTILLAS_LICENCIAS = PLANTILLAS_DIR / "licencias"
 
 PRESET_POR_DEFECTO = "dual-eupl-agpl-only"
 
@@ -24,18 +25,18 @@ PRESETS = {
         "spdx": "EUPL-1.2 OR AGPL-3.0-only",
     },
     "dual-eupl-agpl": {
-        "descripcion": "Licencia dual EUPL-1.2 o AGPL-3.0-or-later (estandar NORMA clasico), textos en la raiz.",
+        "descripcion": "Licencia dual EUPL-1.2 o AGPL-3.0-only (estandar NORMA clasico), textos en la raiz.",
         "textos": ["LICENSE-EUPL-1.2.txt", "LICENSE-AGPL-3.0.txt"],
         "dual": True,
         "estilo": "clasica",
-        "spdx": "AGPL-3.0-or-later OR EUPL-1.2",
+        "spdx": "EUPL-1.2 OR AGPL-3.0-only",
     },
     "agpl-3.0": {
         "descripcion": "GNU Affero General Public License v3.0 o posterior (con clausula de red).",
         "textos": ["LICENSE-AGPL-3.0.txt"],
         "dual": False,
         "estilo": "clasica",
-        "spdx": "AGPL-3.0-or-later",
+        "spdx": "AGPL-3.0-only",
     },
     "eupl-1.2": {
         "descripcion": "European Union Public Licence v. 1.2 (texto oficial en espanol, sin clausula de red).",
@@ -63,7 +64,7 @@ Este proyecto se distribuye bajo licencia dual. El licenciatario puede elegir,
 para cada uso, una de las dos licencias siguientes:
 
   1. European Union Public Licence v. 1.2 (EUPL-1.2) - LICENSE-EUPL-1.2.txt
-  2. GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later) - LICENSE-AGPL-3.0.txt
+  2. GNU Affero General Public License v3.0 or later (AGPL-3.0-only) - LICENSE-AGPL-3.0.txt
 
 Consulta LICENSING.md para los terminos, NOTICE y ATTRIBUTION.md para la
 atribucion y TRADEMARK.md para el uso de nombres y marcas.
@@ -117,7 +118,7 @@ licencias libres alternativas:
    compatibilidad en su Apendice.
 2. [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt) (*GNU Affero General Public
    License v3.0*, estrictamente version 3) — licencia copyleft fuerte de la FSF
-   con variante explicita `-only` (no `AGPL-3.0-or-later`).
+   con variante explicita `-only` (no `AGPL-3.0-only`).
 
 No existe una edicion comunitaria frente a una empresarial ni se comercializan
 licencias privativas paralelas. Ambas opciones garantizan las libertades del
@@ -407,6 +408,6 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
             "preset": preset,
             "creados": creados,
             "omitidos": omitidos,
-            "config": ".norma/config.json",
+            "config": f"{NORMA_DIR_NAME}/{CONFIG_FILE_NAME}",
         },
     )

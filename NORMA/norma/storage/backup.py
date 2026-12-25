@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Gestión de copias de seguridad para NORMA: doble copia, manifiestos, cifrado y verificación."""
 
@@ -20,6 +20,7 @@ import threading
 
 from .paths import DatabaseConfig, ensure_directory, get_disk_space
 from .disk_space import check_disk_space, require_disk_space, DiskSpaceInfo, SpaceWarningLevel
+from norma.dependencias import directorio_backups_defecto
 
 
 class BackupType(str, Enum):
@@ -513,14 +514,14 @@ def create_backup(
     backup_type: BackupType = BackupType.FULL,
 ) -> BackupResult:
     """Función de conveniencia para crear una copia de seguridad."""
-    config = config or BackupConfig(primary_dir=Path.home() / ".norma" / "backups" / "primary")
+    config = config or BackupConfig(primary_dir=directorio_backups_defecto())
     manager = BackupManager(config)
     return manager.create_backup(scope, identifier, source_paths, backup_type)
 
 
 def verify_backup(manifest: BackupManifest, config: Optional[BackupConfig] = None) -> bool:
     """Verifica un manifiesto de copia de seguridad."""
-    config = config or BackupConfig(primary_dir=Path.home() / ".norma" / "backups" / "primary")
+    config = config or BackupConfig(primary_dir=directorio_backups_defecto())
     manager = BackupManager(config)
     return manager.verify_backup(manifest)
 
@@ -532,7 +533,7 @@ def restore_backup(
     overwrite: bool = False,
 ) -> bool:
     """Restaura una copia de seguridad en el destino."""
-    config = config or BackupConfig(primary_dir=Path.home() / ".norma" / "backups" / "primary")
+    config = config or BackupConfig(primary_dir=directorio_backups_defecto())
     manager = BackupManager(config)
     return manager.restore_backup(manifest, destination, overwrite)
 
@@ -543,6 +544,6 @@ def list_backups(
     config: Optional[BackupConfig] = None,
 ) -> List[BackupManifest]:
     """Lista las copias de seguridad disponibles."""
-    config = config or BackupConfig(primary_dir=Path.home() / ".norma" / "backups" / "primary")
+    config = config or BackupConfig(primary_dir=directorio_backups_defecto())
     manager = BackupManager(config)
     return manager.list_backups(scope, identifier)

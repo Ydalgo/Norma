@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Contrato de salida determinista v1 para DevTools."""
 
 import json
 import re
 
-SCHEMA_VERSION = 1
-SCHEMA = "norma/v1"
+from ..dependencias import SCHEMA, SCHEMA_VERSION
 
 ESTADOS = ("ok", "incidencias", "error")
 
@@ -37,6 +36,8 @@ TIPOS_CANONICOS = frozenset(
         "doctor",
         "actualizacion",
         "integracion",
+        "preferencias",
+        "puerto",
     }
 )
 

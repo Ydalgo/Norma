@@ -1,26 +1,269 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
-"""Registro canonico de dependencias internas y herramientas opcionales.
+"""Registro canonico de identidad, constantes, rutas, overrides y dependencias.
 
-NORMA no tiene dependencias externas obligatorias de PyPI. Las operaciones
-que pertenecen a otro pilar del ecosistema se declaran aqui para poder
-delegarlas sin duplicar logica:
+NORMA no tiene dependencias externas obligatorias de PyPI en tiempo de
+ejecucion: funciona con la biblioteca estandar de Python 3.9 o superior en
+Windows y Linux. Este modulo es la fuente unica de verdad para:
+
+- Identidad y version del paquete (`APP_VERSION`, `USER_AGENT`, URLs).
+- Contrato de salida (`SCHEMA`, `SCHEMA_VERSION`) y Python minimo.
+- Nombres y rutas por defecto (`.norma/`, base global, copias, runs, DB).
+- Overrides de entorno (`NORMA_HOME`, `GT_TOOLS_DIR`, `GT_REPO_*`).
+- Registro de pilares del ecosistema (`gt`, `gtm`, `norma`) y herramientas
+  externas opcionales (`gt`, `gtm`, `git`).
+- Utilidades puras y seguras de portabilidad compartidas por los modulos.
+
+Las operaciones que pertenecen a otro pilar se delegan sin duplicar logica:
 - `gt`: medicion/ahorro de tokens, auditoria de transcripts y reparacion JSON.
 - `gtm`: autenticacion GitHub, tokens temporales y operaciones Git/GitHub.
-- `git`: cliente local necesario para analizar el repositorio.
+- `git`: cliente local para analizar cambios y estado del repositorio.
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
+import os
 import platform
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Optional
 
+
+# ---------------------------------------------------------------------------
+# Identidad y version del proyecto (fuente unica)
+# ---------------------------------------------------------------------------
+APP_NOMBRE: str = "NORMA"
+APP_SLUG: str = "norma"
+APP_DIR_NAME: str = "norma"
+APP_VERSION: str = "0.1.0"
+APP_URL: str = "https://github.com/Ydalgo/Norma"
+APP_AUTOR: str = "Ydalgo"
+APP_LICENCIA: str = "EUPL-1.2 OR AGPL-3.0-only"
+APP_COPYRIGHT: str = "Copyright (C) 2026 Ydalgo"
+USER_AGENT: str = f"{APP_SLUG}/{APP_VERSION}"
+
+# ---------------------------------------------------------------------------
+# Contrato de salida determinista y requisitos de Python
+# ---------------------------------------------------------------------------
+SCHEMA_VERSION: int = 1
+SCHEMA: str = f"{APP_SLUG}/v{SCHEMA_VERSION}"
+PYTHON_MINIMO: tuple[int, int] = (3, 9)
+PYTHON_MINIMO_TEXTO: str = f"{PYTHON_MINIMO[0]}.{PYTHON_MINIMO[1]}"
+
+DEPENDENCIAS_PYTHON_OBLIGATORIAS: tuple[str, ...] = ()
+DEPENDENCIAS_PYTHON_BUILD: tuple[str, ...] = ("setuptools>=61",)
 DEPENDENCIAS_EXTERNAS_OBLIGATORIAS: tuple[str, ...] = ()
+
+# ---------------------------------------------------------------------------
+# Nombres canonicos de rutas y ficheros dentro de un proyecto NORMA
+# ---------------------------------------------------------------------------
+NORMA_DIR_NAME: str = ".norma"
+CONFIG_FILE_NAME: str = "config.json"
+PREFERENCIAS_FILE_NAME: str = "preferencias.json"
+RUNS_FILE_NAME: str = "runs.jsonl"
+PROJECT_DB_FILE_NAME: str = "project.db"
+EVENTS_FILE_NAME: str = "events.jsonl"
+GLOBAL_DIR_NAME: str = "global"
+GLOBAL_DB_FILE_NAME: str = "norma_global.db"
+EPHEMERAL_DIR_NAME: str = "ephemeral"
+EPHEMERAL_DB_FILE_NAME: str = "ephemeral.db"
+BACKUPS_DIR_NAME: str = "backups"
+BACKUPS_PRIMARY_SUBDIR: str = "primary"
+MEMORIA_MAX_RUNS_DEFECTO: int = 1000
+PROJECT_VERSION_DEFECTO: str = "0.1.0"
+
+# Preferencias por defecto editables por el usuario en `preferencias.json`.
+IDIOMA_DEFECTO: str = "es-ES"
+PAIS_DEFECTO: str = "ES"
+LICENCIA_PRESET_DEFECTO: str = "dual-eupl-agpl-only"
+LICENCIA_SPDX_DEFECTO: str = "EUPL-1.2 OR AGPL-3.0-only"
+HOST_LOCAL_DEFECTO: str = "127.0.0.1"
+
+# Activos web empaquetados: HTML, CSS y JS separados con fuente unica.
+PLANTILLAS_DIR: Path = Path(__file__).resolve().parent / "plantillas"
+WEB_DIR: Path = PLANTILLAS_DIR / "web"
+INFORME_HTML_NAME: str = "informe.html"
+INFORME_CSS_NAME: str = "informe.css"
+INFORME_JS_NAME: str = "informe.js"
+
+# ---------------------------------------------------------------------------
+# Overrides de entorno y resolucion portable de rutas
+# ---------------------------------------------------------------------------
+def _entorno(nombre: str) -> str:
+    """Devuelve el valor de una variable de entorno limpio, o cadena vacia."""
+    return (os.environ.get(nombre) or "").strip()
+
+
+def home_seguro() -> Path:
+    """Devuelve el home del usuario sin lanzar excepciones en sandboxes."""
+    try:
+        return Path.home()
+    except (OSError, RuntimeError):
+        base = _entorno("USERPROFILE") or _entorno("HOME") or "."
+        return Path(base)
+
+
+def norma_home() -> Path:
+    """Carpeta base global de NORMA (`NORMA_HOME`, por defecto ~/.norma)."""
+    override = _entorno("NORMA_HOME")
+    if override:
+        return Path(override).expanduser()
+    return home_seguro() / NORMA_DIR_NAME
+
+
+def directorio_global_defecto() -> Path:
+    return norma_home() / GLOBAL_DIR_NAME
+
+
+def directorio_efimero_defecto() -> Path:
+    return norma_home() / EPHEMERAL_DIR_NAME
+
+
+def directorio_backups_defecto() -> Path:
+    return norma_home() / BACKUPS_DIR_NAME / BACKUPS_PRIMARY_SUBDIR
+
+
+def tools_dir_defecto() -> Path:
+    """Carpeta base para instalar pilares faltantes (GT_TOOLS_DIR)."""
+    override = _entorno("GT_TOOLS_DIR") or _entorno("NORMA_TOOLS_DIR")
+    if override:
+        return Path(override).expanduser()
+    return home_seguro() / ".local" / "share" / "ydalgo-tools"
+
+
+def ruta_capa_norma(root: Any) -> Path:
+    return Path(root) / NORMA_DIR_NAME
+
+
+def ruta_config(root: Any) -> Path:
+    return ruta_capa_norma(root) / CONFIG_FILE_NAME
+
+
+def ruta_preferencias_proyecto(root: Any) -> Path:
+    return ruta_capa_norma(root) / PREFERENCIAS_FILE_NAME
+
+
+def ruta_preferencias_global() -> Path:
+    return norma_home() / PREFERENCIAS_FILE_NAME
+
+
+def ruta_runs(root: Any) -> Path:
+    return ruta_capa_norma(root) / RUNS_FILE_NAME
+
+
+def ruta_db_proyecto(root: Any) -> Path:
+    return ruta_capa_norma(root) / PROJECT_DB_FILE_NAME
+
+
+def ruta_eventos(root: Any) -> Path:
+    return ruta_capa_norma(root) / EVENTS_FILE_NAME
+
+
+def ruta_db_global_defecto() -> Path:
+    return directorio_global_defecto() / GLOBAL_DB_FILE_NAME
+
+
+def ruta_db_efimera_defecto() -> Path:
+    return directorio_efimero_defecto() / EPHEMERAL_DB_FILE_NAME
+
+
+def ruta_activo_web(nombre: str) -> Path:
+    """Ruta de un activo web empaquetado (HTML, CSS o JS)."""
+    return WEB_DIR / nombre
+
+
+def leer_activo_web(nombre: str) -> str:
+    """Lee un activo web empaquetado en UTF-8."""
+    return ruta_activo_web(nombre).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Utilidades puras y seguras de portabilidad
+# ---------------------------------------------------------------------------
+def es_dir_seguro(ruta: Any) -> bool:
+    """Indica si la ruta es un directorio sin lanzar OSError."""
+    try:
+        return Path(ruta).is_dir()
+    except OSError:
+        return False
+
+
+def es_archivo_seguro(ruta: Any) -> bool:
+    """Indica si la ruta es un archivo sin lanzar OSError."""
+    try:
+        return Path(ruta).is_file()
+    except OSError:
+        return False
+
+
+def es_escribible(ruta: Any) -> bool:
+    """Indica si la ruta permite escritura sin lanzar OSError."""
+    try:
+        return os.access(Path(ruta), os.W_OK)
+    except OSError:
+        return False
+
+
+def ahora_utc_iso() -> str:
+    """Fecha/hora actual en UTC en formato ISO-8601."""
+    return datetime.now(timezone.utc).isoformat()
+
+
+def sha256_texto(texto: str) -> str:
+    """Digest SHA-256 hexadecimal de una cadena UTF-8."""
+    return hashlib.sha256(texto.encode("utf-8", errors="replace")).hexdigest()
+
+
+def sha256_archivo(ruta: Any) -> str:
+    """Digest SHA-256 hexadecimal de un archivo leido por bloques."""
+    digest = hashlib.sha256()
+    with Path(ruta).open("rb") as fh:
+        for bloque in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(bloque)
+    return digest.hexdigest()
+
+
+def python_version() -> str:
+    return f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+
+
+def python_ok() -> bool:
+    return sys.version_info >= PYTHON_MINIMO
+
+
+# ---------------------------------------------------------------------------
+# Registro canonico del ecosistema (ECOSISTEMA_V1)
+# ---------------------------------------------------------------------------
+REPOS_ECOSISTEMA: dict[str, dict[str, str]] = {
+    "gt": {
+        "ejecutable": "gt",
+        "dir_nombre": "Guarda-Tokens",
+        "repo_url": "https://github.com/Ydalgo/Guarda-Tokens.git",
+        "env_override": "GT_REPO_GT",
+        "delegacion": "Medicion y ahorro de tokens, auditoria de transcripts y reparacion JSON.",
+    },
+    "gtm": {
+        "ejecutable": "gtm",
+        "dir_nombre": "GitHub-Token-Manager",
+        "repo_url": "https://github.com/Ydalgo/GitHub-Token-Manager.git",
+        "env_override": "GT_REPO_GTM",
+        "delegacion": "Autenticacion GitHub, tokens temporales y operaciones Git/GitHub.",
+    },
+    "norma": {
+        "ejecutable": "norma",
+        "dir_nombre": "Norma",
+        "repo_url": APP_URL + ".git",
+        "env_override": "GT_REPO_NORMA",
+        "delegacion": "Gobernanza documental, estado, verificacion, auditoria y roadmap.",
+    },
+}
 
 MODULOS_INTERNOS: dict[str, dict[str, str]] = {
     "cli": {
@@ -49,11 +292,15 @@ MODULOS_INTERNOS: dict[str, dict[str, str]] = {
     },
     "dependencias": {
         "capa": "base",
-        "responsabilidad": "Registro canonico de modulos internos y herramientas externas opcionales.",
+        "responsabilidad": "Registro canonico de identidad, constantes, paths, overrides y dependencias.",
     },
     "ecosistema": {
         "capa": "base",
         "responsabilidad": "Version, doctor y contrato comun norma/v1 del ecosistema.",
+    },
+    "reporting.html": {
+        "capa": "presentacion",
+        "responsabilidad": "Informe HTML autocontenido con CSS/JS canonicos de plantillas/web.",
     },
     "tokens": {
         "capa": "dominio",
@@ -76,6 +323,35 @@ HERRAMIENTAS_EXTERNAS_OPCIONALES: dict[str, dict[str, str]] = {
     },
 }
 
+DIR_TOOLS_DEFECTO: Path = tools_dir_defecto()
+
+
+def repo_url_ecosistema(nombre: str) -> str:
+    """URL efectiva de un pilar aplicando su override de entorno."""
+    info = REPOS_ECOSISTEMA.get(nombre)
+    if not info:
+        raise KeyError(f"Pilar no registrado: {nombre}")
+    override = _entorno(info["env_override"])
+    return override or info["repo_url"]
+
+
+def pilares_hermanos() -> tuple[str, ...]:
+    """Pilares del ecosistema distintos de NORMA, en orden estable."""
+    return tuple(nombre for nombre in REPOS_ECOSISTEMA if nombre != APP_SLUG)
+
+
+def disponibilidad_herramientas() -> dict[str, dict[str, Any]]:
+    """Disponibilidad en PATH de las herramientas externas declaradas."""
+    resultado: dict[str, dict[str, Any]] = {}
+    for nombre, info in HERRAMIENTAS_EXTERNAS_OPCIONALES.items():
+        ruta = ruta_ejecutable(nombre)
+        resultado[nombre] = {
+            "disponible": ruta is not None,
+            "ruta": ruta,
+            "delegacion": info["delegacion"],
+        }
+    return resultado
+
 
 def disponible(nombre: str) -> bool:
     """Indica si una herramienta declarada esta disponible en PATH."""
@@ -92,26 +368,43 @@ def ruta_ejecutable(nombre: str) -> Optional[str]:
     return shutil.which(ejecutable)
 
 
-def verificar_dependencias() -> dict[str, Any]:
-    """Devuelve un informe JSON compacto del entorno y dependencias declaradas."""
-    opcionales = {}
-    for nombre, info in HERRAMIENTAS_EXTERNAS_OPCIONALES.items():
-        ruta = shutil.which(info["ejecutable"])
-        opcionales[nombre] = {
-            "disponible": ruta is not None,
-            "ruta": ruta,
-            "delegacion": info["delegacion"],
-        }
-    python_ok = sys.version_info >= (3, 9)
+def as_dict() -> dict[str, Any]:
+    """Exporta el registro canonico en una estructura serializable a JSON."""
+    opcionales = disponibilidad_herramientas()
     return {
-        "ok": python_ok,
+        "ok": python_ok(),
+        "app": APP_SLUG,
+        "nombre": APP_NOMBRE,
+        "version": APP_VERSION,
+        "user_agent": USER_AGENT,
+        "url": APP_URL,
+        "licencia": APP_LICENCIA,
+        "schema": SCHEMA,
+        "schema_version": SCHEMA_VERSION,
+        "python": python_version(),
+        "python_minimo": PYTHON_MINIMO_TEXTO,
         "plataforma": platform.system(),
-        "python": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
-        "python_minimo": "3.9",
         "dependencias_obligatorias": list(DEPENDENCIAS_EXTERNAS_OBLIGATORIAS),
+        "dependencias_python_obligatorias": list(DEPENDENCIAS_PYTHON_OBLIGATORIAS),
+        "dependencias_build": list(DEPENDENCIAS_PYTHON_BUILD),
         "modulos_internos": len(MODULOS_INTERNOS),
         "opcionales": opcionales,
+        "pilares": {
+            nombre: {
+                "ejecutable": info["ejecutable"],
+                "dir_nombre": info["dir_nombre"],
+                "repo_url": repo_url_ecosistema(nombre),
+                "env_override": info["env_override"],
+                "delegacion": info["delegacion"],
+            }
+            for nombre, info in REPOS_ECOSISTEMA.items()
+        },
     }
+
+
+def verificar_dependencias() -> dict[str, Any]:
+    """Devuelve un informe JSON compacto del entorno y dependencias declaradas."""
+    return as_dict()
 
 
 def delegar_cli(
@@ -176,3 +469,26 @@ def delegar_gt(args: list[str], *, cwd: Optional[str] = None, timeout_s: int = 6
 def delegar_gtm(args: list[str], *, cwd: Optional[str] = None, timeout_s: int = 60) -> dict[str, Any]:
     """Delega en `gtm` (Git/GitHub seguro) cuando esta disponible."""
     return delegar_cli("gtm", args, cwd=cwd, timeout_s=timeout_s)
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    """Consulta el registro canonico por CLI: `python -m norma.dependencias --json`."""
+    parser = argparse.ArgumentParser(
+        prog="python -m norma.dependencias",
+        description="Consulta el registro canonico de dependencias y constantes de NORMA.",
+    )
+    parser.add_argument("--json", action="store_true", help="Emite el registro como JSON.")
+    args = parser.parse_args(argv)
+    datos = as_dict()
+    if args.json:
+        print(json.dumps(datos, ensure_ascii=False, sort_keys=True))
+    else:
+        print(f"{APP_NOMBRE} {APP_VERSION} (schema {SCHEMA}, Python >= {PYTHON_MINIMO_TEXTO})")
+        for nombre, datos_h in datos["opcionales"].items():
+            estado = "disponible" if datos_h["disponible"] else "no disponible"
+            print(f"- {nombre}: {estado}")
+    return 0 if datos["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Generador de contexto del proyecto para DevTools."""
 
@@ -15,6 +15,18 @@ from .core.output import build_result
 TIPO = "contexto"
 
 
+_SUBCARPETAS_MANIFIESTO = ("", "configuracion", "config", "conf", "packaging")
+
+
+def _buscar_manifiestos(root: Path, nombre: str) -> list:
+    encontrados = []
+    for sub in _SUBCARPETAS_MANIFIESTO:
+        ruta = (root / sub / nombre) if sub else (root / nombre)
+        if ruta.is_file():
+            encontrados.append(ruta)
+    return encontrados
+
+
 def _tecnologias(root: Path):
     encontradas = []
     nombres = {
@@ -27,9 +39,9 @@ def _tecnologias(root: Path):
         "build.gradle": "java",
     }
     for nombre, tecnologia in nombres.items():
-        if (root / nombre).exists():
+        if _buscar_manifiestos(root, nombre) and tecnologia not in encontradas:
             encontradas.append(tecnologia)
-    if (root / "Dockerfile").exists():
+    if (root / "Dockerfile").exists() and "docker" not in encontradas:
         encontradas.append("docker")
     return encontradas
 
@@ -68,13 +80,30 @@ def _modulos(root: Path):
 
 def _comandos(root: Path):
     scripts = []
-    try:
-        import tomllib
+    for manifiesto in _buscar_manifiestos(root, "pyproject.toml"):
+        try:
+            import tomllib
 
-        datos = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-        scripts = list(datos.get("project", {}).get("scripts", {}).keys())
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        scripts = []
+            datos = tomllib.loads(manifiesto.read_text(encoding="utf-8"))
+            for nombre in datos.get("project", {}).get("scripts", {}).keys():
+                if nombre not in scripts:
+                    scripts.append(nombre)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+
+    tests_dir = root / "tests"
+    if tests_dir.is_dir() and any(tests_dir.glob("test_*.py")):
+        scripts.append("python -m pytest tests/")
+
+    for carpeta in ("herramientas", "scripts"):
+        dir_scripts = root / carpeta
+        if not dir_scripts.is_dir():
+            continue
+        for ruta in sorted(dir_scripts.glob("*.py")):
+            nombre_bajo = ruta.name.lower()
+            if nombre_bajo.startswith(("verificar_", "check_")):
+                rel = ruta.relative_to(root).as_posix()
+                scripts.append(f"python {rel}")
     return scripts
 
 

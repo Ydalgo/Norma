@@ -12,7 +12,7 @@ verificación.
 
 ## Licencia de las contribuciones
 
-NORMA se distribuye bajo licencia dual **EUPL-1.2 o AGPL-3.0-or-later**.
+NORMA se distribuye bajo licencia dual **EUPL-1.2 o AGPL-3.0-only**.
 Al enviar una contribución:
 
 - Certificas que tienes derecho a aportarla.

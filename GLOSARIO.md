@@ -195,7 +195,7 @@ La prosa se redacta en castellano. Los términos técnicos se consideran de uso 
 - **Categoría:** Término legal.
 - **Definición:** Modelo por el que el licenciatario puede elegir, para cada uso, una de dos licencias de software libre.
 - **Uso en prosa:** «NORMA usa licencia dual EUPL-1.2 / AGPL-3.0».
-- **Uso como identificador:** `AGPL-3.0-or-later OR EUPL-1.2`.
+- **Uso como identificador:** `EUPL-1.2 OR AGPL-3.0-only`.
 
 ### EUPL-1.2
 
@@ -208,8 +208,8 @@ La prosa se redacta en castellano. Los términos técnicos se consideran de uso 
 
 - **Categoría:** Término legal.
 - **Definición:** GNU Affero General Public License v3.0 o posterior; añade a la GPLv3 la cláusula de red de la sección 13.
-- **Uso en prosa:** Se escribe `AGPL-3.0-or-later` o «AGPL-3.0».
-- **Uso como identificador:** `AGPL-3.0-or-later`.
+- **Uso en prosa:** Se escribe `AGPL-3.0-only` o «AGPL-3.0».
+- **Uso como identificador:** `AGPL-3.0-only`.
 
 ### Atribución
 

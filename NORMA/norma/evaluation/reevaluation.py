@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Gestión de reevaluaciones: disparadores, programación y ejecución."""
 
@@ -12,6 +12,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Callable
 from pathlib import Path
 
+from norma.dependencias import ruta_capa_norma
 from norma.domain.entities import (
     Finding,
     Decision,
@@ -99,7 +100,7 @@ class ReevaluationManager:
         self.project_root = project_root
         self.catalog_service = catalog_service
         self.evaluation_engine = evaluation_engine
-        self.triggers_dir = project_root / ".norma" / "reevaluations"
+        self.triggers_dir = ruta_capa_norma(project_root) / "reevaluations"
         self.triggers_dir.mkdir(parents=True, exist_ok=True)
 
     def create_trigger(

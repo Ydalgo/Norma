@@ -3,7 +3,7 @@
 **NORMA** y **Ydalgo** identifican el proyecto y a su autor. Esta política
 regula el uso de esos nombres; es independiente de la licencia del código.
 
-Las licencias `EUPL-1.2` y `AGPL-3.0-or-later` conceden derechos sobre el
+Las licencias `EUPL-1.2` y `AGPL-3.0-only` conceden derechos sobre el
 **software**, pero **no conceden derechos de marca**. Esta política no limita
 los usos que la ley permita (por ejemplo, la cita o la descripción veraz del
 origen).

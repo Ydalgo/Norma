@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Ydalgo
-# SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+# SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 
 """Pruebas del módulo de informes."""
 
@@ -443,6 +443,9 @@ class TestHTMLReportGenerator(unittest.TestCase):
         self.assertIn("5", html)  # conformes
         self.assertIn("2", html)  # no_conformes
         self.assertIn("60.0%", html)  # tasa de cumplimiento
+        # CSS y JS provienen de activos empaquetados separados y conservan sus llaves.
+        self.assertIn(".container { max-width: 1200px;", html)
+        self.assertIn("document.querySelectorAll('.tab').forEach", html)
 
 
 class MockProject:

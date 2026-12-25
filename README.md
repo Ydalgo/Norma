@@ -174,7 +174,7 @@ uso, una de estas dos licencias de software libre:
 
 - **EUPL-1.2** — Licencia Pública de la Unión Europea. Texto oficial en español,
   compatible con GPLv3/AGPLv3 y sin cláusula de red.
-- **AGPL-3.0-or-later** — GNU Affero General Public License v3.0 o posterior.
+- **AGPL-3.0-only** — GNU Affero General Public License v3.0 o posterior.
   Añade la cláusula de red: quien ofrezca una versión modificada como servicio
   debe ofrecer su código fuente a los usuarios.
 
@@ -184,7 +184,7 @@ SaaS. El proyecto es y será siempre OpenSource.
 
 Consulta [LICENSING.md](LICENSING.md) para la comparación y la elección, y los
 textos completos en [LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt) y
-[LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt). La atribución se detalla en
+[LICENSES/AGPL-3.0-only.txt](LICENSES/AGPL-3.0-only.txt). La atribución se detalla en
 [ATTRIBUTION.md](ATTRIBUTION.md) y [NOTICE](NOTICE); el uso de nombres y marcas,
 en [TRADEMARK.md](TRADEMARK.md).
 

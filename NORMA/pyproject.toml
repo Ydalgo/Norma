@@ -5,10 +5,10 @@ description = "Herramientas de eficiencia y verificacion para agentes de desarro
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Ydalgo" }]
-license = { text = "AGPL-3.0-or-later OR EUPL-1.2" }
+license = { text = "EUPL-1.2 OR AGPL-3.0-only" }
 classifiers = [
     "License :: OSI Approved :: European Union Public Licence 1.2 (EUPL 1.2)",
-    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "License :: OSI Approved :: GNU Affero General Public License v3 (AGPLv3)",
 ]
 
 [project.urls]
@@ -25,7 +25,8 @@ include-package-data = true
 license-files = ["../LICENSE", "../LICENSE-*.txt", "../NOTICE"]
 
 [tool.setuptools.package-data]
-"norma.plantillas" = ["DCO", "verificar_dco.py"]
+"norma.plantillas" = ["DCO", "verificar_dco.py", "web/*.html", "web/*.css", "web/*.js"]
+"norma.plantillas.web" = ["*.html", "*.css", "*.js"]
 "norma.plantillas.licencias" = ["*.txt", "LICENSES/*.txt"]
 "norma.plantillas.integraciones" = ["*/*.md", "*/*.mdc"]
 
