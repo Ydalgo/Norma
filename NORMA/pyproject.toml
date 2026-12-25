@@ -24,6 +24,9 @@ norma-mcp = "norma.mcp.server:run_server"
 include-package-data = true
 license-files = ["../LICENSE", "../LICENSE-*.txt", "../NOTICE"]
 
+[tool.setuptools.packages.find]
+include = ["norma*"]
+
 [tool.setuptools.package-data]
 "norma.plantillas" = ["DCO", "verificar_dco.py", "web/*.html", "web/*.css", "web/*.js"]
 "norma.plantillas.web" = ["*.html", "*.css", "*.js"]
