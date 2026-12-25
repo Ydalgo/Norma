@@ -26,16 +26,31 @@ from typing import Any, Optional
 # `shutil` se mantiene importado aqui para que las pruebas puedan mockear
 # `actualizador.shutil.which` sin acoplarse al modulo de dependencias.
 
+from datetime import datetime, timezone
+
 from . import __version__
 from .dependencias import (
     DIR_TOOLS_DEFECTO,
     REPOS_ECOSISTEMA,
+    actualizar_config_usuario,
+    ahora_utc_iso,
+    auto_integraciones_desactivado,
+    auto_update_desactivado,
+    directorio_datos_usuario,
     es_archivo_seguro as _es_archivo_seguro,
     es_dir_seguro as _es_dir_seguro,
+    es_repo_norma,
+    guardar_repo_origen,
     home_seguro,
+    leer_config_usuario,
+    leer_repo_origen,
+    norma_home,
     pilares_hermanos,
     repo_url_ecosistema,
+    ruta_config_usuario,
+    ruta_puntero_repo_origen,
     tools_dir_defecto,
+    ttl_auto_update_s,
 )
 
 # Agentes con integracion gestionada. Las rutas relativas se resuelven contra
@@ -86,9 +101,62 @@ _AGENTES: tuple[dict[str, Any], ...] = (
 )
 
 
+def resolver_raiz_proyecto() -> tuple[Path, str]:
+    """Devuelve `(raiz, origen)` priorizando env, puntero de usuario y paquete."""
+    repo, origen = leer_repo_origen()
+    if repo is not None and origen is not None:
+        return repo, origen
+    return Path(__file__).resolve().parents[2], "paquete"
+
+
 def detectar_raiz_proyecto() -> Path:
     """Devuelve la raiz del paquete/repositorio NORMA."""
-    return Path(__file__).resolve().parents[2]
+    raiz, _ = resolver_raiz_proyecto()
+    return raiz
+
+
+def reinstalar_paquete_global(
+    repo_dir: Path,
+    *,
+    python_bin: Optional[str] = None,
+) -> dict[str, Any]:
+    """Reinstala el paquete NORMA de forma global y no-editable desde `repo_dir`."""
+    pkg_dir = Path(repo_dir) / "NORMA"
+    if not _es_archivo_seguro(pkg_dir / "pyproject.toml"):
+        return {
+            "ok": False,
+            "skipped": True,
+            "reason": f"No se encontro pyproject.toml en {pkg_dir}",
+        }
+    py = python_bin or sys.executable
+    cmd = [py, "-m", "pip", "install", str(pkg_dir), "--no-build-isolation", "--no-deps"]
+    rc, out, err = _run_cmd(cmd, timeout_s=180)
+    return {
+        "ok": rc == 0,
+        "installed": rc == 0,
+        "editable": False,
+        "command": cmd,
+        "package_dir": str(pkg_dir),
+        "output": out or err,
+        "error": err if rc != 0 else None,
+    }
+
+
+def info_instalacion() -> dict[str, Any]:
+    """Devuelve el bloque `instalacion` para `norma doctor`."""
+    paquete_ruta = Path(__file__).resolve()
+    partes = {p.lower() for p in paquete_ruta.parts}
+    en_site = "site-packages" in partes or "dist-packages" in partes
+    modo = "global_no_editable" if en_site else "editable_o_fuente"
+    raiz, origen = resolver_raiz_proyecto()
+    return {
+        "modo": modo,
+        "paquete_ruta": str(paquete_ruta.parent),
+        "project_root": str(raiz),
+        "project_root_valido": es_repo_norma(raiz),
+        "project_root_origen": origen,
+        "config_usuario": str(ruta_config_usuario()),
+    }
 
 
 def _run_cmd(
@@ -408,7 +476,10 @@ def gestion_pilar(
             _estado_git_remoto(destino, check_only=False, git_bin=git_bin)
 
         py = python_bin or sys.executable
-        rc_p, out_p, err_p = _run_cmd([py, "-m", "pip", "install", "-e", str(destino)], timeout_s=180)
+        rc_p, out_p, err_p = _run_cmd(
+            [py, "-m", "pip", "install", str(destino), "--no-build-isolation", "--no-deps"],
+            timeout_s=180,
+        )
         if rc_p != 0:
             info.update({"ok": False, "estado": "error_pip", "error": err_p or out_p})
             return info
@@ -435,24 +506,202 @@ def gestion_pilar(
     return info
 
 
+def ejecutar_setup(
+    project_root: Optional[Path] = None,
+    *,
+    install: bool = True,
+    update_integrations: bool = True,
+    home: Optional[Path] = None,
+    python_bin: Optional[str] = None,
+) -> dict[str, Any]:
+    """Ejecuta `norma setup`: guarda `project_root`, instala wheel global e integra agentes."""
+    if project_root is not None:
+        raiz = Path(project_root).expanduser().resolve()
+        raiz_origen = "argumento"
+    else:
+        raiz, raiz_origen = resolver_raiz_proyecto()
+
+    puntero_guardado: Optional[str] = None
+    if es_repo_norma(raiz):
+        ruta_ptr = guardar_repo_origen(raiz)
+        if ruta_ptr is not None:
+            puntero_guardado = str(ruta_ptr)
+
+    instalacion_info: dict[str, Any] = {"skipped": not install}
+    if install:
+        instalacion_info = reinstalar_paquete_global(raiz, python_bin=python_bin)
+
+    integraciones = (
+        sincronizar_integraciones(raiz, home=home, check_only=False)
+        if update_integrations
+        else []
+    )
+    errores_integraciones = [i["agente"] for i in integraciones if i.get("accion") == "error"]
+    ok_install = bool(instalacion_info.get("ok", True)) if install else True
+    ok = ok_install and not errores_integraciones
+
+    return {
+        "ok": ok,
+        "tool": "norma",
+        "version": __version__,
+        "project_root": str(raiz),
+        "project_root_origen": raiz_origen,
+        "config_usuario": str(ruta_config_usuario()),
+        "puntero_guardado": puntero_guardado,
+        "instalacion": instalacion_info,
+        "integraciones": integraciones,
+    }
+
+
+def _parsear_iso_utc(texto: str) -> Optional[datetime]:
+    if not texto:
+        return None
+    try:
+        dt = datetime.fromisoformat(texto.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def ejecutar_auto_update_ttl(
+    project_root: Optional[Path] = None,
+    *,
+    git_bin: str = "git",
+    python_bin: Optional[str] = None,
+    ahora: Optional[datetime] = None,
+) -> dict[str, Any]:
+    """Comprueba remoto como maximo 1 vez por TTL (24 h por defecto).
+
+    Sella `ultimo_auto_update` antes de ir a la red y falla en silencio en
+    entornos offline o restringidos.
+    """
+    if auto_update_desactivado():
+        return {"ok": True, "accion": "desactivado", "motivo": "NORMA_NO_AUTO_UPDATE"}
+
+    cfg = leer_config_usuario()
+    ahora_dt = (ahora or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    ttl = ttl_auto_update_s()
+    ultimo_dt = _parsear_iso_utc(str(cfg.get("ultimo_auto_update") or ""))
+    if ultimo_dt is not None and (ahora_dt - ultimo_dt).total_seconds() < ttl:
+        return {
+            "ok": True,
+            "accion": "omitido_ttl",
+            "ttl_s": ttl,
+            "ultimo_auto_update": str(cfg.get("ultimo_auto_update")),
+        }
+
+    # Sella timestamp ANTES de ir a la red (evita reintentos repetidos en offline).
+    marca = ahora_dt.isoformat() if ahora is not None else ahora_utc_iso()
+    actualizar_config_usuario(ultimo_auto_update=marca)
+
+    raiz = Path(project_root) if project_root is not None else resolver_raiz_proyecto()[0]
+    if not _es_dir_seguro(raiz / ".git") or not es_repo_norma(raiz):
+        return {"ok": True, "accion": "omitido_sin_repo", "ultimo_auto_update": marca}
+
+    try:
+        estado = _estado_git_remoto(raiz, check_only=True, git_bin=git_bin)
+        if not estado.get("ok"):
+            return {
+                "ok": True,
+                "accion": "error_silencioso",
+                "ultimo_auto_update": marca,
+                "error": estado.get("error"),
+            }
+        if not estado.get("update_available"):
+            return {
+                "ok": True,
+                "accion": "sin_cambios",
+                "ultimo_auto_update": marca,
+            }
+        pull_res = _estado_git_remoto(raiz, check_only=False, git_bin=git_bin)
+        if not pull_res.get("ok"):
+            return {
+                "ok": True,
+                "accion": "error_silencioso",
+                "ultimo_auto_update": marca,
+                "error": pull_res.get("error"),
+            }
+        reinst_res = reinstalar_paquete_global(raiz, python_bin=python_bin)
+        return {
+            "ok": bool(reinst_res.get("ok", True)),
+            "accion": "actualizado" if reinst_res.get("ok") else "error_silencioso",
+            "ultimo_auto_update": marca,
+            "reinstalacion": reinst_res,
+        }
+    except Exception as exc:
+        return {
+            "ok": True,
+            "accion": "error_silencioso",
+            "ultimo_auto_update": marca,
+            "error": str(exc),
+        }
+
+
+def auto_sincronizar_integraciones_si_procede(
+    project_root: Optional[Path] = None,
+    *,
+    home: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Auto-sync local, sin red e idempotente; se omite si no hay plantillas."""
+    if auto_integraciones_desactivado():
+        return {"ok": True, "accion": "desactivado", "integraciones": []}
+    plantillas_pkg = Path(__file__).resolve().parent / "plantillas" / "integraciones"
+    plantillas_repo = (
+        Path(project_root) / "recursos" / "integraciones" if project_root is not None else None
+    )
+    hay_plantillas = _es_dir_seguro(plantillas_pkg) or (
+        plantillas_repo is not None and _es_dir_seguro(plantillas_repo)
+    )
+    if not hay_plantillas:
+        return {"ok": True, "accion": "omitido_sin_plantillas", "integraciones": []}
+    integraciones = sincronizar_integraciones(project_root=project_root, home=home, check_only=False)
+    return {"ok": True, "accion": "sincronizado", "integraciones": integraciones}
+
+
 def ejecutar_actualizacion(
     project_root: Optional[Path] = None,
     *,
     check_only: bool = False,
     pull: bool = True,
+    reinstall: bool = True,
     update_integrations: bool = True,
     install_missing: bool = False,
     sync_ecosystem: bool = False,
+    save_root: bool = False,
     tools_dir: Optional[Path] = None,
     home: Optional[Path] = None,
     git_bin: str = "git",
     python_bin: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Ejecuta `norma update`: repositorio propio, integraciones y pilares."""
-    raiz = Path(project_root) if project_root is not None else detectar_raiz_proyecto()
+    """Ejecuta `norma update`: repositorio propio, reinstalacion, integraciones y pilares."""
+    if project_root is not None:
+        raiz = Path(project_root)
+        raiz_origen = "argumento"
+    else:
+        raiz, raiz_origen = resolver_raiz_proyecto()
+
+    puntero_guardado: Optional[str] = None
+    if save_root and es_repo_norma(raiz):
+        ruta_ptr = guardar_repo_origen(raiz)
+        if ruta_ptr is not None:
+            puntero_guardado = str(ruta_ptr)
+
     git_info: dict[str, Any] = {"skipped": not pull}
     if pull:
         git_info = _estado_git_remoto(raiz, check_only=check_only, git_bin=git_bin)
+
+    reinstalacion_info: dict[str, Any] = {"skipped": True}
+    if (
+        reinstall
+        and not check_only
+        and pull
+        and git_info.get("ok", True)
+        and not git_info.get("skipped")
+        and es_repo_norma(raiz)
+    ):
+        reinstalacion_info = reinstalar_paquete_global(raiz, python_bin=python_bin)
 
     integraciones = (
         sincronizar_integraciones(raiz, home=home, check_only=check_only)
@@ -479,7 +728,12 @@ def ejecutar_actualizacion(
     ]
     errores_integraciones = [i["agente"] for i in integraciones if i.get("accion") == "error"]
     ok_git = bool(git_info.get("ok", True)) if pull and not git_info.get("skipped") else True
-    ok = ok_git and not errores_pilares and not errores_integraciones
+    ok_reinstall = (
+        bool(reinstalacion_info.get("ok", True))
+        if not reinstalacion_info.get("skipped")
+        else True
+    )
+    ok = ok_git and ok_reinstall and not errores_pilares and not errores_integraciones
 
     return {
         "ok": ok,
@@ -487,9 +741,186 @@ def ejecutar_actualizacion(
         "version": __version__,
         "modo": "check" if check_only else "apply",
         "project_root": str(raiz),
+        "project_root_origen": raiz_origen,
+        "puntero_guardado": puntero_guardado,
         "git": git_info,
+        "reinstalacion": reinstalacion_info,
         "integraciones": integraciones,
         "integraciones_pendientes": integraciones_pendientes,
         "pilares": pilares,
         "pilares_faltantes": faltantes,
+    }
+
+
+def desinstalar_integraciones(
+    *,
+    home: Optional[Path] = None,
+    check_only: bool = False,
+) -> list[dict[str, Any]]:
+    """Elimina solo los archivos/directorios propios de NORMA en cada agente."""
+    salida: list[dict[str, Any]] = []
+    for spec in _AGENTES:
+        base = _base_agente(spec, home)
+        destino = _destino_instalacion(spec, base)
+        rutas_a_borrar: list[Path] = []
+        if _es_dir_seguro(destino):
+            rutas_a_borrar.append(destino)
+        if spec["formato"] == "cursor-skill-mdc":
+            regla_cursor = base / "rules" / "norma.mdc"
+            if _es_archivo_seguro(regla_cursor):
+                rutas_a_borrar.append(regla_cursor)
+
+        if not rutas_a_borrar:
+            salida.append(
+                {
+                    "agente": spec["agente"],
+                    "formato": spec["formato"],
+                    "destino": str(destino),
+                    "accion": "sin_cambios",
+                    "eliminados": [],
+                }
+            )
+            continue
+
+        if check_only:
+            salida.append(
+                {
+                    "agente": spec["agente"],
+                    "formato": spec["formato"],
+                    "destino": str(destino),
+                    "accion": "pendiente",
+                    "eliminados": [str(r) for r in rutas_a_borrar],
+                }
+            )
+            continue
+
+        eliminados: list[str] = []
+        errores: list[str] = []
+        for ruta in rutas_a_borrar:
+            try:
+                if ruta.is_dir():
+                    shutil.rmtree(ruta)
+                else:
+                    ruta.unlink()
+                eliminados.append(str(ruta))
+            except OSError as exc:
+                errores.append(f"{ruta}: {exc}")
+
+        item: dict[str, Any] = {
+            "agente": spec["agente"],
+            "formato": spec["formato"],
+            "destino": str(destino),
+            "accion": "error" if errores else "eliminado",
+            "eliminados": eliminados,
+        }
+        if errores:
+            item["error"] = "; ".join(errores)
+        salida.append(item)
+    return salida
+
+
+def ejecutar_desinstalacion(
+    *,
+    check_only: bool = False,
+    dry_run: bool = False,
+    remove_integrations: bool = True,
+    remove_package: bool = True,
+    keep_package: bool = False,
+    purge: bool = False,
+    home: Optional[Path] = None,
+    python_bin: Optional[str] = None,
+) -> dict[str, Any]:
+    """Ejecuta `norma uninstall`, preservando datos salvo `--purge`."""
+    simulacion = bool(check_only or dry_run)
+    quitar_paquete = bool(remove_package and not keep_package)
+
+    integraciones = (
+        desinstalar_integraciones(home=home, check_only=simulacion)
+        if remove_integrations
+        else []
+    )
+    errores_integraciones = [i["agente"] for i in integraciones if i.get("accion") == "error"]
+
+    cfg_usuario = ruta_config_usuario()
+    puntero = ruta_puntero_repo_origen()
+    puntero_info: dict[str, Any] = {
+        "ruta": str(cfg_usuario),
+        "puntero_heredado": str(puntero),
+        "accion": "sin_cambios",
+    }
+    archivos_cfg = [p for p in (cfg_usuario, puntero) if _es_archivo_seguro(p)]
+    if archivos_cfg:
+        if simulacion:
+            puntero_info["accion"] = "pendiente"
+        else:
+            errores_cfg: list[str] = []
+            for arch in archivos_cfg:
+                try:
+                    arch.unlink()
+                except OSError as exc:
+                    errores_cfg.append(f"{arch}: {exc}")
+            if errores_cfg:
+                puntero_info["accion"] = "error"
+                puntero_info["error"] = "; ".join(errores_cfg)
+            else:
+                puntero_info["accion"] = "eliminado"
+
+    datos_dir = directorio_datos_usuario()
+    datos_legacy = norma_home()
+    datos_info: dict[str, Any] = {
+        "ruta": str(datos_dir),
+        "purge": purge,
+        "accion": "preservado",
+    }
+    carpetas_datos = []
+    for c in (datos_dir, datos_legacy):
+        if _es_dir_seguro(c) and c not in carpetas_datos:
+            carpetas_datos.append(c)
+    if purge and carpetas_datos:
+        if simulacion:
+            datos_info["accion"] = "pendiente"
+        else:
+            errores_datos: list[str] = []
+            for c in carpetas_datos:
+                try:
+                    shutil.rmtree(c)
+                except OSError as exc:
+                    errores_datos.append(f"{c}: {exc}")
+            if errores_datos:
+                datos_info["accion"] = "error"
+                datos_info["error"] = "; ".join(errores_datos)
+            else:
+                datos_info["accion"] = "eliminado"
+
+    paquete_info: dict[str, Any] = {"skipped": not quitar_paquete}
+    if quitar_paquete:
+        if simulacion:
+            paquete_info = {"ok": True, "skipped": False, "accion": "pendiente"}
+        else:
+            py = python_bin or sys.executable
+            rc, out, err = _run_cmd([py, "-m", "pip", "uninstall", "-y", "norma"], timeout_s=120)
+            paquete_info = {
+                "ok": rc == 0,
+                "skipped": False,
+                "accion": "eliminado" if rc == 0 else "error",
+                "output": out or err,
+                "error": err if rc != 0 else None,
+            }
+
+    ok = (
+        not errores_integraciones
+        and puntero_info.get("accion") != "error"
+        and datos_info.get("accion") != "error"
+        and bool(paquete_info.get("ok", True))
+    )
+    return {
+        "ok": ok,
+        "tool": "norma",
+        "version": __version__,
+        "modo": "check" if simulacion else "apply",
+        "dry_run": simulacion,
+        "integraciones": integraciones,
+        "puntero": puntero_info,
+        "datos": datos_info,
+        "paquete": paquete_info,
     }

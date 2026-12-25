@@ -35,6 +35,8 @@ TIPOS_CANONICOS = frozenset(
         "version",
         "doctor",
         "actualizacion",
+        "configuracion",
+        "desinstalacion",
         "integracion",
         "preferencias",
         "puerto",

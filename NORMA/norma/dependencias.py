@@ -67,6 +67,7 @@ DEPENDENCIAS_EXTERNAS_OBLIGATORIAS: tuple[str, ...] = ()
 NORMA_DIR_NAME: str = ".norma"
 CONFIG_FILE_NAME: str = "config.json"
 PREFERENCIAS_FILE_NAME: str = "preferencias.json"
+PROJECT_ROOT_FILE_NAME: str = "project_root.txt"
 SELLO_FILE_NAME: str = "sello.json"
 SELLO_SCHEMA: str = "sello/v1"
 RUNS_FILE_NAME: str = "runs.jsonl"
@@ -82,6 +83,7 @@ MEMORIA_MAX_RUNS_DEFECTO: int = 1000
 PROJECT_VERSION_DEFECTO: str = "0.1.0"
 
 # Preferencias por defecto editables por el usuario en `preferencias.json`.
+AUTO_UPDATE_TTL_S_DEFECTO: int = 86400
 IDIOMA_DEFECTO: str = "es-ES"
 PAIS_DEFECTO: str = "ES"
 LICENCIA_PRESET_DEFECTO: str = "dual-eupl-agpl-only"
@@ -112,12 +114,109 @@ def home_seguro() -> Path:
         return Path(base)
 
 
-def norma_home() -> Path:
-    """Carpeta base global de NORMA (`NORMA_HOME`, por defecto ~/.norma)."""
-    override = _entorno("NORMA_HOME")
+def directorio_config_usuario() -> Path:
+    """Carpeta de configuracion del usuario (`NORMA_CONFIG_DIR`).
+
+    Windows: `%APPDATA%\\norma`; Linux/macOS: `~/.config/norma`.
+    """
+    override = _entorno("NORMA_CONFIG_DIR")
     if override:
         return Path(override).expanduser()
+    if os.name == "nt":
+        appdata = _entorno("APPDATA")
+        if appdata:
+            return Path(appdata) / APP_SLUG
+    xdg = _entorno("XDG_CONFIG_HOME")
+    if xdg:
+        return Path(xdg) / APP_SLUG
+    return home_seguro() / ".config" / APP_SLUG
+
+
+def ruta_config_usuario() -> Path:
+    """Ruta al `config.json` global del usuario."""
+    return directorio_config_usuario() / CONFIG_FILE_NAME
+
+
+def directorio_datos_usuario() -> Path:
+    """Carpeta de datos del usuario (`NORMA_USER_DATA_DIR`).
+
+    Windows: `%LOCALAPPDATA%\\norma`; Linux/macOS: `~/.local/share/norma`.
+    Si se define `NORMA_HOME`, se respeta por compatibilidad hacia atras.
+    """
+    override = _entorno("NORMA_USER_DATA_DIR")
+    if override:
+        return Path(override).expanduser()
+    legacy = _entorno("NORMA_HOME")
+    if legacy:
+        return Path(legacy).expanduser()
+    if os.name == "nt":
+        local_appdata = _entorno("LOCALAPPDATA")
+        if local_appdata:
+            return Path(local_appdata) / APP_SLUG
+    xdg_data = _entorno("XDG_DATA_HOME")
+    if xdg_data:
+        return Path(xdg_data) / APP_SLUG
+    return home_seguro() / ".local" / "share" / APP_SLUG
+
+
+def norma_home() -> Path:
+    """Carpeta base global de NORMA (`NORMA_HOME` / `NORMA_USER_DATA_DIR`)."""
+    legacy = _entorno("NORMA_HOME")
+    if legacy:
+        return Path(legacy).expanduser()
+    user_data = _entorno("NORMA_USER_DATA_DIR")
+    if user_data:
+        return Path(user_data).expanduser()
     return home_seguro() / NORMA_DIR_NAME
+
+
+def leer_config_usuario() -> dict[str, Any]:
+    """Lee `config.json` de usuario; devuelve dict vacio si no existe o falla."""
+    ruta = ruta_config_usuario()
+    if not es_archivo_seguro(ruta):
+        return {}
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+        return datos if isinstance(datos, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def guardar_config_usuario(datos: dict[str, Any]) -> Optional[Path]:
+    """Escribe `config.json` de usuario de forma segura."""
+    ruta = ruta_config_usuario()
+    try:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(
+            json.dumps(datos, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        return ruta
+    except OSError:
+        return None
+
+
+def actualizar_config_usuario(**campos: Any) -> Optional[Path]:
+    """Actualiza claves concretas en `config.json` de usuario."""
+    datos = leer_config_usuario()
+    datos.update(campos)
+    return guardar_config_usuario(datos)
+
+
+def ttl_auto_update_s() -> int:
+    """TTL en segundos para autoactualizacion (`NORMA_AUTO_UPDATE_TTL_S`)."""
+    raw = _entorno("NORMA_AUTO_UPDATE_TTL_S")
+    if raw.isdigit():
+        return max(0, int(raw))
+    return AUTO_UPDATE_TTL_S_DEFECTO
+
+
+def auto_update_desactivado() -> bool:
+    return _entorno("NORMA_NO_AUTO_UPDATE").lower() in ("1", "true", "yes", "si")
+
+
+def auto_integraciones_desactivado() -> bool:
+    return _entorno("NORMA_NO_AUTO_INTEGRATIONS").lower() in ("1", "true", "yes", "si")
 
 
 def directorio_global_defecto() -> Path:
@@ -154,6 +253,74 @@ def ruta_preferencias_proyecto(root: Any) -> Path:
 
 def ruta_preferencias_global() -> Path:
     return norma_home() / PREFERENCIAS_FILE_NAME
+
+
+def ruta_puntero_repo_origen() -> Path:
+    """Archivo de usuario que guarda la ruta del clon origen de NORMA."""
+    return norma_home() / PROJECT_ROOT_FILE_NAME
+
+
+def es_repo_norma(ruta: Any) -> bool:
+    """Indica si una carpeta parece ser el clon origen de NORMA."""
+    if not ruta:
+        return False
+    try:
+        base = Path(ruta).expanduser().resolve()
+    except OSError:
+        return False
+    return es_archivo_seguro(base / "NORMA" / "pyproject.toml")
+
+
+def leer_repo_origen() -> tuple[Optional[Path], Optional[str]]:
+    """Lee el repo origen desde `NORMA_PROJECT_ROOT`, `config.json` o puntero heredado."""
+    override = _entorno("NORMA_PROJECT_ROOT")
+    if override:
+        candidato = Path(override).expanduser()
+        if es_repo_norma(candidato):
+            return candidato.resolve(), "env"
+    cfg = leer_config_usuario()
+    cfg_root = str(cfg.get("project_root") or "").strip()
+    if cfg_root:
+        candidato = Path(cfg_root).expanduser()
+        if es_repo_norma(candidato):
+            return candidato.resolve(), "config_json"
+    puntero = ruta_puntero_repo_origen()
+    if es_archivo_seguro(puntero):
+        try:
+            contenido = puntero.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            contenido = ""
+        if contenido:
+            candidato = Path(contenido).expanduser()
+            if es_repo_norma(candidato):
+                return candidato.resolve(), "puntero"
+    return None, None
+
+
+def obtener_project_root() -> Optional[Path]:
+    """Devuelve la raiz del repo origen si es valida, segun el contrato unificado."""
+    repo, _ = leer_repo_origen()
+    if repo is not None:
+        return repo
+    fallback = Path(__file__).resolve().parents[2]
+    if es_repo_norma(fallback):
+        return fallback
+    return None
+
+
+def guardar_repo_origen(ruta: Any) -> Optional[Path]:
+    """Persiste la ruta resuelta del clon origen en `config.json` (y puntero heredado)."""
+    if not es_repo_norma(ruta):
+        return None
+    raiz = Path(ruta).expanduser().resolve()
+    cfg_path = actualizar_config_usuario(project_root=str(raiz))
+    puntero = ruta_puntero_repo_origen()
+    try:
+        puntero.parent.mkdir(parents=True, exist_ok=True)
+        puntero.write_text(str(raiz) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    return cfg_path or puntero
 
 
 def ruta_sello(root: Any) -> Path:

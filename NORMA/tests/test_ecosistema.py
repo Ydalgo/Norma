@@ -380,6 +380,124 @@ class TestUpdate(unittest.TestCase):
             self.assertEqual(clone_cmd[:2], ["git", "clone"])
             pip_cmd = run_cmd.call_args_list[1][0][0]
             self.assertEqual(pip_cmd[:4], ["python", "-m", "pip", "install"])
+            self.assertNotIn("-e", pip_cmd)
+
+    def test_puntero_repo_origen_y_env(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            norma_home = base / "norma_home"
+            repo = base / "norma_repo"
+            (repo / "NORMA").mkdir(parents=True)
+            (repo / "NORMA" / "pyproject.toml").write_text("[project]\nname='norma'\n", encoding="utf-8")
+            repo_env = base / "norma_repo_env"
+            (repo_env / "NORMA").mkdir(parents=True)
+            (repo_env / "NORMA" / "pyproject.toml").write_text("[project]\nname='norma'\n", encoding="utf-8")
+
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "NORMA_HOME": str(norma_home),
+                    "NORMA_CONFIG_DIR": str(base / "cfg"),
+                    "NORMA_USER_DATA_DIR": str(norma_home),
+                },
+                clear=False,
+            ):
+                os.environ.pop("NORMA_PROJECT_ROOT", None)
+                puntero = dependencias.guardar_repo_origen(repo)
+                self.assertIsNotNone(puntero)
+                self.assertEqual(actualizador.resolver_raiz_proyecto(), (repo.resolve(), "config_json"))
+
+                with mock.patch.dict(os.environ, {"NORMA_PROJECT_ROOT": str(repo_env)}, clear=False):
+                    self.assertEqual(actualizador.resolver_raiz_proyecto(), (repo_env.resolve(), "env"))
+
+    def test_update_reinstala_no_editable_tras_pull(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "norma_repo"
+            (repo / ".git").mkdir(parents=True)
+            (repo / "NORMA").mkdir(parents=True)
+            (repo / "NORMA" / "pyproject.toml").write_text("[project]\nname='norma'\n", encoding="utf-8")
+            home = base / "home"
+            with mock.patch.object(
+                actualizador,
+                "_run_cmd",
+                side_effect=[(0, "Already up to date.", ""), (0, "installed", "")],
+            ) as run_cmd, mock.patch.object(actualizador.shutil, "which", return_value=None):
+                info = actualizador.ejecutar_actualizacion(
+                    repo,
+                    check_only=False,
+                    pull=True,
+                    reinstall=True,
+                    update_integrations=False,
+                    home=home,
+                    tools_dir=base / "tools",
+                    python_bin="python",
+                )
+            self.assertTrue(info["ok"])
+            self.assertTrue(info["reinstalacion"]["ok"])
+            self.assertFalse(info["reinstalacion"]["editable"])
+            pip_cmd = run_cmd.call_args_list[1][0][0]
+            self.assertEqual(pip_cmd[:4], ["python", "-m", "pip", "install"])
+            self.assertNotIn("-e", pip_cmd)
+
+    def test_uninstall_preserva_datos_salvo_purge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            norma_home = base / "norma_home"
+            norma_home.mkdir()
+            puntero = norma_home / dependencias.PROJECT_ROOT_FILE_NAME
+            puntero.write_text("C:\\fake\\norma\n", encoding="utf-8")
+            datos = norma_home / "global"
+            datos.mkdir()
+            (datos / "norma_global.db").write_bytes(b"db")
+            home = base / "home"
+            (home / ".codex" / "skills" / "norma").mkdir(parents=True)
+            (home / ".codex" / "skills" / "norma" / "SKILL.md").write_text("regla", encoding="utf-8")
+
+            with mock.patch.dict(os.environ, {"NORMA_HOME": str(norma_home)}, clear=False):
+                check = actualizador.ejecutar_desinstalacion(
+                    check_only=True,
+                    remove_integrations=True,
+                    remove_package=True,
+                    purge=False,
+                    home=home,
+                )
+                self.assertTrue(check["ok"])
+                self.assertTrue(puntero.exists())
+                self.assertTrue((home / ".codex" / "skills" / "norma" / "SKILL.md").exists())
+
+                res = actualizador.ejecutar_desinstalacion(
+                    check_only=False,
+                    remove_integrations=True,
+                    remove_package=False,
+                    purge=False,
+                    home=home,
+                )
+                self.assertTrue(res["ok"])
+                self.assertFalse(puntero.exists())
+                self.assertFalse((home / ".codex" / "skills" / "norma").exists())
+                self.assertTrue((datos / "norma_global.db").exists())
+
+                res_purge = actualizador.ejecutar_desinstalacion(
+                    check_only=False,
+                    remove_integrations=False,
+                    remove_package=False,
+                    purge=True,
+                    home=home,
+                )
+                self.assertTrue(res_purge["ok"])
+                self.assertFalse(norma_home.exists())
+
+    def test_cli_uninstall_check_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            home.mkdir()
+            salida = _ejecutar_cli(["--compact", "uninstall", "--check", "--home", str(home)])
+            self.assertEqual(salida.returncode, 0, salida.stderr)
+            datos = json.loads(salida.stdout)
+            self.assertEqual(datos["schema"], "norma/v1")
+            self.assertEqual(datos["tipo"], "desinstalacion")
+            self.assertEqual(datos["evidencia"]["modo"], "check")
 
     def test_cli_update_check_flags(self):
         with tempfile.TemporaryDirectory() as tmp:

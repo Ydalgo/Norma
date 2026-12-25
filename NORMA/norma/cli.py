@@ -8,9 +8,14 @@ from pathlib import Path
 
 from . import __version__
 from .actualizador import (
+    auto_sincronizar_integraciones_si_procede,
     ejecutar_actualizacion,
+    ejecutar_auto_update_ttl,
+    ejecutar_desinstalacion,
+    ejecutar_setup,
     sincronizar_integraciones,
 )
+from .dependencias import guardar_repo_origen
 from .adoptar import adoptar
 from .analyzers.changes import analyze
 from .analyzers.diagnostico import diagnosticar
@@ -154,9 +159,24 @@ def _resultado_actualizacion(info: dict) -> dict:
                 "detalle": str(git_info.get("error") or "no se pudo actualizar el repositorio"),
             }
         )
+    reinst_info = info.get("reinstalacion") or {}
+    if not reinst_info.get("ok", True) and not reinst_info.get("skipped"):
+        errores += 1
+        incidencias.append(
+            {
+                "identificador": "ACT-006",
+                "tipo": "actualizacion",
+                "severidad": "error",
+                "referencia": "paquete",
+                "detalle": str(
+                    reinst_info.get("error") or "no se pudo reinstalar el paquete global"
+                ),
+            }
+        )
 
     verificados = (
         (0 if git_info.get("skipped") else 1)
+        + (0 if reinst_info.get("skipped") else 1)
         + len(info.get("pilares") or {})
         + len(info.get("integraciones") or [])
     )
@@ -170,6 +190,99 @@ def _resultado_actualizacion(info: dict) -> dict:
             "superados": max(verificados - errores - advertencias, 0),
             "fallidos": errores,
             "advertencias": advertencias,
+        },
+        incidencias=incidencias,
+        evidencia=info,
+    )
+
+
+def _resultado_setup(info: dict) -> dict:
+    """Convierte la salida de `norma setup` al contrato comun norma/v1."""
+    incidencias = []
+    errores = 0
+    inst = info.get("instalacion") or {}
+    if not inst.get("ok", True) and not inst.get("skipped"):
+        errores += 1
+        incidencias.append(
+            {
+                "identificador": "SET-001",
+                "tipo": "configuracion",
+                "severidad": "error",
+                "referencia": "paquete",
+                "detalle": str(inst.get("error") or "no se pudo instalar el paquete global"),
+            }
+        )
+    for item in info.get("integraciones") or []:
+        if item.get("accion") == "error":
+            errores += 1
+            incidencias.append(
+                {
+                    "identificador": "SET-002",
+                    "tipo": "configuracion",
+                    "severidad": "error",
+                    "referencia": item.get("agente", "agente"),
+                    "detalle": str(item.get("error") or "no se pudo integrar la regla"),
+                }
+            )
+    verificados = (0 if inst.get("skipped") else 1) + len(info.get("integraciones") or [])
+    estado = "error" if errores else "ok"
+    return build_result(
+        tipo="configuracion",
+        estado=estado,
+        resumen={
+            "verificados": max(verificados, 1),
+            "superados": max(verificados - errores, 0),
+            "fallidos": errores,
+            "advertencias": 0,
+        },
+        incidencias=incidencias,
+        evidencia=info,
+    )
+
+
+def _resultado_desinstalacion(info: dict) -> dict:
+    """Convierte la salida de `norma uninstall` al contrato comun norma/v1."""
+    incidencias = []
+    errores = 0
+    for item in info.get("integraciones") or []:
+        if item.get("accion") == "error":
+            errores += 1
+            incidencias.append(
+                {
+                    "identificador": "UNI-001",
+                    "tipo": "desinstalacion",
+                    "severidad": "error",
+                    "referencia": item.get("agente", "agente"),
+                    "detalle": str(item.get("error") or "no se pudo eliminar la integracion"),
+                }
+            )
+    for clave, codigo in (("puntero", "UNI-002"), ("datos", "UNI-003"), ("paquete", "UNI-004")):
+        bloque = info.get(clave) or {}
+        if bloque.get("accion") == "error":
+            errores += 1
+            incidencias.append(
+                {
+                    "identificador": codigo,
+                    "tipo": "desinstalacion",
+                    "severidad": "error",
+                    "referencia": clave,
+                    "detalle": str(bloque.get("error") or f"error al limpiar {clave}"),
+                }
+            )
+    verificados = (
+        len(info.get("integraciones") or [])
+        + 2
+        + (0 if (info.get("paquete") or {}).get("skipped") else 1)
+    )
+    estado = "error" if errores else "ok"
+    return build_result(
+        tipo="desinstalacion",
+        estado=estado,
+        resumen={
+            "verificados": max(verificados, 1),
+            "superados": max(verificados - errores, 0),
+            "fallidos": errores,
+            "advertencias": 0,
         },
         incidencias=incidencias,
         evidencia=info,
@@ -297,11 +410,41 @@ def main(argv=None):
     )
     _add_repo(parser_doctor)
 
+    parser_setup = subparsers.add_parser(
+        "setup",
+        help="Guarda project_root, instala el paquete global no-editable e integra agentes",
+    )
+    parser_setup.add_argument(
+        "--project-root",
+        default=None,
+        help="Ruta al clon origen de NORMA (por defecto --repo si es valido)",
+    )
+    parser_setup.add_argument(
+        "--no-install", action="store_true", help="No instala el paquete global"
+    )
+    parser_setup.add_argument(
+        "--no-integrations", action="store_true", help="No sincroniza integraciones en agentes"
+    )
+    parser_setup.add_argument(
+        "--home", default=None, help="Home alternativo (pruebas/entornos aislados)"
+    )
+    _add_repo(parser_setup)
+
     parser_update = subparsers.add_parser(
         "update", help="Comprueba o actualiza NORMA, sus pilares e integra agentes"
     )
     parser_update.add_argument("--check", action="store_true", help="Solo comprueba, sin modificar")
     parser_update.add_argument("--no-pull", action="store_true", help="No ejecuta git pull")
+    parser_update.add_argument(
+        "--no-reinstall",
+        action="store_true",
+        help="No reinstala el paquete global tras git pull",
+    )
+    parser_update.add_argument(
+        "--save-root",
+        action="store_true",
+        help="Guarda --repo como puntero al clon origen de NORMA",
+    )
     parser_update.add_argument(
         "--no-integrations", action="store_true", help="No sincroniza integraciones en agentes"
     )
@@ -314,10 +457,40 @@ def main(argv=None):
     parser_update.add_argument("--tools-dir", default=None, help="Carpeta de pilares del ecosistema")
     _add_repo(parser_update)
 
+    parser_uninstall = subparsers.add_parser(
+        "uninstall",
+        help="Elimina el paquete global e integraciones gestionadas (preserva datos salvo --purge)",
+    )
+    parser_uninstall.add_argument(
+        "--check", action="store_true", help="Solo muestra que se eliminaria, sin borrar"
+    )
+    parser_uninstall.add_argument(
+        "--dry-run", action="store_true", help="Alias de --check: no borra ni ejecuta pip uninstall"
+    )
+    parser_uninstall.add_argument(
+        "--no-integrations", action="store_true", help="No elimina integraciones en agentes"
+    )
+    parser_uninstall.add_argument(
+        "--no-package", action="store_true", help="No desinstala el paquete Python global"
+    )
+    parser_uninstall.add_argument(
+        "--keep-package", action="store_true", help="Alias de --no-package: conserva el paquete global"
+    )
+    parser_uninstall.add_argument(
+        "--purge", action="store_true", help="Elimina tambien la carpeta de datos global (~/.norma)"
+    )
+    parser_uninstall.add_argument(
+        "--home", default=None, help="Home alternativo (pruebas/entornos aislados)"
+    )
+    _add_repo(parser_uninstall)
+
     parser_integrar = subparsers.add_parser(
         "integrar", help="Instala la regla de uso obligatorio de NORMA en agentes detectados"
     )
     parser_integrar.add_argument("--check", action="store_true", help="Solo comprueba, sin escribir")
+    parser_integrar.add_argument(
+        "--save-root", action="store_true", help="Guarda --repo como puntero al clon origen de NORMA"
+    )
     parser_integrar.add_argument("--home", default=None, help="Home alternativo (pruebas/entornos aislados)")
     _add_repo(parser_integrar)
 
@@ -535,6 +708,13 @@ def main(argv=None):
     compact = bool(getattr(args, "compact", False))
     pretty = bool(getattr(args, "pretty", False))
 
+    if args.comando not in ("version", "doctor", "setup", "update", "uninstall", "integrar"):
+        try:
+            auto_sincronizar_integraciones_si_procede()
+            ejecutar_auto_update_ttl()
+        except Exception:
+            pass
+
     if args.comando == "version":
         resultado = obtener_version_info(repo)
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
@@ -543,21 +723,53 @@ def main(argv=None):
         resultado = diagnosticar_entorno(repo)
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
+    if args.comando == "setup":
+        home = Path(args.home) if args.home else None
+        root_arg = Path(args.project_root) if args.project_root else None
+        info = ejecutar_setup(
+            project_root=root_arg,
+            install=not args.no_install,
+            update_integrations=not args.no_integrations,
+            home=home,
+        )
+        resultado = _resultado_setup(info)
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
     if args.comando == "update":
         prefs = cargar_preferencias(repo)
         auto_integraciones = bool(prefs.get("auto_integraciones", True))
+        if args.save_root:
+            guardar_repo_origen(repo)
         info = ejecutar_actualizacion(
             check_only=args.check,
             pull=not args.no_pull,
+            reinstall=not args.no_reinstall,
             update_integrations=(not args.no_integrations) and auto_integraciones,
             install_missing=args.install_missing,
             sync_ecosystem=args.sync_ecosystem,
+            save_root=args.save_root,
             tools_dir=Path(args.tools_dir) if args.tools_dir else None,
         )
         resultado = _resultado_actualizacion(info)
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
+    if args.comando == "uninstall":
+        home = Path(args.home) if args.home else None
+        info = ejecutar_desinstalacion(
+            check_only=args.check,
+            dry_run=args.dry_run,
+            remove_integrations=not args.no_integrations,
+            remove_package=not args.no_package,
+            keep_package=args.keep_package,
+            purge=args.purge,
+            home=home,
+        )
+        resultado = _resultado_desinstalacion(info)
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
     if args.comando == "integrar":
+        if args.save_root:
+            guardar_repo_origen(repo)
         home = Path(args.home) if args.home else None
         integraciones = sincronizar_integraciones(
             home=home, check_only=args.check

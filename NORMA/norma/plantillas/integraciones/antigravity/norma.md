@@ -21,5 +21,5 @@ editar codigo, ejecutar pruebas, crear commits o entregar cambios.
    `gt` (ahorro de tokens) y `gtm` (Git/GitHub autenticado). No son
    dependencias obligatorias de NORMA; no dupliques credenciales ni logica.
 6. **Si `norma` no esta disponible**: instalalo con
-   `python -m pip install -e <ruta-a-Norma>` (o `gt update --install-missing`
-   si usas `gt`). Nunca omitas la verificacion normativa.
+   `python -m pip install . --no-build-isolation --no-deps` desde `<ruta-a-Norma>/NORMA`.
+   Nunca omitas la verificacion normativa.

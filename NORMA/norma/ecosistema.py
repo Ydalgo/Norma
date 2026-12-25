@@ -11,11 +11,13 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .actualizador import info_instalacion, resolver_raiz_proyecto
 from .core.output import build_result
 from .dependencias import (
     APP_SLUG,
     PYTHON_MINIMO_TEXTO,
     SCHEMA,
+    directorio_datos_usuario,
     disponibilidad_herramientas,
     es_archivo_seguro,
     es_dir_seguro,
@@ -24,6 +26,7 @@ from .dependencias import (
     python_version,
     ruta_capa_norma,
     ruta_config,
+    ruta_config_usuario,
     ruta_db_global_defecto,
     ruta_db_proyecto,
     ruta_runs,
@@ -234,6 +237,20 @@ def diagnosticar_entorno(repo: str = ".") -> dict:
             "python_ok": python_valido,
             "plataforma": platform.system(),
             "repo": str(root),
+            "project_root": str(resolver_raiz_proyecto()[0]),
+            "project_root_origen": resolver_raiz_proyecto()[1],
+            "instalacion": info_instalacion(),
+            "rutas": {
+                "config_usuario": str(ruta_config_usuario()),
+                "config_existe": es_archivo_seguro(ruta_config_usuario()),
+                "datos_usuario": str(directorio_datos_usuario()),
+                "datos_existe": es_dir_seguro(directorio_datos_usuario()),
+                "datos_escribible": es_escribible(directorio_datos_usuario())
+                if es_dir_seguro(directorio_datos_usuario())
+                else es_escribible(directorio_datos_usuario().parent),
+                "db_global": str(ruta_db_global_defecto()),
+                "db_global_existe": es_archivo_seguro(ruta_db_global_defecto()),
+            },
             "norma_dir": {
                 "ruta": str(capa),
                 "existe": capa_existe,

@@ -284,10 +284,24 @@ def get_migration_status_readonly(db_path, scope: str = "project") -> dict:
             hay_wal = False
         base_uri = ruta.resolve().as_uri()
         uri = f"{base_uri}?mode=ro" if hay_wal else f"{base_uri}?mode=ro&immutable=1"
-        conexion = sqlite3.connect(uri, uri=True)
-        tabla = conexion.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'"
-        ).fetchone()
+        try:
+            conexion = sqlite3.connect(uri, uri=True, timeout=0.5)
+            tabla = conexion.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'"
+            ).fetchone()
+        except sqlite3.Error:
+            if conexion is not None:
+                conexion.close()
+                conexion = None
+            if not hay_wal:
+                raise
+            # En sandboxes WAL puede fallar al abrir -shm en modo ro normal.
+            conexion = sqlite3.connect(
+                f"{base_uri}?mode=ro&immutable=1", uri=True, timeout=0.5
+            )
+            tabla = conexion.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'"
+            ).fetchone()
         if tabla:
             fila = conexion.execute(
                 "SELECT version FROM schema_version WHERE scope = ?", (scope,)

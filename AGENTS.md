@@ -35,13 +35,20 @@ Ejecutar desde el directorio `NORMA/`:
 
 ```bash
 cd NORMA
-python -m pip install -e .
+python -m pip install .
+python -m norma integrar --save-root --repo ..
+python -m norma --modo vibecoding doctor
 python -m norma --modo vibecoding contexto
 python -m norma --modo vibecoding cambios
 python -m norma --modo vibecoding verificar
 ```
 
-La instalación editable permite trabajar sobre el código fuente sin reinstalar el paquete después de cada modificación.
+La instalación global no-editable evita bloqueos de acceso en sandboxes al
+ejecutar `norma` desde otros repositorios. El puntero de usuario (`~/.norma/project_root.txt`
+o `NORMA_PROJECT_ROOT`) permite que `norma update` localice el clon origen,
+ejecute `git pull --ff-only`, reinstale el paquete no-editable y resincronice
+las integraciones. Para limpiar la instalación preservando los datos, usa
+`norma uninstall` (añade `--purge` solo para borrar `~/.norma`).
 
 ### 3.2. Suite de pruebas
 

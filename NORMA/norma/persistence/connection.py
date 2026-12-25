@@ -70,9 +70,26 @@ class DatabaseConnection:
                 # Garantiza que exista el directorio
                 self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
-                # Abre la conexión
-                uri = f"file:{self.db_path}?{'mode=ro' if self.readonly else 'mode=rwc'}"
-                self._conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
+                # Abre la conexión con timeout corto para no bloquear en sandboxes
+                if self.readonly:
+                    uri = f"{self.db_path.resolve().as_uri()}?mode=ro"
+                    try:
+                        self._conn = sqlite3.connect(
+                            uri, uri=True, check_same_thread=False, timeout=0.5
+                        )
+                        self._conn.execute("SELECT 1").fetchone()
+                    except sqlite3.Error:
+                        if self._conn is not None:
+                            self._conn.close()
+                        uri_imm = f"{self.db_path.resolve().as_uri()}?mode=ro&immutable=1"
+                        self._conn = sqlite3.connect(
+                            uri_imm, uri=True, check_same_thread=False, timeout=0.5
+                        )
+                else:
+                    uri = f"file:{self.db_path}?mode=rwc"
+                    self._conn = sqlite3.connect(
+                        uri, uri=True, check_same_thread=False, timeout=0.5
+                    )
                 self._conn.row_factory = sqlite3.Row
 
                 # Configura SQLite
@@ -94,8 +111,8 @@ class DatabaseConnection:
         conn.execute("PRAGMA temp_store = MEMORY")
         conn.execute("PRAGMA mmap_size = 268435456")  # 256MB
 
-        # Tiempo de espera si está ocupada (5 segundos)
-        conn.execute("PRAGMA busy_timeout = 5000")
+        # Tiempo de espera corto si está ocupada o restringida (0.5 segundos)
+        conn.execute("PRAGMA busy_timeout = 500")
 
         # Registra funciones personalizadas
         self._register_functions(conn)
