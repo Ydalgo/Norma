@@ -378,7 +378,10 @@ class BackupManager:
 
         try:
             with tarfile.open(manifest.destination_path, "r:gz") as tar:
-                tar.extractall(dest)
+                if hasattr(tarfile, "data_filter"):
+                    tar.extractall(dest, filter="data")
+                else:
+                    tar.extractall(dest)
             return True
         except Exception as e:
             raise RuntimeError(f"La restauración falló: {e}")

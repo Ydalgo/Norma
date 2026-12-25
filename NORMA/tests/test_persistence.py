@@ -669,13 +669,17 @@ class TestFactories(unittest.TestCase):
         self.temp_dir = Path(tempfile.mkdtemp())
         self.project_root = self.temp_dir / "myproject"
         self.project_root.mkdir()
+        self.config = DatabaseConfig(
+            global_dir=self.temp_dir / "global",
+            ephemeral_dir=self.temp_dir / "ephemeral",
+        )
 
     def tearDown(self):
         close_all_databases()
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def test_global_factory(self):
-        factory = create_global_factory()
+        factory = create_global_factory(self.config)
 
         # Puede crear repositorios globales
         req_repo = factory.requirement_repository()
@@ -689,7 +693,7 @@ class TestFactories(unittest.TestCase):
         factory.close_all()
 
     def test_project_factory(self):
-        factory = create_project_factory(str(self.project_root))
+        factory = create_project_factory(str(self.project_root), self.config)
 
         # Puede crear repositorios de proyecto
         proj_repo = factory.project_repository()
@@ -709,7 +713,7 @@ class TestFactories(unittest.TestCase):
         factory.close_all()
 
     def test_full_factory(self):
-        factory = create_full_factory(str(self.project_root))
+        factory = create_full_factory(str(self.project_root), self.config)
 
         # Dispone de global y de proyecto
         req_repo = factory.requirement_repository()
@@ -723,15 +727,15 @@ class TestFactories(unittest.TestCase):
         factory.close_all()
 
     def test_context_managers(self):
-        with global_context() as factory:
+        with global_context(self.config) as factory:
             req_repo = factory.requirement_repository()
             self.assertIsInstance(req_repo, SQLiteRequirementRepository)
 
-        with project_context(str(self.project_root)) as factory:
+        with project_context(str(self.project_root), self.config) as factory:
             proj_repo = factory.project_repository()
             self.assertIsInstance(proj_repo, SQLiteProjectRepository)
 
-        with full_context(str(self.project_root)) as factory:
+        with full_context(str(self.project_root), self.config) as factory:
             req_repo = factory.requirement_repository()
             proj_repo = factory.project_repository()
             self.assertIsInstance(req_repo, SQLiteRequirementRepository)

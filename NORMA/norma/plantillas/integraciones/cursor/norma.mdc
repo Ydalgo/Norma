@@ -17,8 +17,9 @@ editar codigo, ejecutar pruebas, crear commits o entregar cambios.
    verificaciones no ejecutadas. Corrige los fallos en lugar de silenciarlos.
 4. **Idioma y trazabilidad**: comunica y documenta en el idioma efectivo del
    proyecto, manteniendo coherencia entre codigo, pruebas y documentacion.
-5. **Ecosistema**: para ahorro de tokens usa `gt`; para Git/GitHub autenticado
-   usa `gtm`; no dupliques credenciales ni logica entre herramientas.
+5. **Ecosistema (opcional e interoperable)**: si estan instalados, puedes usar
+   `gt` (ahorro de tokens) y `gtm` (Git/GitHub autenticado). No son
+   dependencias obligatorias de NORMA; no dupliques credenciales ni logica.
 6. **Si `norma` no esta disponible**: instalalo con
-   `python -m pip install -e <ruta-a-Norma>` o ejecuta
-   `gt update --install-missing`. Nunca omitas la verificacion normativa.
+   `python -m pip install -e <ruta-a-Norma>` (o `gt update --install-missing`
+   si usas `gt`). Nunca omitas la verificacion normativa.
