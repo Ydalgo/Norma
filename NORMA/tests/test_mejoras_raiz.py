@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 from norma.analyzers.security import _problemas_workflow, auditar_seguridad
+from norma.comparar import comparar
 from norma.core.sbom import descubrir
 from norma.persistence.connection import ProjectDatabase
 from norma.verificar import verificar
@@ -278,6 +279,19 @@ class TestExcepcionesCriptoEIgnorarFalsosPositivos(unittest.TestCase):
             )
             res = auditar_seguridad(str(root))
             self.assertEqual(res["resumen"]["fallidos"], 0)
+
+
+class TestCompararRefsSeguras(unittest.TestCase):
+    def test_rechaza_refs_que_empiezan_por_guion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            res_base = comparar(tmp, base="--no-index", head="HEAD")
+            self.assertEqual(res_base["estado"], "error")
+            self.assertEqual(res_base["resumen"]["fallidos"], 1)
+            self.assertEqual(res_base["incidencias"][0]["identificador"], "GIT-002")
+
+            res_head = comparar(tmp, base="HEAD", head="-p")
+            self.assertEqual(res_head["estado"], "error")
+            self.assertEqual(res_head["incidencias"][0]["identificador"], "GIT-002")
 
 
 if __name__ == "__main__":

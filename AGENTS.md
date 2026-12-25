@@ -85,7 +85,7 @@ Las verificaciones deben seleccionarse según el alcance y el impacto de los cam
 - **Modos de ejecución:**
   - `vibecoding`: salida compactada, orientada a agentes y consumo reducido de contexto.
   - `governance`: salida completa, orientada a supervisión y gobernanza.
-- **Servidor MCP:** transporte estándar por entrada/salida (`stdio`). La implementación documentada expone 18 herramientas. Ejecución mediante:
+- **Servidor MCP:** transporte estándar por entrada/salida (`stdio`). La implementación actual expone 19 herramientas. Ejecución mediante:
 
 ```bash
 python -m norma.mcp.server

@@ -43,6 +43,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 | Contexto | `contexto` | `contexto` | contexto | Contexto resumido del proyecto. |
 | Verificacion | `verificar` | `verificar` | verificacion | Cambios + comandos configurados ejecutados por codigo (`verificar.comandos`). |
 | Documentacion | `auditar documentacion` | `auditar_documentacion` | documentacion | Integridad documental. |
+| Auditoria de codigo | `auditar codigo` | `auditar_codigo` | codigo | Duplicacion de constantes entre ficheros. |
 | Seguridad | `auditar seguridad` | `auditar_seguridad` | seguridad | Escaneo de secretos. |
 | Diagnostico | `diagnostico` | `diagnostico` | diagnostico | Analisis de errores/logs. |
 | Pruebas | `pruebas` | `pruebas` | pruebas | Ejecucion de baterias. |
@@ -56,6 +57,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 | Licencia | `licencia listar` / `licencia aplicar` | `licencia` | licencia | Presets de licencia del proyecto (por defecto `dual-eupl-agpl-only`, estilo GuarIdA). |
 | Estructura | `estructura aplicar` | `estructura` | estructura | Estructura estandar de git y GitHub. |
 | Adopcion | `adoptar` | `adoptar` | adopcion | Normaliza un proyecto ya empezado (plan v1, no destructivo). |
+| Sincronizacion roadmap | `roadmap sync` | `roadmap_sync` | roadmap_sync | Sincroniza `docs/ROADMAP.md` y `CHANGELOG.md` desde `.norma/project.db`. |
 
 ## 5. Reglas de interoperabilidad
 
@@ -75,9 +77,15 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 
 - Version `1` actual. Cualquier cambio breaking en el envelope o tipos requiere version `2`.
 
-## 7. Estado actual
+## 7. Modelo de amenaza del servidor MCP (`S7`)
+
+- El servidor MCP (`python -m norma.mcp.server`) usa transporte `stdio` local y se ejecuta con los privilegios del usuario que lo lanza.
+- Acepta rutas locales (`repo`, `log`, `destino`); no está diseñado ni debe exponerse en red sin autenticación, aislamiento adicional y control de acceso.
+- Las herramientas con efectos de escritura (`adoptar`, `generar_documento`, `personalizar`, `licencia`, `estructura`, `roadmap_sync`) operan exclusivamente sobre la ruta indicada; `renombrar` permanece exclusivo de CLI por seguridad.
+
+## 8. Estado actual
 
 - Envelope canonico implementado y validado.
-- CLI: 17 comandos de nivel superior (19 acciones con subcomandos).
-- MCP expone 17 herramientas (sin `renombrar`, que es exclusivo de CLI por seguridad).
-- Suite de pruebas en `NORMA/tests/` (unittest, solo biblioteca estandar) ejecutada en CI.
+- CLI: comandos de nivel superior con contrato `norma/v1`.
+- MCP expone 19 herramientas (sin `renombrar`, que es exclusivo de CLI por seguridad).
+- Suite de pruebas en `NORMA/tests/` (unittest/pytest) ejecutada en CI.

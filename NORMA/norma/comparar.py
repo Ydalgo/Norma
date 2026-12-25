@@ -20,9 +20,32 @@ def _resumen(total, fallidos=0, advertencias=0):
     }
 
 
+def _ref_valida(ref: object) -> bool:
+    texto = str(ref or "").strip()
+    return bool(texto) and not texto.startswith("-") and "\x00" not in texto
+
+
 def comparar(repo: str = ".", base: str = "HEAD", head: str = "HEAD") -> dict:
     root = Path(repo).resolve()
-    diff = _run_git(root, ["diff", "--name-status", str(base), str(head)])
+    base_str = str(base or "").strip()
+    head_str = str(head or "").strip()
+    if not _ref_valida(base_str) or not _ref_valida(head_str):
+        return build_result(
+            tipo=TIPO,
+            estado="error",
+            resumen=_resumen(0, fallidos=1),
+            incidencias=[
+                {
+                    "identificador": "GIT-002",
+                    "tipo": TIPO,
+                    "severidad": "error",
+                    "referencia": "git",
+                    "detalle": "referencia git invalida: no puede estar vacia ni empezar por '-'",
+                }
+            ],
+            evidencia="git diff (referencia rechazada)",
+        )
+    diff = _run_git(root, ["diff", "--name-status", base_str, head_str, "--"])
     if diff.returncode != 0:
         return build_result(
             tipo=TIPO,
