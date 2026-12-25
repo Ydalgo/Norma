@@ -45,9 +45,9 @@ def _incidencia(identificador: str, referencia: str, detalle: str, severidad: st
     }
 
 
-def _roadmap_vivo_sin_tareas_db(repo_root: Path) -> bool:
+def _roadmap_vivo_sin_tareas_db(repo_root: Path, archivo: str = "docs/ROADMAP.md") -> bool:
     """True si existe un ROADMAP.md manual (sin NORMA:AUTO) y project.db no tiene tareas."""
-    roadmap_path = repo_root / "docs" / "ROADMAP.md"
+    roadmap_path = repo_root / archivo
     if not roadmap_path.is_file():
         return False
     try:
@@ -129,9 +129,16 @@ def verificar(repo: str = ".") -> dict:
         repo_root = root
 
     roadmap_cfg = config.get("roadmap") if isinstance(config.get("roadmap"), dict) else {}
+    roadmap_modo = str(roadmap_cfg.get("modo") or "").strip().lower()
+    roadmap_archivo = (
+        roadmap_cfg.get("archivo")
+        if isinstance(roadmap_cfg.get("archivo"), str) and roadmap_cfg.get("archivo").strip()
+        else "docs/ROADMAP.md"
+    )
     roadmap_solo_lectura = (
         roadmap_cfg.get("solo_lectura") is True
         or roadmap_cfg.get("sync_activo") is False
+        or roadmap_modo == "externo"
     )
 
     roadmap_ok, changelog_ok = check_sync(repo_root)
@@ -140,7 +147,7 @@ def verificar(repo: str = ".") -> dict:
         es_vivo_sin_tareas = (
             not roadmap_ok
             and changelog_ok
-            and _roadmap_vivo_sin_tareas_db(repo_root)
+            and _roadmap_vivo_sin_tareas_db(repo_root, roadmap_archivo)
         )
         if roadmap_solo_lectura or es_vivo_sin_tareas:
             motivo = (

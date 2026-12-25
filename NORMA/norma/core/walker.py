@@ -103,7 +103,7 @@ def _patrones_config(root: Path, config) -> list:
             patrones.extend(p for p in valor if isinstance(p, str) and p.strip())
     seguridad = config.get("seguridad")
     if isinstance(seguridad, dict):
-        for clave_seg in ("excluir", "ignorar_rutas"):
+        for clave_seg in ("excluir", "ignorar_rutas", "ignorar_falsos_positivos"):
             if isinstance(seguridad.get(clave_seg), list):
                 patrones.extend(
                     p for p in seguridad[clave_seg] if isinstance(p, str) and p.strip()

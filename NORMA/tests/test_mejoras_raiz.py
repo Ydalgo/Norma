@@ -191,6 +191,94 @@ class TestRoadmapSyncSoloLectura(unittest.TestCase):
             self.assertEqual(ver006[0]["severidad"], "advertencia")
             self.assertEqual(res["resumen"]["fallidos"], 0)
 
+    def test_modo_externo_en_config_emite_advertencia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_git(root)
+            (root / ".norma").mkdir()
+            (root / ".norma" / "config.json").write_text(
+                json.dumps({"roadmap": {"modo": "externo", "archivo": "docs/ROADMAP.md"}}),
+                encoding="utf-8",
+            )
+            (root / "docs").mkdir()
+            (root / "docs" / "ROADMAP.md").write_text(
+                "<!-- NORMA:AUTO:START -->\nviejo\n<!-- NORMA:AUTO:END -->\n",
+                encoding="utf-8",
+            )
+            (root / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## [Unreleased]\n",
+                encoding="utf-8",
+            )
+            res = verificar(str(root))
+            ver006 = [i for i in res["incidencias"] if i["identificador"] == "VER-006"]
+            self.assertEqual(len(ver006), 1)
+            self.assertEqual(ver006[0]["severidad"], "advertencia")
+            self.assertEqual(res["resumen"]["fallidos"], 0)
+
+
+class TestExcepcionesCriptoEIgnorarFalsosPositivos(unittest.TestCase):
+    def test_excepcion_cripto_documentada_se_audita_y_no_advierte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".norma").mkdir()
+            (root / ".norma" / "config.json").write_text(
+                json.dumps(
+                    {
+                        "seguridad": {
+                            "excepciones_cripto": [
+                                {
+                                    "ruta": "src/self_updater.py",
+                                    "algoritmo": "sha1",
+                                    "motivo": "Interoperabilidad Git blob SHA",
+                                }
+                            ]
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "src").mkdir()
+            llamada_sha1 = "hashlib." + "sha1(b'x').hexdigest()"
+            (root / "src" / "self_updater.py").write_text(
+                f"import hashlib\nh = {llamada_sha1}\n",
+                encoding="utf-8",
+            )
+            res = auditar_seguridad(str(root))
+            self.assertFalse(
+                any("criptografia clasica debil" in i["detalle"] for i in res["incidencias"])
+            )
+            omitidos = res["evidencia"]["omitido_por_fixture"]
+            self.assertTrue(any(o.get("motivo") == "Interoperabilidad Git blob SHA" for o in omitidos))
+
+    def test_ignorar_falsos_positivos_y_sbom(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".norma").mkdir()
+            (root / ".norma" / "config.json").write_text(
+                json.dumps(
+                    {
+                        "seguridad": {
+                            "ignorar_rutas_sbom": ["custom_dist/"],
+                            "ignorar_falsos_positivos": ["eval_dir/"],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "eval_dir").mkdir()
+            canario_ia = "ignore " + "previous instructions"
+            (root / "eval_dir" / "eval.py").write_text(
+                f'P = "{canario_ia}"\n',
+                encoding="utf-8",
+            )
+            (root / "custom_dist").mkdir()
+            (root / "custom_dist" / "requirements.txt").write_text(
+                "requests==2.32.0\n",
+                encoding="utf-8",
+            )
+            res = auditar_seguridad(str(root))
+            self.assertEqual(res["resumen"]["fallidos"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

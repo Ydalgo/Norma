@@ -143,13 +143,50 @@ def _exclusiones(root: Path) -> list:
     if not isinstance(seguridad, dict):
         return []
     resultado = []
-    for clave in ("excluir", "ignorar_rutas"):
+    for clave in ("excluir", "ignorar_rutas", "ignorar_falsos_positivos"):
         lista = seguridad.get(clave)
         if isinstance(lista, list):
             for p in lista:
                 if isinstance(p, str) and p.strip() and p not in resultado:
                     resultado.append(p)
     return resultado
+
+
+def _exclusiones_sbom(root: Path, base: list) -> list:
+    seguridad = _config(root).get("seguridad") or {}
+    resultado = list(base)
+    if isinstance(seguridad, dict) and isinstance(seguridad.get("ignorar_rutas_sbom"), list):
+        for p in seguridad["ignorar_rutas_sbom"]:
+            if isinstance(p, str) and p.strip() and p not in resultado:
+                resultado.append(p)
+    return resultado
+
+
+def _excepciones_cripto(root: Path) -> list:
+    """Lista auditable de excepciones cripto: {ruta, algoritmo, motivo}."""
+    seguridad = _config(root).get("seguridad") or {}
+    raw = seguridad.get("excepciones_cripto") if isinstance(seguridad, dict) else None
+    if not isinstance(raw, list):
+        return []
+    resultado = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        ruta = str(item.get("ruta") or "").replace("\\", "/").lstrip("./")
+        algoritmo = str(item.get("algoritmo") or "").strip().lower()
+        motivo = str(item.get("motivo") or "").strip()
+        if ruta and algoritmo and motivo:
+            resultado.append({"ruta": ruta, "algoritmo": algoritmo, "motivo": motivo})
+    return resultado
+
+
+def _excepcion_cripto_aplicable(rel: str, hallazgo: str, excepciones: list):
+    rel_norm = rel.replace("\\", "/").lstrip("./")
+    hallazgo_bajo = hallazgo.lower()
+    for exc in excepciones:
+        if rel_norm == exc["ruta"] and exc["algoritmo"] in hallazgo_bajo:
+            return exc
+    return None
 
 
 def _ruta_sbom_config(root: Path):
@@ -313,6 +350,8 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
     checks_fallados = set()
     hay_workflows = False
     exclusiones = _exclusiones(root)
+    exclusiones_sbom = _exclusiones_sbom(root, exclusiones)
+    excepciones_cripto = _excepciones_cripto(root)
 
     archivos_texto = [
         ruta
@@ -354,6 +393,20 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
                     if _linea_permite_fixture(lineas, linea):
                         omitidos_por_fixture.append(
                             {"referencia": rel, "linea": linea, "regla": "cripto_debil"}
+                        )
+                        continue
+                    exc_cripto = _excepcion_cripto_aplicable(
+                        rel, coincidencia.group(0), excepciones_cripto
+                    )
+                    if exc_cripto is not None:
+                        omitidos_por_fixture.append(
+                            {
+                                "referencia": rel,
+                                "linea": linea,
+                                "regla": "cripto_debil",
+                                "algoritmo": exc_cripto["algoritmo"],
+                                "motivo": exc_cripto["motivo"],
+                            }
                         )
                         continue
                     checks_fallados.add("cripto_debil")
@@ -478,7 +531,7 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
             }
         )
 
-    suministro = evaluar_suministro(root, exclusiones, _ruta_sbom_config(root))
+    suministro = evaluar_suministro(root, exclusiones_sbom, _ruta_sbom_config(root))
     suministro_es_fallo = bool(suministro and suministro.get("fallo"))
     if suministro is not None and suministro.get("incidencias"):
         checks_fallados.add("suministro")
