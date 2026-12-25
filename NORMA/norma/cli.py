@@ -4,6 +4,7 @@
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from . import __version__
@@ -25,6 +26,15 @@ from .analyzers.estado import estado
 from .analyzers.security import auditar_seguridad
 from .comparar import comparar
 from .contexto import generar_contexto
+from .core.jobs import (
+    crear_job,
+    ejecutar_worker_job,
+    lanzar_worker_desacoplado,
+    resultado_jobs_inbox,
+    resultado_jobs_listar,
+    resultado_jobs_ver,
+)
+from .core.metricas import generar_informe_beneficios, registrar_metrica_raw
 from .core.output import build_result, compactar, emit
 from .core.preferencias import (
     AMBITOS_VALIDOS,
@@ -341,8 +351,11 @@ def _resultado_integracion(integraciones: list, check_only: bool) -> dict:
     )
 
 
+_CMD_START_NS: int | None = None
+
+
 def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty: bool = False) -> int:
-    """Emite el resultado, compacta en vibecoding y registra el run."""
+    """Emite el resultado, compacta en vibecoding y registra run y metrica raw."""
     if modo == "vibecoding":
         resultado = compactar(resultado)
     if pretty:
@@ -351,19 +364,74 @@ def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty
         texto = emit(resultado, compact=True)
     else:
         texto = emit(resultado, pretty=True)
+    bytes_salida = len(texto.encode("utf-8"))
+    exit_code = _codigo_salida(resultado)
+    duracion_ms = None
+    if _CMD_START_NS is not None:
+        duracion_ms = max(0, int((time.perf_counter_ns() - _CMD_START_NS) / 1_000_000))
     if repo:
         registrar_run(
             repo,
             resultado,
-            bytes_salida=len(texto.encode("utf-8")),
-            exit_code=_codigo_salida(resultado),
+            bytes_salida=bytes_salida,
+            exit_code=exit_code,
+        )
+    if resultado.get("tipo") != "beneficios":
+        registrar_metrica_raw(
+            resultado,
+            repo=repo,
+            modo=modo,
+            bytes_salida=bytes_salida,
+            exit_code=exit_code,
+            duracion_ms=duracion_ms,
         )
     print(texto)
-    return _codigo_salida(resultado)
+    return exit_code
+
+
+def _extraer_flag_con_valor(args: list[str], nombre: str) -> tuple[str | None, list[str]]:
+    """Extrae `--nombre VALOR` o `--nombre=VALOR` de argv sin romper el resto."""
+    resto: list[str] = []
+    valor: str | None = None
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == nombre and i + 1 < len(args):
+            valor = args[i + 1]
+            i += 2
+            continue
+        if tok.startswith(nombre + "="):
+            valor = tok.split("=", 1)[1]
+            i += 1
+            continue
+        resto.append(tok)
+        i += 1
+    return valor, resto
 
 
 def main(argv=None):
+    global _CMD_START_NS
+    _CMD_START_NS = time.perf_counter_ns()
     _reconfigurar_utf8()
+
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    worker_id, raw_argv = _extraer_flag_con_valor(raw_argv, "--job-worker")
+    if worker_id:
+        return ejecutar_worker_job(worker_id, raw_argv)
+
+    correlacion, raw_argv = _extraer_flag_con_valor(raw_argv, "--correlacion")
+    modo_async = "--async" in raw_argv
+    if modo_async:
+        raw_argv = [a for a in raw_argv if a != "--async"]
+        if not raw_argv:
+            raw_argv = ["doctor"]
+        job = crear_job(raw_argv, correlacion=correlacion)
+        res = lanzar_worker_desacoplado(job)
+        compact = "--compact" in raw_argv
+        pretty = "--pretty" in raw_argv
+        print(emit(res, compact=compact, pretty=pretty or not compact))
+        return _codigo_salida(res)
+
     parser = argparse.ArgumentParser(prog="norma")
     parser.add_argument(
         "-V",
@@ -600,6 +668,36 @@ def main(argv=None):
     _add_repo(parser_tokens)
     parser_tokens.add_argument("--operacion", default="contexto")
 
+    parser_beneficios = subparsers.add_parser(
+        "beneficios",
+        help="Resume beneficios (fallos, advertencias, reglas) frente al coste (tokens/tiempo)",
+    )
+    _add_repo(parser_beneficios)
+    parser_beneficios.add_argument("--dias", type=int, default=None, help="Filtra ultimos N dias")
+    parser_beneficios.add_argument("--proyecto", default=None, help="Filtra por nombre de proyecto")
+    parser_beneficios.add_argument(
+        "--global",
+        dest="solo_global",
+        action="store_true",
+        help="Usa solo metricas globales (sin respaldo de .norma/runs.jsonl)",
+    )
+
+    parser_jobs = subparsers.add_parser(
+        "jobs",
+        help="Gestiona jobs asincronos no bloqueantes (--async) e inbox de resultados",
+    )
+    sub_jobs = parser_jobs.add_subparsers(dest="accion_jobs")
+    p_jobs_listar = sub_jobs.add_parser("listar", help="Lista jobs recientes")
+    p_jobs_listar.add_argument("--limit", type=int, default=20)
+    _add_repo(p_jobs_listar)
+    p_jobs_ver = sub_jobs.add_parser("ver", help="Muestra el estado y resultado de un job")
+    p_jobs_ver.add_argument("job_id")
+    _add_repo(p_jobs_ver)
+    p_jobs_inbox = sub_jobs.add_parser("inbox", help="Recoge avisos de jobs terminados")
+    p_jobs_inbox.add_argument("--clean", action="store_true", help="Limpia el inbox tras leer")
+    _add_repo(p_jobs_inbox)
+    _add_repo(parser_jobs)
+
     parser_licencia = subparsers.add_parser(
         "licencia", help="Gestiona la licencia del proyecto (presets)"
     )
@@ -703,12 +801,12 @@ def main(argv=None):
     _add_repo(parser_roadmap_sync)
     parser_roadmap_sync.add_argument("--check-only", action="store_true", help="Solo verifica, no modifica")
 
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw_argv)
     repo = getattr(args, "repo", ".")
     compact = bool(getattr(args, "compact", False))
     pretty = bool(getattr(args, "pretty", False))
 
-    if args.comando not in ("version", "doctor", "setup", "update", "uninstall", "integrar"):
+    if args.comando not in ("version", "doctor", "setup", "update", "uninstall", "integrar", "jobs"):
         try:
             auto_sincronizar_integraciones_si_procede()
             ejecutar_auto_update_ttl()
@@ -896,6 +994,25 @@ def main(argv=None):
     if args.comando == "tokens":
         resultado = medir_tokens(repo, args.operacion)
         return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+
+    if args.comando == "beneficios":
+        resultado = generar_informe_beneficios(
+            repo=repo,
+            proyecto=args.proyecto,
+            dias=args.dias,
+            solo_global=bool(args.solo_global),
+        )
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "jobs":
+        accion = getattr(args, "accion_jobs", None) or "listar"
+        if accion == "ver":
+            resultado = resultado_jobs_ver(args.job_id)
+        elif accion == "inbox":
+            resultado = resultado_jobs_inbox(limpiar=bool(args.clean))
+        else:
+            resultado = resultado_jobs_listar(limite=int(getattr(args, "limit", 20)))
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "licencia" and args.accion == "listar":
         resultado = listar_presets(repo)

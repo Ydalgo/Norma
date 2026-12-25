@@ -27,6 +27,8 @@ TIPOS_CANONICOS = frozenset(
         "personalizacion",
         "renombrado",
         "tokens",
+        "beneficios",
+        "job",
         "licencia",
         "estructura",
         "adopcion",
