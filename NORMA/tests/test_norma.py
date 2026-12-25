@@ -246,7 +246,9 @@ class TestAdoptar(unittest.TestCase):
             self.assertEqual(r["tipo"], "adopcion")
             plan = r["evidencia"]["plan"]
             self.assertTrue(any(i["accion"] == "spdx" for i in plan))
+            self.assertTrue(any(i["accion"] == "inicializar-db" for i in plan))
             self.assertFalse((Path(tmp) / "LICENSE").exists())
+            self.assertFalse((Path(tmp) / ".norma" / "project.db").exists())
             self.assertFalse((Path(tmp) / "src" / "mod.py").read_text(encoding="utf-8").startswith("# SPDX"))
 
     def test_aplicar_crea_estructura_licencia_y_spdx(self):
@@ -257,6 +259,15 @@ class TestAdoptar(unittest.TestCase):
             self.assertTrue((Path(tmp) / ".github" / "workflows" / "verificar.yml").exists())
             self.assertTrue((Path(tmp) / "src" / "mod.py").read_text(encoding="utf-8").startswith("# SPDX"))
             self.assertIn("## Licencia", (Path(tmp) / "README.md").read_text(encoding="utf-8"))
+            db_path = Path(tmp) / ".norma" / "project.db"
+            self.assertTrue(db_path.is_file())
+            import sqlite3
+            conn = sqlite3.connect(db_path)
+            try:
+                fases = conn.execute("SELECT COUNT(*) FROM roadmap_phases").fetchone()[0]
+            finally:
+                conn.close()
+            self.assertGreaterEqual(fases, 7)
 
     def test_idempotente_segunda_ejecucion(self):
         with self._tmp_proyecto() as tmp:
@@ -264,6 +275,7 @@ class TestAdoptar(unittest.TestCase):
             r2 = adoptar(tmp, dry_run=True)
             plan = r2["evidencia"]["plan"]
             self.assertFalse(any(i["accion"] == "spdx" and i["estado"] == "pendiente" for i in plan))
+            self.assertFalse(any(i["accion"] == "inicializar-db" and i["estado"] == "pendiente" for i in plan))
 
 
 

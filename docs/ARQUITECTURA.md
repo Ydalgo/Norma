@@ -12,7 +12,7 @@ NORMA evoluciona de un conjunto de normas estáticas y analizadores dispersos a 
 
 ### Principios rectores
 - **Fuente única de verdad**: Base de datos normativa versionada como única autoridad.
-- **Separación de responsabilidades**: Ocho bases especializadas por ciclo de vida, sensibilidad y confianza.
+- **Separación de responsabilidades**: Nueve bases especializadas por ciclo de vida, sensibilidad y confianza.
 - **Motor de sincronización centralizado (MSDA)**: Propaga cambios, gestiona dependencias, garantiza consistencia.
 - **Generación dirigida por datos**: Artefactos (documentos, baterías, configs, informes) generados desde BD + plantillas.
 - **Versionado histórico inmutable**: Snapshots reproducibles, firmados, hash canónico.
@@ -83,13 +83,13 @@ NORMA/
 3. **Versiones explícitas**: Cada evaluación conserva versión catálogo, perfil, pruebas, motor.
 4. **Contratos de intercambio**: Cada base expone operaciones y estructuras definidas (JSON Schema).
 5. **Dependencias dirigidas**: Una base derivada consulta a otra, nunca modifica su fuente de verdad.
-5. **Transactional Outbox** en cada base que emita eventos. Evento + modificación en misma transacción.
-6. **MSDA** recoge eventos y coordena operaciones en otras bases.
-7. **No escrituras directas** desde módulos ajenos al propietario de cada base.
-8. **No ATTACH** como mecanismo habitual de integración.
-9. **Migraciones independientes** por base.
-10. **Validar integridad referencial cross-BD** desde MSDA.
-11. **WAL** donde sea conveniente.
+6. **Transactional Outbox** en cada base que emita eventos. Evento + modificación en misma transacción.
+7. **MSDA** recoge eventos y coordena operaciones en otras bases.
+8. **No escrituras directas** desde módulos ajenos al propietario de cada base.
+9. **No ATTACH** como mecanismo habitual de integración.
+10. **Migraciones independientes** por base.
+11. **Validar integridad referencial cross-BD** desde MSDA.
+12. **WAL** donde sea conveniente.
 
 ---
 

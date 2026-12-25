@@ -16,6 +16,8 @@ Caracteristicas clave:
   cabeceras SPDX archivo por archivo.
 - Respeta equivalencias declarativas de `.norma/config.json` (por ejemplo
   `CHANGELOG.md` -> `docs/HISTORIAL/CHANGELOG.md`).
+- Inicializa `.norma/project.db` y sus fases canónicas de roadmap cuando el
+  proyecto aún no tiene base de datos local.
 """
 
 import json
@@ -32,8 +34,11 @@ from .core.config import (
 from .core.output import build_result
 from .core.preferencias import cargar_preferencias
 from .core.walker import listar_relativos
+from .dependencias import ruta_db_proyecto
 from .estructura import aplicar_estructura
 from .licencias import PRESET_POR_DEFECTO, PRESETS, aplicar_licencia
+from .persistence.connection import ProjectDatabase
+from .reporting.roadmap_sync import ensure_phases_in_db
 
 TIPO = "adopcion"
 
@@ -139,6 +144,14 @@ def _plan(root: Path, config: dict):
     if not _cobertura_reuse(root):
         for rel in _python_sin_spdx(root, config):
             plan.append({"accion": "spdx", "detalle": rel, "estado": "pendiente"})
+    db_path = ruta_db_proyecto(root)
+    if not db_path.is_file():
+        detalle_db = (
+            db_path.relative_to(root).as_posix()
+            if db_path.is_relative_to(root)
+            else db_path.name
+        )
+        plan.append({"accion": "inicializar-db", "detalle": detalle_db, "estado": "pendiente"})
     plan.append({"accion": "estructura", "detalle": "ficheros base de git/GitHub", "estado": "pendiente"})
     return plan
 
@@ -181,6 +194,14 @@ def _aplicar(root: Path, plan: list, config: dict, dry_run: bool, force: bool) -
             item["estado"] = "aplicado"
         elif acc == "aplicar-licencia":
             aplicar_licencia(preset, str(root), force=force)
+            item["estado"] = "aplicado"
+        elif acc == "inicializar-db":
+            db = ProjectDatabase(root)
+            try:
+                db.initialize()
+                ensure_phases_in_db(db.connect())
+            finally:
+                db.close()
             item["estado"] = "aplicado"
         elif acc == "estructura":
             aplicar_estructura(str(root), force=force)

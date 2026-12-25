@@ -68,17 +68,48 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ## 3. Estado actual
 
-Fase 0 completada. Fase 1 completada. Fase 2 completada (esquema v1, 19 acciones de CLI en 17 comandos, 17 herramientas MCP, API formal, personalizacion, medicion de tokens y `adoptar`). Fase 2.1 completada: seccion `Reglas` restaurada en arquitectura, recuentos sincronizados, `tokens` en MCP y suite de pruebas (27 tests) en el CI. Fase 3 en curso: repositorio publicado en GitHub; preset de licencia por defecto `dual-eupl-agpl-only` (modelo GuarIdA) y licencia unificada en todo el repo a `EUPL-1.2 OR AGPL-3.0-only`; primer proyecto real mergeado (PR #1 de GTM, merge commit `c256269`, CI verde); migracion documental de GTM a las zonas y activacion de `verificar.yml` mergeadas (PR #2 de GTM, merge commit `74ee4b8`). Consolidaciones recientes (`d474d2f`, `c64eb74`): `cli.py` restaurado, walker compartido respetando `.gitignore` y rutas ocultas, salida compacta en `adoptar --dry-run` con `--detallado`, reconocimiento de `REUSE.toml`, `# norma: allow-fixture` auditado, `contexto` ampliado, equivalencias en `auditar documentacion`, modulo de preferencias (`preferencias.json`), puertos dinamicos (`core/puertos.py`), integraciones opcionales de la triada, `TestFactories` aislado, `filter="data"` en `tarfile`, `.gitignore` WAL y ficha `docs/IDEAS/SELLO.md`.
+- **Fase 0 — Fundación:** completada (`AGENTS.md`, `INDICE.md`, zonas `UNIVERSALES/`, `TECNOLOGIAS/`, `PROCEDIMIENTOS/`, `VERIFICACION/`).
+- **Fase 1 — Contenido semilla:** completada (normas universales, tecnologías, procedimientos y criterios de verificación).
+- **Fase 2 — Funciones de normas:** completada (esquema `norma/v1`, 17 comandos CLI / 19 acciones, servidor MCP, API formal, personalización, medición de tokens y `adoptar`).
+- **Fase 2.1 — Coherencia y pruebas:** completada (sección Reglas en arquitectura, recuentos sincronizados, `tokens` en MCP y suite inicial en CI).
+- **Fase 3 — Adopción:** en curso (repositorio público en GitHub; preset de licencia `dual-eupl-agpl-only` y licencia unificada `EUPL-1.2 OR AGPL-3.0-only`; primer proyecto real mergeado en GTM, PR #1 `c256269` y PR #2 `74ee4b8`).
+- **Fase 4 — Consolidación:** completada en su base (`d474d2f`, `c64eb74`): `cli.py` restaurado, walker compartido respetando `.gitignore`, salida compacta en `adoptar --dry-run` con `--detallado`, reconocimiento de `REUSE.toml`, `# norma: allow-fixture`, `contexto` ampliado, equivalencias documentales, `preferencias.json`, puertos dinámicos (`core/puertos.py`), `filter="data"` en `tarfile`, `.gitignore` WAL, SBOM SPDX 2.3 (`SEC-SUP-001/002/003`), fragmentación por niveles (`ADR-0002`) y `NORMA-SEC-001` Fase 1.
+- **Fase 4.1 — Automatización `ROADMAP.md`/`CHANGELOG.md`:** implementada en `NORMA/norma/reporting/roadmap_sync.py` y `verificar.py` (`VER-006`). `adoptar` ya inicializa `.norma/project.db` y sus fases canónicas (`roadmap_phases`) automáticamente para que el proyecto nazca listo sin depender de la inicialización perezosa de `roadmap_sync`.
 
-## 4. Ideas planificadas (incubadas en NORMA)
+## 4. Nuevas características y hoja de ruta pendiente (NORMA v2)
 
-- **Sello (integridad, procedencia y atestación `sello/v1`):** evolucionar los controles actuales de SBOM (`SEC-SUP`), workflows y evidencias hacia hashes/firmas de artefactos, procedencia, reproducibilidad y sellos verificables bajo `norma/v1`. Fase 1 implementada en `NORMA/norma/core/sello.py`; ver [IDEAS/SELLO.md](IDEAS/SELLO.md).
+### 4.1 Arquitectura modular y datos ([ARQUITECTURA.md](ARQUITECTURA.md) / [ADR-0003](DECISIONES/ADR-0003-rediseño-arquitectónico.md))
+- **9 bases SQLite independientes** en `datos/{dominio}/*.sqlite` (`norma_catalogo`, `norma_proyectos`, `norma_verificacion`, `norma_evidencias`, `norma_conocimiento`, `norma_generacion`, `norma_auditoria`, `norma_seguridad`, `norma_automatizacion`). Esquemas SQL definidos en `NORMA/esquema/01_normativa.sql` … `09_automatizacion.sql`; integración runtime pendiente.
+- **Motor de sincronización centralizado (`norma.msda`):** librería embebida con 6 componentes, planificador DAG (orden topológico + detección de ciclos), *Transactional Outbox* por BD, validación de integridad referencial cross-BD (sin `FK` ni `ATTACH` entre archivos) y control de concurrencia optimista.
+- **Identificadores y versionado:** `UUIDv7` (RFC 9562) como `BLOB` de 16 bytes en BD, versionado por registro + SemVer por publicación + *snapshots* reproducibles firmados con hash canónico.
+- **Ejecución segura y *offline-first*:** registro cerrado `VERIFICADORES = {id: callable}`, reglas declarativas en BD (nunca código ejecutable), paquetes normativos firmados verificables sin conexión y `norma_auditoria.sqlite` append-only con hash encadenado.
+
+### 4.2 Adopción y sincronización de proyecto
+- **Inicialización de `.norma/project.db` en `adoptar`:** implementada (`inicializar-db` en `NORMA/norma/adoptar.py`; respeta `--dry-run`, crea la BD con migraciones y carga las fases canónicas).
+- **Sincronización bidireccional `ROADMAP.md` / `CHANGELOG.md`:** consolidar el uso real de `roadmap_tasks` y `roadmap_phases` en `.norma/project.db` junto con el registro `.norma/events.jsonl` (`ADR-0004`).
+
+### 4.3 Seguridad, cadena de suministro y cumplimiento
+- **Escaneo de vulnerabilidades offline (`SEC-SUP-004`):** cruzar SBOM SPDX 2.3 con licencias efectivas y avisos de vulnerabilidades sin depender de servicios externos obligatorios.
+- **Analizadores SBOM adicionales:** ampliar más allá de Python y npm.
+- **Matriz ENS medida a medida:** evolucionar [seguridad/matriz_ens.md](seguridad/matriz_ens.md) desde el mapeo por familias al desglose del Anexo II (incluidos refuerzos de categoría ALTA) por proyecto.
+- **Catálogo regulatorio España/UE:** poblar con fuentes oficiales y reglas de aplicabilidad explícita (ENS RD 311/2022, Reglamento IA 2024/1689, RGPD/LOPDGDD, CRA, NIS2).
+- **Gobernanza técnica de excepciones:** caducidad/reevaluación automática, controles críticos no excepcionables y bloqueo en código de auto-aprobación por agentes.
+
+### 4.4 Ideas incubadas y calidad técnica
+- **Sello (integridad, procedencia y atestación `sello/v1`):** Fase 1 implementada en `NORMA/norma/core/sello.py`. Pendiente: procedencia de dependencias externas, reproducibilidad de builds, atestaciones JSON vinculando commits/pruebas/auditorías y puerta `trust verify`; ver [IDEAS/SELLO.md](IDEAS/SELLO.md).
+- **Métricas estructurales avanzadas (`ADR-0002`):** acoplamiento, ciclos entre módulos y testabilidad (hoy se miden tamaño, longitud de función, complejidad y duplicación).
+- **Pendientes técnicos menores ([AUDITORIA_COMPLETA.md](AUDITORIA_COMPLETA.md)):** versión única vía `importlib.metadata` (`E10`), caché de escaneo por ejecución (`O2`), índice documental previo (`O3`), streaming/agrupación en `diagnostico` (`O4`), validación de refs en `comparar` (`S6`) y modelo de amenaza MCP documentado (`S7`).
+- **Coherencia documental:** sincronizar recuentos MCP (17 vs 18 herramientas entre [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md), `AGENTS.md` y [ADR-0003](DECISIONES/ADR-0003-rediseño-arquitectónico.md)).
 
 ## 5. Documentos relacionados
 
+- [ARQUITECTURA.md](ARQUITECTURA.md)
+- [DECISIONES/ADR-0003-rediseño-arquitectónico.md](DECISIONES/ADR-0003-rediseño-arquitectónico.md)
+- [DECISIONES/ADR-0004-roadmap-changelog-automatizacion.md](DECISIONES/ADR-0004-roadmap-changelog-automatizacion.md)
 - [PLANTILLAS/FICHA_ROADMAP.md](PLANTILLAS/FICHA_ROADMAP.md)
 - [IDEAS/NORMA_MEMORIA.md](IDEAS/NORMA_MEMORIA.md)
 - [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md)
 - [IDEAS/SELLO.md](IDEAS/SELLO.md)
+- [seguridad/matriz_ens.md](seguridad/matriz_ens.md)
 - [SIVP.md](../SIVP.md)
 - [CHECKLIST.md](../CHECKLIST.md)
