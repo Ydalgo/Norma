@@ -33,7 +33,7 @@ from .core.config import (
 )
 from .core.output import build_result
 from .core.preferencias import cargar_preferencias
-from .core.walker import listar_relativos
+from .core.walker import listar_relativos, sesion_cache_archivos
 from .dependencias import ruta_db_proyecto
 from .estructura import aplicar_estructura
 from .licencias import PRESET_POR_DEFECTO, PRESETS, aplicar_licencia
@@ -307,14 +307,16 @@ def adoptar(
         )
 
     config = _leer_config(root)
-    antes_doc = auditar_documentacion(str(root))
-    antes_sec = auditar_seguridad(str(root))
+    with sesion_cache_archivos():
+        antes_doc = auditar_documentacion(str(root))
+        antes_sec = auditar_seguridad(str(root))
+        plan = _plan(root, config)
 
-    plan = _plan(root, config)
     plan = _aplicar(root, plan, config, dry_run, force)
 
-    despues_doc = auditar_documentacion(str(root))
-    despues_sec = auditar_seguridad(str(root))
+    with sesion_cache_archivos():
+        despues_doc = auditar_documentacion(str(root))
+        despues_sec = auditar_seguridad(str(root))
 
     pendientes = [i for i in plan if i["estado"] == "pendiente"]
     advertencias = sum(1 for i in plan if i["accion"] in ("readme-sin-licencia",)) + len(pendientes)

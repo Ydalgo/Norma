@@ -6,17 +6,19 @@
 from ..analyzers.documentation import auditar_documentacion
 from ..analyzers.security import auditar_seguridad
 from ..core.output import build_result
+from ..core.walker import sesion_cache_archivos
 from ..verificar import verificar
 
 TIPO = "preparacion"
 
 
 def preparar_entrega(repo: str = ".") -> dict:
-    checks = [
-        ("verificar", verificar(repo)),
-        ("documentacion", auditar_documentacion(repo)),
-        ("seguridad", auditar_seguridad(repo)),
-    ]
+    with sesion_cache_archivos():
+        checks = [
+            ("verificar", verificar(repo)),
+            ("documentacion", auditar_documentacion(repo)),
+            ("seguridad", auditar_seguridad(repo)),
+        ]
 
     incidencias = []
     fallos = 0

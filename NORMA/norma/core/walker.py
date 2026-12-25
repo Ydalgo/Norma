@@ -21,7 +21,30 @@ from __future__ import annotations
 import fnmatch
 import os
 import subprocess
+import threading
+from contextlib import contextmanager
 from pathlib import Path
+
+_CACHE_LOCAL = threading.local()
+
+
+@contextmanager
+def sesion_cache_archivos():
+    """Activa una cache por ejecucion para `listar_archivos` (O2).
+
+    Reentrante y segura por hilo: evita repetir `git ls-files` o `os.walk`
+    cuando varios auditores corren sobre el mismo estado del repositorio.
+    """
+    prof = getattr(_CACHE_LOCAL, "profundidad", 0)
+    if prof == 0:
+        _CACHE_LOCAL.datos = {}
+    _CACHE_LOCAL.profundidad = prof + 1
+    try:
+        yield
+    finally:
+        _CACHE_LOCAL.profundidad -= 1
+        if _CACHE_LOCAL.profundidad == 0:
+            _CACHE_LOCAL.datos = None
 
 DIRS_EXCLUIDOS_DEFECTO = frozenset({
     ".git",
@@ -269,9 +292,16 @@ def listar_archivos(
         extensiones = (extensiones,)
     exts = tuple(e.lower() for e in extensiones) if extensiones is not None else None
 
-    relativos = _archivos_git(raiz) if usar_git else None
-    if relativos is None:
-        relativos = _archivos_fallback(raiz, patrones, incluir_ocultos)
+    cache = getattr(_CACHE_LOCAL, "datos", None)
+    clave_cache = (str(raiz), usar_git, incluir_ocultos, tuple(patrones)) if cache is not None else None
+    if cache is not None and clave_cache in cache:
+        relativos = cache[clave_cache]
+    else:
+        relativos = _archivos_git(raiz) if usar_git else None
+        if relativos is None:
+            relativos = _archivos_fallback(raiz, patrones, incluir_ocultos)
+        if cache is not None:
+            cache[clave_cache] = list(relativos)
 
     resultado = []
     vistos = set()
