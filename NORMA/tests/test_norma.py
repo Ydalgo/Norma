@@ -19,7 +19,7 @@ from norma.mcp import server as mcp
 from norma.renombrar import renombrar
 from norma.tokens import medir_tokens
 
-CAMPOS_V1 = {"version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
+CAMPOS_V1 = {"schema", "ok", "version", "tipo", "estado", "resumen", "incidencias", "evidencia"}
 CAMPOS_RESUMEN = {"verificados", "superados", "fallidos", "advertencias"}
 
 
@@ -39,6 +39,8 @@ class TestEsquemaV1(unittest.TestCase):
     def test_build_result_estructura(self):
         r = build_result("contexto", "ok", {"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0}, [], "ev")
         self.assertEqual(set(r), CAMPOS_V1)
+        self.assertEqual(r["schema"], "norma/v1")
+        self.assertTrue(r["ok"])
         self.assertEqual(r["version"], 1)
         self.assertEqual(set(r["resumen"]), CAMPOS_RESUMEN)
 
@@ -154,7 +156,7 @@ class TestLicenciaYEstructura(unittest.TestCase):
         r = listar_presets(".")
         self.assertEqual(r["estado"], "ok")
         self.assertGreaterEqual(r["resumen"]["verificados"], 4)
-        evidencia = json.loads(r["evidencia"])
+        evidencia = r["evidencia"]
         self.assertEqual(evidencia["por_defecto"], "dual-eupl-agpl-only")
         self.assertIn("dual-eupl-agpl-only", evidencia["presets"])
 
@@ -242,7 +244,7 @@ class TestAdoptar(unittest.TestCase):
         with self._tmp_proyecto() as tmp:
             r = adoptar(tmp, dry_run=True)
             self.assertEqual(r["tipo"], "adopcion")
-            plan = json.loads(r["evidencia"])["plan"]
+            plan = r["evidencia"]["plan"]
             self.assertTrue(any(i["accion"] == "spdx" for i in plan))
             self.assertFalse((Path(tmp) / "LICENSE").exists())
             self.assertFalse((Path(tmp) / "src" / "mod.py").read_text(encoding="utf-8").startswith("# SPDX"))
@@ -260,7 +262,7 @@ class TestAdoptar(unittest.TestCase):
         with self._tmp_proyecto() as tmp:
             adoptar(tmp, dry_run=False)
             r2 = adoptar(tmp, dry_run=True)
-            plan = json.loads(r2["evidencia"])["plan"]
+            plan = r2["evidencia"]["plan"]
             self.assertFalse(any(i["accion"] == "spdx" and i["estado"] == "pendiente" for i in plan))
 
 

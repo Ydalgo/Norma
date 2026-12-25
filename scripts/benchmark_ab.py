@@ -105,7 +105,9 @@ def main(argv=None) -> int:
         try:
             bytes_tarea = sum(_tamano(root_t / rel) for rel, _ in ficheros)
             salida = generar_contexto(str(root_t))
-            evidencia = json.loads(salida["evidencia"])
+            evidencia = salida["evidencia"]
+            if isinstance(evidencia, str):
+                evidencia = json.loads(evidencia)
             relevantes = evidencia.get("normas_relevantes", [])
             bytes_relevantes = sum(_tamano(raiz / rel) for rel in relevantes)
             bytes_contexto = len(emit(salida).encode("utf-8"))

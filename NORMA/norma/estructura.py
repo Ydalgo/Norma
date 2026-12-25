@@ -305,8 +305,10 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
             }
             for i, nombre in enumerate(omitidos)
         ],
-        evidencia=json.dumps(
-            {"nivel": "basica", "creados": creados, "omitidos": omitidos, "config": ".norma/config.json"},
-            ensure_ascii=False,
-        ),
+        evidencia={
+            "nivel": "basica",
+            "creados": creados,
+            "omitidos": omitidos,
+            "config": ".norma/config.json",
+        },
     )

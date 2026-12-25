@@ -5,7 +5,7 @@
   "name": "sbom-norma",
   "documentNamespace": "https://spdx.org/spdxdocs/norma-0.1.0",
   "creationInfo": {
-    "created": "2026-12-11T08:44:11Z",
+    "created": "2026-12-25T01:39:04Z",
     "creators": [
       "Tool: norma-sbom 0.1.0"
     ]
@@ -49,7 +49,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "value": "07388aad8f380dee2e2bd065269a8c130ae0aa05daca0e357a516974221dc1a0"
+          "value": "005f934364bdc9c32683e7587e77ef3f88103fe8c40872f31dda4fabf817ddf7"
         }
       ]
     }

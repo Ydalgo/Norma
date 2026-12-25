@@ -163,17 +163,14 @@ def ejecutar_bateria(bateria: str, repo: str = ".") -> dict:
             evidencia=resultado["evidencia"],
         )
 
-    evidencia = json.dumps(
-        {
-            "bateria": nombre,
-            "checks": [
-                {"check": check, "tipo": r["tipo"], "estado": r["estado"]}
-                for check, r in resultados
-            ],
-            "comandos": ejecutados,
-        },
-        ensure_ascii=False,
-    )
+    evidencia = {
+        "bateria": nombre,
+        "checks": [
+            {"check": check, "tipo": r["tipo"], "estado": r["estado"]}
+            for check, r in resultados
+        ],
+        "comandos": ejecutados,
+    }
     return build_result(
         tipo="pruebas",
         estado=estado,

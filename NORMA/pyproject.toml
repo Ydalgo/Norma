@@ -27,6 +27,7 @@ license-files = ["../LICENSE", "../LICENSE-*.txt", "../NOTICE"]
 [tool.setuptools.package-data]
 "norma.plantillas" = ["DCO", "verificar_dco.py"]
 "norma.plantillas.licencias" = ["*.txt", "LICENSES/*.txt"]
+"norma.plantillas.integraciones" = ["*/*.md", "*/*.mdc"]
 
 [build-system]
 requires = ["setuptools>=61"]

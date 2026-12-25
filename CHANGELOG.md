@@ -7,6 +7,27 @@ y el proyecto usa versionado semantico.
 
 ## [Unreleased]
 
+### Añadido
+
+- Contrato `norma/v1`: campo `schema`, `ok` booleano y `evidencia` estructurada
+  sin doble serializacion; `stdout` con un unico JSON valido y avisos de
+  migracion en `stderr`; reconfiguracion UTF-8 en `main()`.
+- Flags globales `-V`/`--version`, `--compact`, `--pretty`, `--envelope`,
+  `--repo` y `--modo {vibecoding,governance}` con precedencia de
+  `--compact`/`--pretty` sobre el modo.
+- Subcomandos `norma version`, `norma doctor` (inspeccion de solo lectura de
+  Python, `.norma/`, migraciones SQLite, `.git`, `git`, `gt` y `gtm`),
+  `norma update` (`--check`, `--no-pull`, `--no-integrations`,
+  `--install-missing`, `--sync-ecosystem`, `--tools-dir`) y `norma integrar`
+  (`--check`, `--home`).
+- Sincronizacion no destructiva e idempotente de la regla de uso obligatorio de
+  NORMA en agentes locales (OpenCode, Antigravity, Codex, Claude Code, Cursor y
+  DeepSeek Harness) sin sobrescribir `AGENTS.md` ni `CLAUDE.md`.
+- Delegacion declarada en `norma/dependencias.py`: `gt` para auditoria/ahorro de
+  tokens y `gtm` para operaciones Git/GitHub autenticadas.
+- Pruebas aisladas `tests/test_ecosistema.py` (version, doctor, update,
+  integraciones idempotentes, flags y delegacion mockeada).
+
 <!-- NORMA:CHANGELOG:AUTO:START -->
 ## [0.2.0] - 2026-12-14
 

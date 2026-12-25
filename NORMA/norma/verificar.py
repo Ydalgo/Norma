@@ -122,22 +122,21 @@ def verificar(repo: str = ".") -> dict:
     else:
         estado = "ok"
 
-    try:
-        cambios_ev = json.loads(analisis["evidencia"])
-    except (json.JSONDecodeError, TypeError):
-        cambios_ev = analisis["evidencia"]
+    cambios_ev = analisis["evidencia"]
+    if isinstance(cambios_ev, str):
+        try:
+            cambios_ev = json.loads(cambios_ev)
+        except (json.JSONDecodeError, TypeError):
+            pass
 
     return build_result(
         tipo=TIPO,
         estado=estado,
         resumen=resumen,
         incidencias=incidencias,
-        evidencia=json.dumps(
-            {
-                "cambios": cambios_ev,
-                "comandos_configurados": isinstance(comandos_cfg, list),
-                "comandos": ejecutados,
-            },
-            ensure_ascii=False,
-        ),
+        evidencia={
+            "cambios": cambios_ev,
+            "comandos_configurados": isinstance(comandos_cfg, list),
+            "comandos": ejecutados,
+        },
     )

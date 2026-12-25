@@ -60,8 +60,5 @@ def analyze(repo: str = ".") -> dict:
         estado="ok",
         resumen=_resumen(total),
         incidencias=[],
-        evidencia=json.dumps(
-            {"modificados": modificados, "anadidos": anadidos, "eliminados": eliminados},
-            ensure_ascii=False,
-        ),
+        evidencia={"modificados": modificados, "anadidos": anadidos, "eliminados": eliminados},
     )

@@ -232,7 +232,7 @@ class TestModoYContexto(unittest.TestCase):
             pkg.mkdir(parents=True)
             (pkg / "__init__.py").write_text("", encoding="utf-8")
             r = generar_contexto(tmp)
-            datos = json.loads(r["evidencia"])
+            datos = r["evidencia"]
             self.assertIn("python", datos["tecnologias"])
             self.assertIn("foo", datos["comandos"])
             self.assertIn("pkg", datos["modulos"])
@@ -262,7 +262,7 @@ class TestModoYContexto(unittest.TestCase):
         self.assertEqual(len(compactado["incidencias"]), 20)
         self.assertEqual(compactado["resumen"], original["resumen"])
         self.assertEqual(compactado["estado"], original["estado"])
-        resumen = json.loads(compactado["evidencia"])["resumen_compacto"]
+        resumen = compactado["evidencia"]["resumen_compacto"]
         self.assertEqual(resumen["total_incidencias"], 50)
         self.assertEqual(resumen["mostradas"], 20)
         self.assertEqual(resumen["grupos"][0]["cantidad"], 50)
@@ -361,10 +361,10 @@ class TestP3ListasSpdxMcpRenombrar(unittest.TestCase):
             from norma.analyzers.changes import analyze
             from norma.analyzers.estado import estado
 
-            ev_cambios = json.loads(analyze(tmp)["evidencia"])
+            ev_cambios = analyze(tmp)["evidencia"]
             self.assertIn("README.md", ev_cambios["modificados"])
             self.assertIn("nuevo.txt", ev_cambios["modificados"])
-            ev_estado = json.loads(estado(tmp)["evidencia"])
+            ev_estado = estado(tmp)["evidencia"]
             self.assertIn("rama", ev_estado)
             self.assertIn("README.md", ev_estado["cambios"])
             self.assertIn("nuevo.txt", ev_estado["sin_agregar"])
@@ -519,7 +519,7 @@ class TestVerificarReal(unittest.TestCase):
         with _repo_tmp() as tmp:
             r = verificar(tmp)
             self.assertEqual(r["tipo"], "verificacion")
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertEqual(evidencia["comandos"], [])
             self.assertFalse(evidencia["comandos_configurados"])
 
@@ -535,7 +535,7 @@ class TestVerificarReal(unittest.TestCase):
             r = verificar(tmp)
             self.assertEqual(r["estado"], "incidencias")
             self.assertGreaterEqual(r["resumen"]["fallidos"], 1)
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertEqual([c["exit"] for c in evidencia["comandos"]], [0, 3])
             self.assertTrue(any(i["identificador"] == "VER-005" for i in r["incidencias"]))
 
@@ -573,7 +573,7 @@ class TestVerificarReal(unittest.TestCase):
             # Total: 23 + 6 = 29 verificados, 22 fallidos
             self.assertEqual(r["resumen"]["verificados"], 29)
             self.assertEqual(r["resumen"]["fallidos"], 22)
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertEqual(
                 [c["check"] for c in evidencia["checks"]],
                 ["verificar", "auditar_documentacion", "auditar_seguridad"],
@@ -607,7 +607,7 @@ class TestBateriasPorConfiguracion(unittest.TestCase):
             self.assertEqual(r["resumen"]["verificados"], 1)
             self.assertEqual(r["resumen"]["superados"], 1)
             self.assertEqual(r["resumen"]["fallidos"], 0)
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertEqual(evidencia["comandos"][0]["exit"], 0)
 
     def test_datos_comando_invalido(self):
@@ -629,7 +629,7 @@ class TestBateriasPorConfiguracion(unittest.TestCase):
             # 29 de los checks (23 doc + 6 seg) + 1 comando + 1 cambio (config.json).
             self.assertEqual(r["resumen"]["verificados"], 31)
             self.assertEqual(r["resumen"]["fallidos"], 22)
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertEqual(len(evidencia["checks"]), 3)
             self.assertEqual(len(evidencia["comandos"]), 1)
 
@@ -642,7 +642,7 @@ class TestTokensRunsYContextoRelevante(unittest.TestCase):
             (Path(tmp) / "README.md").write_text("# cambiado\n", encoding="utf-8")
             r = medir_tokens(tmp, "cambios")
             self.assertEqual(r["resumen"]["verificados"], 1)
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertEqual(evidencia["operacion"], "cambios")
             self.assertGreaterEqual(evidencia["tokens_base"], 1)
             self.assertIn("ahorro_pct", evidencia)
@@ -675,7 +675,7 @@ class TestTokensRunsYContextoRelevante(unittest.TestCase):
             dec.mkdir(parents=True)
             (dec / "ADR-0001-x.md").write_text("# ADR\n", encoding="utf-8")
             r = generar_contexto(tmp)
-            evidencia = json.loads(r["evidencia"])
+            evidencia = r["evidencia"]
             self.assertIn("UNIVERSALES/criptografia.md", evidencia["normas_relevantes"])
             self.assertIn("UNIVERSALES/identidad_y_acceso.md", evidencia["normas_relevantes"])
             self.assertEqual(evidencia["decisiones"], ["docs/DECISIONES/ADR-0001-x.md"])
@@ -727,16 +727,16 @@ class TestNivelSugerido(unittest.TestCase):
         with _repo_tmp() as tmp:
             root = Path(tmp)
             (root / "estilos.css").write_text("a{}\n", encoding="utf-8")
-            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            evidencia = generar_contexto(tmp)["evidencia"]
             self.assertEqual(evidencia["nivel_sugerido"], "minimo")
             (root / "auth_token.py").write_text("# auth\n", encoding="utf-8")
-            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            evidencia = generar_contexto(tmp)["evidencia"]
             self.assertEqual(evidencia["nivel_sugerido"], "critico")
         with _repo_tmp() as tmp:
             root = Path(tmp)
             for i in range(5):
                 (root / f"mod{i}.py").write_text("# m\n", encoding="utf-8")
-            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            evidencia = generar_contexto(tmp)["evidencia"]
             self.assertEqual(evidencia["nivel_sugerido"], "normal")
 
 
@@ -751,7 +751,7 @@ class TestNivelPrecision(unittest.TestCase):
         self.assertEqual(_nivel_sugerido(["src/monkey.py"]), "minimo")
         with _repo_tmp() as tmp:
             (Path(tmp) / "author.py").write_text("# a\n", encoding="utf-8")
-            evidencia = json.loads(generar_contexto(tmp)["evidencia"])
+            evidencia = generar_contexto(tmp)["evidencia"]
             self.assertNotIn("UNIVERSALES/criptografia.md", evidencia["normas_relevantes"])
 
     def test_criticos_por_token_exacto(self):

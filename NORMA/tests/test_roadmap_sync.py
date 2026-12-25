@@ -308,7 +308,7 @@ Todas las modificaciones relevantes se registran aquí.
         data = json.loads(resp["result"]["content"][0]["text"])
         self.assertEqual(data["tipo"], "roadmap_sync")
         self.assertEqual(data["estado"], "ok")
-        self.assertTrue(data["evidencia"].startswith("check_only=true"))
+        self.assertTrue(data["evidencia"]["check_only"])
 
     @unittest.skip("Integración MCP: crea conexión propia que bloquea BD en Windows")
     def test_mcp_roadmap_sync_sync(self):

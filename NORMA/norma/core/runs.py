@@ -13,6 +13,7 @@ El propio JSONL es la exportación. Registrar nunca rompe la acción.
 from __future__ import annotations
 
 import json
+import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,25 +33,29 @@ def _rama(root: Path) -> str | None:
 
 
 def _get_project_id(root: Path) -> Optional[str]:
-    """Obtiene el project_id de la BD de proyecto."""
+    """Obtiene el project_id de una BD de proyecto existente sin crearla ni migrarla."""
+    db_path = root / ".norma" / "project.db"
     try:
-        from norma.persistence.connection import ProjectDatabase
-        from norma.persistence.repositories import SQLiteProjectRepository
-        db = ProjectDatabase(root)
-        db.initialize()
-        conn = db.connect()
-        repo = SQLiteProjectRepository(conn)
-        # Buscar proyecto por nombre (config.proyecto o root.name)
-        from .config import leer_config
+        existe = db_path.is_file()
+    except OSError:
+        existe = False
+    if not existe:
+        return None
+    conn = None
+    try:
+        uri = f"{db_path.resolve().as_uri()}?mode=ro"
+        conn = sqlite3.connect(uri, uri=True)
         config = leer_config(root)
         proyecto_nombre = config.get("proyecto") or root.name
-        # Como no hay método get_by_name, hacemos query directa
-        cursor = conn.execute("SELECT id FROM project WHERE name = ?", (proyecto_nombre,))
-        row = cursor.fetchone()
-        conn.close()
-        return row["id"] if row else None
+        fila = conn.execute(
+            "SELECT id FROM project WHERE name = ?", (proyecto_nombre,)
+        ).fetchone()
+        return fila[0] if fila else None
     except Exception:
         return None
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def registrar_run(

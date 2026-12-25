@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .contexto import generar_contexto
 from .core.output import build_result, emit
+from .dependencias import delegar_gt, disponible
 from .verificar import verificar
 
 TIPO = "tokens"
@@ -82,10 +83,12 @@ def _bytes_corpus(root: Path, ficheros=None) -> int:
 
 def _tokens_baseline(root: Path, operacion: str, resultado: dict) -> int:
     if operacion == "cambios":
-        try:
-            ev = json.loads(resultado.get("evidencia") or "")
-        except (json.JSONDecodeError, TypeError):
-            ev = {}
+        ev = resultado.get("evidencia")
+        if isinstance(ev, str):
+            try:
+                ev = json.loads(ev)
+            except (json.JSONDecodeError, TypeError):
+                ev = {}
         cambiados = []
         for clave in ("modificados", "anadidos", "eliminados"):
             valor = ev.get(clave) if isinstance(ev, dict) else None
@@ -94,6 +97,33 @@ def _tokens_baseline(root: Path, operacion: str, resultado: dict) -> int:
         if cambiados:
             return max(1, int(_bytes_corpus(root, cambiados) / 4))
     return max(1, int(_bytes_corpus(root) / 4))
+
+
+def _delegacion_tokens_gt(cwd: Path) -> dict:
+    """Consulta a `gt` el informe de ahorro de tokens sin duplicar su auditoria.
+
+    `gt` no expone un contador generico de texto, por lo que el calculo local de
+    esta operacion se mantiene; si `gt` esta disponible se delega en el la
+    auditoria de transcripts (`gt report`) para enriquecer la evidencia.
+    """
+    if not disponible("gt"):
+        return {"herramienta": "gt", "disponible": False, "delegado": False}
+    res = delegar_gt(["report", "--limit", "5"], cwd=str(cwd), timeout_s=15)
+    datos = res.get("json_data")
+    informe = {
+        "herramienta": "gt",
+        "disponible": True,
+        "delegado": bool(res.get("delegado")),
+        "ok": bool(res.get("ok")),
+        "exit_code": res.get("exit_code"),
+    }
+    if isinstance(datos, dict):
+        informe["resultado"] = datos
+        if res.get("ok") and isinstance(datos.get("json_data"), dict):
+            informe["resultado"] = datos["json_data"]
+    if res.get("error"):
+        informe["error"] = str(res["error"])[:200]
+    return informe
 
 
 def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
@@ -124,7 +154,8 @@ def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
         resultado = verificar(repo)
 
     tokens_usados = _estimar_tokens(emit(resultado))
-    baseline = _tokens_baseline(Path(repo).resolve(), operacion, resultado)
+    root = Path(repo).resolve()
+    baseline = _tokens_baseline(root, operacion, resultado)
     ahorro = baseline - tokens_usados
     porcentaje = round(100 * ahorro / baseline, 1) if baseline else 0.0
 
@@ -133,18 +164,23 @@ def medir_tokens(repo: str = ".", operacion: str = "contexto") -> dict:
         estado="ok",
         resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
         incidencias=[],
-        evidencia=json.dumps(
-            {
-                "operacion": operacion,
-                "tokens_usados": tokens_usados,
-                "tokens_procesados": tokens_usados,
-                "tokens_facturables": None,
-                "tokens_cache": None,
-                "tokens_base": baseline,
-                "ahorro": ahorro,
-                "ahorro_pct": porcentaje,
-                "metodologia": _METODOLOGIA,
+        evidencia={
+            "operacion": operacion,
+            "tokens_usados": tokens_usados,
+            "tokens_procesados": tokens_usados,
+            "tokens_facturables": None,
+            "tokens_cache": None,
+            "tokens_base": baseline,
+            "ahorro": ahorro,
+            "ahorro_pct": porcentaje,
+            "metodologia": _METODOLOGIA,
+            "delegacion": {
+                "tokens": _delegacion_tokens_gt(root),
+                "git": {
+                    "herramienta": "gtm",
+                    "disponible": disponible("gtm"),
+                    "delegacion": "operaciones Git/GitHub autenticadas",
+                },
             },
-            ensure_ascii=False,
-        ),
+        },
     )

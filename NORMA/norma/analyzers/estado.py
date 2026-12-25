@@ -78,8 +78,5 @@ def estado(repo: str = ".") -> dict:
         estado="incidencias" if incidencias else "ok",
         resumen=_resumen(total, advertencias=len(sin_agregar)),
         incidencias=incidencias,
-        evidencia=json.dumps(
-            {"rama": rama, "cambios": cambios, "sin_agregar": sin_agregar},
-            ensure_ascii=False,
-        ),
+        evidencia={"rama": rama, "cambios": cambios, "sin_agregar": sin_agregar},
     )

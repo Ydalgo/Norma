@@ -3,8 +3,14 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
+from . import __version__
+from .actualizador import (
+    ejecutar_actualizacion,
+    sincronizar_integraciones,
+)
 from .adoptar import adoptar
 from .analyzers.changes import analyze
 from .analyzers.diagnostico import diagnosticar
@@ -17,6 +23,7 @@ from .contexto import generar_contexto
 from .core.output import build_result, compactar, emit
 from .core.runs import registrar_run
 from .documentar import documentar
+from .ecosistema import diagnosticar_entorno, obtener_version_info
 from .estructura import aplicar_estructura
 from .generadores.documento import generar_documento
 from .licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
@@ -31,6 +38,16 @@ from .reporting.roadmap_sync import sync_all, check_sync
 MODOS = ("vibecoding", "governance")
 
 
+def _reconfigurar_utf8() -> None:
+    """Evita UnicodeEncodeError en consolas Windows cp1252."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def _codigo_salida(resultado: dict) -> int:
     """Devuelve 1 si hay error o fallos verificados; 0 en caso contrario."""
     if resultado.get("estado") == "error":
@@ -40,11 +57,176 @@ def _codigo_salida(resultado: dict) -> int:
     return 0
 
 
-def _salida(resultado: dict, modo: str, repo=None) -> int:
+def _add_repo(parser) -> None:
+    """Añade flags globales al subcomando sin pisar los valores globales previos."""
+    parser.add_argument(
+        "--repo",
+        default=argparse.SUPPRESS,
+        help="ruta del repositorio (por defecto el --repo global o '.')",
+    )
+    parser.add_argument(
+        "--modo",
+        choices=MODOS,
+        default=argparse.SUPPRESS,
+        help="modo operativo: vibecoding u governance",
+    )
+    parser.add_argument("--compact", action="store_true", default=argparse.SUPPRESS)
+    parser.add_argument("--pretty", action="store_true", default=argparse.SUPPRESS)
+    parser.add_argument("--envelope", action="store_true", default=argparse.SUPPRESS)
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+    )
+
+
+def _resultado_actualizacion(info: dict) -> dict:
+    """Convierte la salida del actualizador al contrato comun norma/v1."""
+    incidencias = []
+    faltantes = list(info.get("pilares_faltantes") or [])
+    pendientes = list(info.get("integraciones_pendientes") or [])
+    errores = 0
+    for nombre, datos in (info.get("pilares") or {}).items():
+        if not datos.get("ok", True):
+            errores += 1
+            incidencias.append(
+                {
+                    "identificador": "ACT-001",
+                    "tipo": "actualizacion",
+                    "severidad": "error",
+                    "referencia": nombre,
+                    "detalle": str(datos.get("error") or datos.get("estado") or "fallo del pilar"),
+                }
+            )
+        elif not datos.get("instalada"):
+            incidencias.append(
+                {
+                    "identificador": "ACT-002",
+                    "tipo": "actualizacion",
+                    "severidad": "advertencia",
+                    "referencia": nombre,
+                    "detalle": f"pilar no instalado en PATH (estado: {datos.get('estado')})",
+                }
+            )
+    for item in info.get("integraciones") or []:
+        if item.get("accion") == "error":
+            errores += 1
+            incidencias.append(
+                {
+                    "identificador": "ACT-003",
+                    "tipo": "actualizacion",
+                    "severidad": "error",
+                    "referencia": item.get("agente", "agente"),
+                    "detalle": str(item.get("error") or "no se pudo integrar la regla de NORMA"),
+                }
+            )
+        elif item.get("detectado") and not item.get("al_dia"):
+            incidencias.append(
+                {
+                    "identificador": "ACT-004",
+                    "tipo": "actualizacion",
+                    "severidad": "advertencia",
+                    "referencia": item.get("agente", "agente"),
+                    "detalle": "regla de uso obligatorio de NORMA pendiente de instalar o actualizar",
+                }
+            )
+    git_info = info.get("git") or {}
+    if not git_info.get("ok", True) and not git_info.get("skipped"):
+        errores += 1
+        incidencias.append(
+            {
+                "identificador": "ACT-005",
+                "tipo": "actualizacion",
+                "severidad": "error",
+                "referencia": "git",
+                "detalle": str(git_info.get("error") or "no se pudo actualizar el repositorio"),
+            }
+        )
+
+    verificados = (
+        (0 if git_info.get("skipped") else 1)
+        + len(info.get("pilares") or {})
+        + len(info.get("integraciones") or [])
+    )
+    advertencias = len([i for i in incidencias if i["severidad"] == "advertencia"])
+    estado = "error" if errores else ("incidencias" if advertencias else "ok")
+    return build_result(
+        tipo="actualizacion",
+        estado=estado,
+        resumen={
+            "verificados": max(verificados, 1),
+            "superados": max(verificados - errores - advertencias, 0),
+            "fallidos": errores,
+            "advertencias": advertencias,
+        },
+        incidencias=incidencias,
+        evidencia=info,
+    )
+
+
+def _resultado_integracion(integraciones: list, check_only: bool) -> dict:
+    """Convierte la sincronizacion de integraciones al contrato norma/v1."""
+    incidencias = []
+    fallidos = 0
+    advertencias = 0
+    superados = 0
+    for item in integraciones:
+        if item.get("accion") == "error":
+            fallidos += 1
+            incidencias.append(
+                {
+                    "identificador": "INT-001",
+                    "tipo": "integracion",
+                    "severidad": "error",
+                    "referencia": item.get("agente", "agente"),
+                    "detalle": str(item.get("error") or "no se pudo escribir la regla"),
+                }
+            )
+            continue
+        if item.get("detectado") and item.get("al_dia"):
+            superados += 1
+            continue
+        if item.get("detectado"):
+            advertencias += 1
+            incidencias.append(
+                {
+                    "identificador": "INT-002",
+                    "tipo": "integracion",
+                    "severidad": "advertencia",
+                    "referencia": item.get("agente", "agente"),
+                    "detalle": (
+                        "regla de uso obligatorio pendiente (check)"
+                        if check_only
+                        else "regla de uso obligatorio no instalada"
+                    ),
+                }
+            )
+    estado = "error" if fallidos else ("incidencias" if advertencias else "ok")
+    return build_result(
+        tipo="integracion",
+        estado=estado,
+        resumen={
+            "verificados": max(len(integraciones), 1),
+            "superados": superados,
+            "fallidos": fallidos,
+            "advertencias": advertencias,
+        },
+        incidencias=incidencias,
+        evidencia={"check_only": check_only, "integraciones": integraciones},
+    )
+
+
+def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty: bool = False) -> int:
     """Emite el resultado, compacta en vibecoding y registra el run."""
     if modo == "vibecoding":
         resultado = compactar(resultado)
-    texto = emit(resultado)
+    if pretty:
+        texto = emit(resultado, pretty=True)
+    elif compact or modo == "vibecoding":
+        texto = emit(resultado, compact=True)
+    else:
+        texto = emit(resultado, pretty=True)
     if repo:
         registrar_run(
             repo,
@@ -57,42 +239,105 @@ def _salida(resultado: dict, modo: str, repo=None) -> int:
 
 
 def main(argv=None):
+    _reconfigurar_utf8()
     parser = argparse.ArgumentParser(prog="norma")
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+        help="muestra la version de norma y sale",
+    )
     parser.add_argument(
         "--modo",
         choices=MODOS,
         default="vibecoding",
         help="modo operativo: vibecoding u governance",
     )
+    parser.add_argument(
+        "--compact",
+        action="store_true",
+        help="emite JSON compacto en una sola linea para ahorro maximo de tokens",
+    )
+    parser.add_argument(
+        "--pretty",
+        action="store_true",
+        help="emite JSON indentado para lectura humana",
+    )
+    parser.add_argument(
+        "--envelope",
+        action="store_true",
+        help="fuerza el sobre norma/v1 (activo por defecto)",
+    )
+    parser.add_argument(
+        "--repo",
+        default=".",
+        help="repositorio objetivo global para los subcomandos",
+    )
     subparsers = parser.add_subparsers(dest="comando")
+
+    parser_version = subparsers.add_parser(
+        "version", help="Muestra la version y disponibilidad del ecosistema"
+    )
+    _add_repo(parser_version)
+
+    parser_doctor = subparsers.add_parser(
+        "doctor", help="Diagnostica Python, .norma/, migraciones y herramientas"
+    )
+    _add_repo(parser_doctor)
+
+    parser_update = subparsers.add_parser(
+        "update", help="Comprueba o actualiza NORMA, sus pilares e integra agentes"
+    )
+    parser_update.add_argument("--check", action="store_true", help="Solo comprueba, sin modificar")
+    parser_update.add_argument("--no-pull", action="store_true", help="No ejecuta git pull")
+    parser_update.add_argument(
+        "--no-integrations", action="store_true", help="No sincroniza integraciones en agentes"
+    )
+    parser_update.add_argument(
+        "--install-missing", action="store_true", help="Clona e instala pilares ausentes"
+    )
+    parser_update.add_argument(
+        "--sync-ecosystem", action="store_true", help="Actualiza repositorios de pilares existentes"
+    )
+    parser_update.add_argument("--tools-dir", default=None, help="Carpeta de pilares del ecosistema")
+    _add_repo(parser_update)
+
+    parser_integrar = subparsers.add_parser(
+        "integrar", help="Instala la regla de uso obligatorio de NORMA en agentes detectados"
+    )
+    parser_integrar.add_argument("--check", action="store_true", help="Solo comprueba, sin escribir")
+    parser_integrar.add_argument("--home", default=None, help="Home alternativo (pruebas/entornos aislados)")
+    _add_repo(parser_integrar)
 
     parser_cambios = subparsers.add_parser(
         "cambios", help="Analiza los cambios con git y emite el esquema v1"
     )
-    parser_cambios.add_argument("--repo", default=".")
+    _add_repo(parser_cambios)
 
     parser_estado = subparsers.add_parser(
         "estado", help="Reporta el estado del repositorio"
     )
-    parser_estado.add_argument("--repo", default=".")
+    _add_repo(parser_estado)
 
     parser_renombrar = subparsers.add_parser(
         "renombrar", help="Renombra rutas de forma masiva y recodifica referencias"
     )
     parser_renombrar.add_argument("--map", required=True, help="JSON con operaciones {anterior, nuevo}")
-    parser_renombrar.add_argument("--root", default=".")
+    parser_renombrar.add_argument("--root", default=argparse.SUPPRESS)
+    _add_repo(parser_renombrar)
     parser_renombrar.add_argument("--dry-run", action="store_true")
     parser_renombrar.add_argument("--out", default=None)
 
     parser_contexto = subparsers.add_parser(
         "contexto", help="Genera contexto resumido del proyecto"
     )
-    parser_contexto.add_argument("--repo", default=".")
+    _add_repo(parser_contexto)
 
     parser_verificar = subparsers.add_parser(
         "verificar", help="Verifica los cambios y emite el veredicto (esquema v1)"
     )
-    parser_verificar.add_argument("--repo", default=".")
+    _add_repo(parser_verificar)
 
     parser_auditar = subparsers.add_parser(
         "auditar", help="Auditar documentos, seguridad y codigo"
@@ -101,29 +346,29 @@ def main(argv=None):
     parser_auditar_documentacion = sub_auditar.add_parser(
         "documentacion", help="Auditar integridad documental"
     )
-    parser_auditar_documentacion.add_argument("--repo", default=".")
+    _add_repo(parser_auditar_documentacion)
 
     parser_auditar_seguridad = sub_auditar.add_parser(
         "seguridad", help="Auditar seguridad"
     )
-    parser_auditar_seguridad.add_argument("--repo", default=".")
+    _add_repo(parser_auditar_seguridad)
 
     parser_auditar_codigo = sub_auditar.add_parser(
         "codigo", help="Auditar duplicacion entre ficheros (fuente unica)"
     )
-    parser_auditar_codigo.add_argument("--repo", default=".")
+    _add_repo(parser_auditar_codigo)
 
     parser_diagnostico = subparsers.add_parser(
         "diagnostico", help="Analizar errores y logs"
     )
     parser_diagnostico.add_argument("--log", required=True)
-    parser_diagnostico.add_argument("--repo", default=".")
+    _add_repo(parser_diagnostico)
 
     parser_pruebas = subparsers.add_parser(
         "pruebas", help="Ejecuta baterias predefinidas"
     )
     parser_pruebas.add_argument("--bateria", required=True)
-    parser_pruebas.add_argument("--repo", default=".")
+    _add_repo(parser_pruebas)
 
     parser_preparar = subparsers.add_parser(
         "preparar", help="Prepara la entrega de cambios verificados"
@@ -132,17 +377,17 @@ def main(argv=None):
     parser_preparar_entrega = sub_preparar.add_parser(
         "entrega", help="Ejecuta el gate de entrega"
     )
-    parser_preparar_entrega.add_argument("--repo", default=".")
+    _add_repo(parser_preparar_entrega)
 
     parser_documentar = subparsers.add_parser(
         "documentar", help="Genera o audita la documentacion del proyecto"
     )
-    parser_documentar.add_argument("--repo", default=".")
+    _add_repo(parser_documentar)
 
     parser_comparar = subparsers.add_parser(
         "comparar", help="Compara cambios entre dos puntos del repositorio"
     )
-    parser_comparar.add_argument("--repo", default=".")
+    _add_repo(parser_comparar)
     parser_comparar.add_argument("--base", default="HEAD")
     parser_comparar.add_argument("--head", default="HEAD")
 
@@ -150,7 +395,7 @@ def main(argv=None):
         "personalizar", help="Configura la capa de personalizacion por proyecto"
     )
     parser_personalizar.add_argument("--proyecto", default="proyecto")
-    parser_personalizar.add_argument("--repo", default=".")
+    _add_repo(parser_personalizar)
     parser_personalizar.add_argument("--config", default=None)
 
     parser_generar = subparsers.add_parser(
@@ -163,11 +408,12 @@ def main(argv=None):
     parser_generar_documento.add_argument("--tipo", required=True)
     parser_generar_documento.add_argument("--destino", default="docs/")
     parser_generar_documento.add_argument("--contexto", default="")
+    _add_repo(parser_generar_documento)
 
     parser_tokens = subparsers.add_parser(
         "tokens", help="Mide el ahorro de tokens de las operaciones"
     )
-    parser_tokens.add_argument("--repo", default=".")
+    _add_repo(parser_tokens)
     parser_tokens.add_argument("--operacion", default="contexto")
 
     parser_licencia = subparsers.add_parser(
@@ -177,12 +423,12 @@ def main(argv=None):
     parser_licencia_listar = sub_licencia.add_parser(
         "listar", help="Lista los presets de licencia disponibles"
     )
-    parser_licencia_listar.add_argument("--repo", default=".")
+    _add_repo(parser_licencia_listar)
     parser_licencia_aplicar = sub_licencia.add_parser(
         "aplicar", help="Aplica un preset de licencia al repositorio"
     )
     parser_licencia_aplicar.add_argument("preset", nargs="?", default=PRESET_POR_DEFECTO)
-    parser_licencia_aplicar.add_argument("--repo", default=".")
+    _add_repo(parser_licencia_aplicar)
     parser_licencia_aplicar.add_argument("--force", action="store_true")
 
     parser_estructura = subparsers.add_parser(
@@ -192,13 +438,13 @@ def main(argv=None):
     parser_estructura_aplicar = sub_estructura.add_parser(
         "aplicar", help="Crea los ficheros base del repositorio"
     )
-    parser_estructura_aplicar.add_argument("--repo", default=".")
+    _add_repo(parser_estructura_aplicar)
     parser_estructura_aplicar.add_argument("--force", action="store_true")
 
     parser_adoptar = subparsers.add_parser(
         "adoptar", help="Normaliza un proyecto ya empezado hacia el estandar NORMA"
     )
-    parser_adoptar.add_argument("--repo", default=".")
+    _add_repo(parser_adoptar)
     parser_adoptar.add_argument("--dry-run", action="store_true")
     parser_adoptar.add_argument("--force", action="store_true")
 
@@ -209,28 +455,60 @@ def main(argv=None):
     parser_roadmap_sync = sub_roadmap.add_parser(
         "sync", help="Sincroniza artefactos (o verifica con --check-only)"
     )
-    parser_roadmap_sync.add_argument("--repo", default=".")
+    _add_repo(parser_roadmap_sync)
     parser_roadmap_sync.add_argument("--check-only", action="store_true", help="Solo verifica, no modifica")
 
     args = parser.parse_args(argv)
+    repo = getattr(args, "repo", ".")
+    compact = bool(getattr(args, "compact", False))
+    pretty = bool(getattr(args, "pretty", False))
+
+    if args.comando == "version":
+        resultado = obtener_version_info(repo)
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "doctor":
+        resultado = diagnosticar_entorno(repo)
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "update":
+        info = ejecutar_actualizacion(
+            check_only=args.check,
+            pull=not args.no_pull,
+            update_integrations=not args.no_integrations,
+            install_missing=args.install_missing,
+            sync_ecosystem=args.sync_ecosystem,
+            tools_dir=Path(args.tools_dir) if args.tools_dir else None,
+        )
+        resultado = _resultado_actualizacion(info)
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "integrar":
+        home = Path(args.home) if args.home else None
+        integraciones = sincronizar_integraciones(
+            home=home, check_only=args.check
+        )
+        resultado = _resultado_integracion(integraciones, check_only=args.check)
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "cambios":
-        resultado = analyze(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = analyze(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "estado":
-        resultado = estado(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = estado(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "contexto":
-        resultado = generar_contexto(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = generar_contexto(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "verificar":
-        resultado = verificar(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = verificar(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "renombrar":
+        root = getattr(args, "root", None) or repo
         try:
             operaciones = json.loads(Path(args.map).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -249,9 +527,8 @@ def main(argv=None):
                 ],
                 evidencia="renombrar",
             )
-            print(emit(resultado))
-            return 1
-        informe = renombrar(args.root, operaciones, dry_run=args.dry_run)
+            return _salida(resultado, args.modo, root, compact=compact, pretty=pretty)
+        informe = renombrar(root, operaciones, dry_run=args.dry_run)
         if args.out:
             Path(args.out).write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
         aplicados = sum(1 for r in informe["renombres"] if r["aplicado"])
@@ -266,44 +543,44 @@ def main(argv=None):
                 "advertencias": 0,
             },
             incidencias=[],
-            evidencia=json.dumps(informe, ensure_ascii=False),
+            evidencia=informe,
         )
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        return _salida(resultado, args.modo, root, compact=compact, pretty=pretty)
 
     if args.comando == "auditar":
         if args.area == "documentacion":
-            resultado = auditar_documentacion(args.repo)
-            return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+            resultado = auditar_documentacion(repo)
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
         if args.area == "seguridad":
-            resultado = auditar_seguridad(args.repo)
-            return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+            resultado = auditar_seguridad(repo)
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
         if args.area == "codigo":
-            resultado = auditar_codigo(args.repo)
-            return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+            resultado = auditar_codigo(repo)
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "diagnostico":
         resultado = diagnosticar(args.log)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "pruebas":
-        resultado = ejecutar_bateria(args.bateria, args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = ejecutar_bateria(args.bateria, repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "generar" and args.accion == "documento":
         resultado = generar_documento(args.tipo, args.destino, args.contexto)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "preparar" and args.accion == "entrega":
-        resultado = preparar_entrega(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = preparar_entrega(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "documentar":
-        resultado = documentar(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = documentar(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "comparar":
-        resultado = comparar(args.repo, args.base, args.head)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = comparar(repo, args.base, args.head)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "personalizar":
         configuracion = None
@@ -326,36 +603,35 @@ def main(argv=None):
                     ],
                     evidencia="personalizacion",
                 )
-                print(emit(resultado))
-                return 1
-        resultado = personalizar(args.proyecto, args.repo, configuracion)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+                return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+        resultado = personalizar(args.proyecto, repo, configuracion)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "tokens":
-        resultado = medir_tokens(args.repo, args.operacion)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = medir_tokens(repo, args.operacion)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "licencia" and args.accion == "listar":
-        resultado = listar_presets(args.repo)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = listar_presets(repo)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "licencia" and args.accion == "aplicar":
-        resultado = aplicar_licencia(args.preset, args.repo, force=args.force)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = aplicar_licencia(args.preset, repo, force=args.force)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "estructura" and args.accion == "aplicar":
-        resultado = aplicar_estructura(args.repo, force=args.force)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = aplicar_estructura(repo, force=args.force)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "adoptar":
-        resultado = adoptar(args.repo, dry_run=args.dry_run, force=args.force)
-        return _salida(resultado, args.modo, getattr(args, "repo", None) or getattr(args, "root", None))
+        resultado = adoptar(repo, dry_run=args.dry_run, force=args.force)
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "roadmap":
         sub = getattr(args, "sub", None)
         if sub == "sync":
             if getattr(args, "check_only", False):
-                roadmap_ok, changelog_ok = check_sync(Path(args.repo))
+                roadmap_ok, changelog_ok = check_sync(Path(repo))
                 resultado = build_result(
                     tipo="roadmap_sync",
                     estado="ok" if (roadmap_ok and changelog_ok) else "incidencias",
@@ -374,11 +650,15 @@ def main(argv=None):
                             "detalle": f"Deriva detectada: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
                         }
                     ],
-                    evidencia=f"check_only=true, roadmap_ok={roadmap_ok}, changelog_ok={changelog_ok}",
+                    evidencia={
+                        "check_only": True,
+                        "roadmap_ok": roadmap_ok,
+                        "changelog_ok": changelog_ok,
+                    },
                 )
-                return _salida(resultado, args.modo, args.repo)
+                return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
             else:
-                r_changed, c_changed = sync_all(Path(args.repo))
+                r_changed, c_changed = sync_all(Path(repo))
                 resultado = build_result(
                     tipo="roadmap_sync",
                     estado="ok",
@@ -389,9 +669,12 @@ def main(argv=None):
                         "advertencias": 0,
                     },
                     incidencias=[],
-                    evidencia=f"roadmap_changed={r_changed}, changelog_changed={c_changed}",
+                    evidencia={
+                        "roadmap_changed": r_changed,
+                        "changelog_changed": c_changed,
+                    },
                 )
-                return _salida(resultado, args.modo, args.repo)
+                return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     parser.print_help()
     return 2

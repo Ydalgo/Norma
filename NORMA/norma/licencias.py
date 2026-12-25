@@ -297,7 +297,7 @@ def listar_presets(repo: str = ".") -> dict:
             "advertencias": 0,
         },
         incidencias=[],
-        evidencia=json.dumps(evidencia, ensure_ascii=False),
+        evidencia=evidencia,
     )
 
 
@@ -403,8 +403,10 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
             }
             for i, nombre in enumerate(omitidos)
         ],
-        evidencia=json.dumps(
-            {"preset": preset, "creados": creados, "omitidos": omitidos, "config": ".norma/config.json"},
-            ensure_ascii=False,
-        ),
+        evidencia={
+            "preset": preset,
+            "creados": creados,
+            "omitidos": omitidos,
+            "config": ".norma/config.json",
+        },
     )

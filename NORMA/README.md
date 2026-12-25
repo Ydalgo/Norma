@@ -31,8 +31,24 @@ python -m norma.mcp.server
 
 En Windows hay lanzadores en `scripts/norma.ps1` y `scripts/norma.cmd`.
 
+## Contrato `norma/v1` y flags globales
+
+Todas las salidas usan el sobre `norma/v1`: `schema`, `ok`, `version`, `tipo`,
+`estado`, `resumen`, `incidencias` y `evidencia` (objeto/lista JSON real, sin
+doble serializacion). `stdout` contiene un unico JSON valido; los avisos van a
+`stderr`. En Windows se configura UTF-8 al inicio de `main()`.
+
+Flags globales (antes del subcomando): `-V`/`--version`, `--compact`,
+`--pretty`, `--envelope`, `--repo` y `--modo {vibecoding,governance}`.
+`vibecoding` emite compacto por defecto y `governance` indentado; `--compact` y
+`--pretty` sobrescriben el modo.
+
 ## Comandos
 
+- `norma version`: version de NORMA, Python, plataforma y disponibilidad de `gt`, `gtm` y `git`.
+- `norma doctor`: diagnostica Python, `.norma/`, migraciones SQLite en solo lectura, `git` y pilares del ecosistema.
+- `norma update`: comprueba o ejecuta `git pull --ff-only`, sincroniza reglas obligatorias en agentes locales e instala/actualiza pilares (`--check`, `--no-pull`, `--no-integrations`, `--install-missing`, `--sync-ecosystem`, `--tools-dir`).
+- `norma integrar`: instala o actualiza la regla de uso obligatorio de NORMA en los agentes locales detectados (`--check`, `--home`).
 - `norma --modo vibecoding cambios`: analiza cambios con git y emite el esquema v1.
 - `norma --modo vibecoding estado`: reporta el estado del repositorio.
 - `norma --modo vibecoding contexto`: genera contexto resumido del proyecto.
@@ -79,6 +95,19 @@ python -m norma.mcp.server
 ```
 
 Herramientas disponibles: `cambios`, `contexto`, `verificar`, `auditar_documentacion`, `auditar_seguridad`, `diagnostico`, `pruebas`, `generar_documento`, `estado`, `preparar_entrega`, `documentar`, `comparar`, `personalizar`, `licencia`, `estructura`, `tokens`, `adoptar` (17 en total; `renombrar` es exclusivo de CLI).
+
+## Integracion obligatoria en agentes locales
+
+`norma update` y `norma integrar` instalan de forma no destructiva e idempotente
+un skill/plugin `norma` en los agentes locales detectados (OpenCode,
+Antigravity, Codex, Claude Code, Cursor y DeepSeek Harness). Solo se escriben
+archivos propios bajo `skills/norma`, `plugins/norma` y `rules/norma.mdc`; nunca
+se sobrescriben `AGENTS.md`, `CLAUDE.md` ni configuraciones principales.
+
+La regla instalada obliga a ejecutar `norma contexto` antes de intervenir y
+`norma verificar`/`norma auditar documentacion`/`norma auditar seguridad` antes
+de entregar, y a delegar en `gt` (tokens) y `gtm` (Git/GitHub) cuando esten
+disponibles.
 
 ## Seguridad
 

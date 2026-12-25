@@ -241,6 +241,68 @@ def rollback_migrations(conn: sqlite3.Connection, scope: str, target_version: in
     return manager.rollback(migrations, target_version)
 
 
+def get_migration_status_readonly(db_path, scope: str = "project") -> dict:
+    """Lee el estado de migraciones sin crear ni modificar la base de datos."""
+    from pathlib import Path
+
+    ruta = Path(db_path)
+    migrations_map = {
+        "global": GLOBAL_MIGRATIONS,
+        "project": PROJECT_MIGRATIONS,
+        "catalog": CATALOG_MIGRATIONS,
+    }
+    migrations = migrations_map.get(scope, [])
+    latest = max((m.version for m in migrations), default=0)
+    try:
+        existe = ruta.is_file()
+    except OSError:
+        existe = False
+    info = {
+        "scope": scope,
+        "db": str(ruta),
+        "exists": existe,
+        "current_version": 0,
+        "latest_version": latest,
+        "pending": latest,
+        "up_to_date": False,
+        "error": None,
+    }
+    if not existe:
+        return info
+
+    conexion = None
+    try:
+        # Con immutable=1 SQLite no crea ficheros -shm/-wal al solo inspeccionar.
+        # Si hay un WAL con cambios pendientes, se usa mode=ro normal para no
+        # ignorar transacciones confirmadas.
+        wal = ruta.with_name(ruta.name + "-wal")
+        try:
+            hay_wal = wal.is_file() and wal.stat().st_size > 0
+        except OSError:
+            hay_wal = False
+        base_uri = ruta.resolve().as_uri()
+        uri = f"{base_uri}?mode=ro" if hay_wal else f"{base_uri}?mode=ro&immutable=1"
+        conexion = sqlite3.connect(uri, uri=True)
+        tabla = conexion.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'"
+        ).fetchone()
+        if tabla:
+            fila = conexion.execute(
+                "SELECT version FROM schema_version WHERE scope = ?", (scope,)
+            ).fetchone()
+            if fila:
+                info["current_version"] = int(fila[0])
+    except sqlite3.Error as exc:
+        info["error"] = str(exc)
+    finally:
+        if conexion is not None:
+            conexion.close()
+
+    info["pending"] = max(0, latest - info["current_version"])
+    info["up_to_date"] = info["error"] is None and info["pending"] == 0
+    return info
+
+
 def get_migration_status(conn: sqlite3.Connection, scope: str) -> dict:
     """Obtiene el estado actual de las migraciones."""
     manager = MigrationManager(conn, scope)

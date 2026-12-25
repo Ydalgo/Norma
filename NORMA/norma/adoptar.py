@@ -165,15 +165,12 @@ def adoptar(repo: str = ".", dry_run: bool = False, force: bool = False) -> dict
         for n, item in enumerate(pendientes)
     ]
 
-    evidencia = json.dumps(
-        {
-            "modo": "dry-run" if dry_run else "aplicar",
-            "plan": plan,
-            "documentacion": {"antes": antes_doc["resumen"], "despues": despues_doc["resumen"]},
-            "seguridad": {"antes": antes_sec["resumen"], "despues": despues_sec["resumen"]},
-        },
-        ensure_ascii=False,
-    )
+    evidencia = {
+        "modo": "dry-run" if dry_run else "aplicar",
+        "plan": plan,
+        "documentacion": {"antes": antes_doc["resumen"], "despues": despues_doc["resumen"]},
+        "seguridad": {"antes": antes_sec["resumen"], "despues": despues_sec["resumen"]},
+    }
 
     return build_result(
         tipo=TIPO,

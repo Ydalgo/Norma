@@ -83,7 +83,10 @@ class TestDuplicacion(CasoTmp):
             capture_output=True, text=True, check=False,
             cwd=str(_RAIZ_NORMA))
         self.assertEqual(salida.returncode, 1, salida.stdout + salida.stderr)
-        self.assertIn('"tipo": "codigo"', salida.stdout)
+        datos = json.loads(salida.stdout)
+        self.assertEqual(datos["tipo"], "codigo")
+        self.assertEqual(datos["schema"], "norma/v1")
+        self.assertFalse(datos["ok"])
 
 
 class TestAfirmaciones(CasoTmp):
