@@ -99,6 +99,44 @@ class TestActualizadorNormativo(unittest.TestCase):
             self.assertEqual(res["resumen"]["advertencias"], 5)
             self.assertTrue(all(i["identificador"] == "REG-001" for i in res["incidencias"]))
 
+    def test_ignora_ruido_html_cosmetico_y_detecta_cambio_texto(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = self._db_tmp(tmp)
+            t0 = datetime(2026, 12, 25, 10, 0, 0, tzinfo=timezone.utc)
+            html_actual = {
+                "data": (
+                    b"<!doctype html><html><head><script>var t=1;</script></head>"
+                    b"<body><!-- v1 --><p>Articulo 1. Texto legal.</p></body></html>"
+                )
+            }
+
+            def fetcher(_url: str, _timeout: int) -> bytes:
+                return html_actual["data"]
+
+            r1 = comprobar_normativa(db, ahora=t0, fetcher=fetcher)
+            self.assertEqual(r1["estado"], "ok")
+
+            # Cambio puramente cosmetico: comentario, script y espacios
+            html_actual["data"] = (
+                b"<!doctype html><html><head><script>var t=999;</script></head>"
+                b"<body><!-- timestamp 2026-12-26 -->   <p>Articulo 1.   Texto legal.</p>\n</body></html>"
+            )
+            r2 = comprobar_normativa(
+                db, ahora=t0 + timedelta(hours=25), fetcher=fetcher
+            )
+            self.assertEqual(r2["estado"], "ok")
+            self.assertEqual(r2["resumen"]["advertencias"], 0)
+
+            # Cambio real de texto legal: si avisa REG-002
+            html_actual["data"] = (
+                b"<!doctype html><html><body><p>Articulo 1. Texto legal modificado.</p></body></html>"
+            )
+            r3 = comprobar_normativa(
+                db, ahora=t0 + timedelta(hours=50), fetcher=fetcher
+            )
+            self.assertEqual(r3["estado"], "incidencias")
+            self.assertTrue(all(i["identificador"] == "REG-002" for i in r3["incidencias"]))
+
 
 if __name__ == "__main__":
     unittest.main()

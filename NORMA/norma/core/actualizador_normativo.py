@@ -18,6 +18,8 @@ Principios (ADR-0003 §2.3):
 from __future__ import annotations
 
 import hashlib
+import html
+import re
 import sqlite3
 import urllib.error
 import urllib.request
@@ -120,6 +122,38 @@ def ensure_normative_tables(conn: sqlite3.Connection) -> None:
             (fid, nombre, url, jur, notas),
         )
     conn.commit()
+
+
+_RE_HTML_NOISE = re.compile(
+    r"<!--.*?-->|<(script|style|noscript)\b[^>]*>.*?</\1>",
+    re.IGNORECASE | re.DOTALL,
+)
+_RE_HTML_TAG = re.compile(r"<[^>]+>")
+_RE_WS = re.compile(r"\s+")
+
+
+def normalizar_contenido_normativo(payload: bytes) -> bytes:
+    """Normaliza HTML/texto eliminando scripts, estilos, comentarios y espacios extra.
+
+    Reduce falsos positivos de cambio (`REG-002`) por ruido cosmetico en webs
+    oficiales (BOE, EUR-Lex). Si el contenido parece XML/binario no HTML,
+    conserva los bytes tal cual.
+    """
+    try:
+        texto = payload.decode("utf-8")
+    except UnicodeDecodeError:
+        try:
+            texto = payload.decode("latin-1")
+        except UnicodeDecodeError:
+            return payload
+    bajo = texto[:2000].lower()
+    if "<html" not in bajo and "<body" not in bajo and "<!doctype html" not in bajo:
+        return payload
+    limpio = _RE_HTML_NOISE.sub(" ", texto)
+    limpio = _RE_HTML_TAG.sub(" ", limpio)
+    limpio = html.unescape(limpio)
+    limpio = _RE_WS.sub(" ", limpio).strip()
+    return limpio.encode("utf-8")
 
 
 def _fetcher_stdlib(url: str, timeout: int = 15) -> bytes:
@@ -388,7 +422,7 @@ def comprobar_normativa(
             consultadas += 1
             try:
                 payload = obtener(row["url"], timeout)
-                digest = hashlib.sha256(payload).hexdigest()
+                digest = hashlib.sha256(normalizar_contenido_normativo(payload)).hexdigest()
             except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
                 msg_err = str(exc)[:180]
                 conn.execute(

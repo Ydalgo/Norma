@@ -6,7 +6,7 @@ Estandar universal y propio de ingenieria de software para iniciar proyectos, un
 
 [![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
 [![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
-![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
+![Estado](https://img.shields.io/badge/estado-Fase%204.1%20en%20curso-green)
 [![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
 
 ## Que es
@@ -38,21 +38,37 @@ El principio de diseno es claro: **los tokens se usan para razonar, no para ejec
 - `CONTRIBUTING.md`: flujo de contribucion y firma DCO.
 - `DCO`: certificacion de origen de las contribuciones.
 
-## Inicio rapido
+## Inicio rapido (instalacion en 1 paso)
+
+NORMA **no tiene dependencias externas en tiempo de ejecucion** (solo biblioteca estandar de Python `>= 3.9`).
+
+- **Windows (PowerShell):**
+  ```powershell
+  .\instalar.ps1
+  ```
+- **Linux / macOS:**
+  ```bash
+  bash instalar.sh
+  ```
+
+Ambos scripts comprueban Python `>= 3.9`, instalan `NORMA` en modo global no-editable (recomendado para evitar bloqueos en sandboxes), ejecutan `norma integrar --save-root` y validan el entorno con `norma doctor`.
+
+### Instalacion manual
 
 ```bash
-cd NORMA
-python -m pip install -e .
+python -m pip install ./NORMA --no-build-isolation --no-deps
+python -m norma integrar --save-root --repo .
 
 # Analizar el proyecto
 norma --modo vibecoding contexto
 norma --modo vibecoding cambios
 norma --modo vibecoding verificar
 
-# Auditorias y entrega
+# Auditorias, entrega y seguimiento normativo (cada 24 h)
 norma --modo vibecoding auditar documentacion
 norma --modo vibecoding auditar seguridad
 norma --modo vibecoding preparar entrega
+norma --modo vibecoding normativa comprobar
 ```
 
 Tambien se puede ejecutar sin instalar, desde la carpeta `NORMA/`:
@@ -221,5 +237,5 @@ invitarme a un café:
 
 [![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
 [![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
-![Estado](https://img.shields.io/badge/estado-Fase%202.1%20en%20curso-yellow)
+![Estado](https://img.shields.io/badge/estado-Fase%204.1%20en%20curso-green)
 [![Volver arriba](https://img.shields.io/badge/%E2%AC%86%EF%B8%8F%20Volver%20arriba-Inicio-555555)](#norma)
