@@ -59,6 +59,13 @@ from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
 from .tokens import medir_tokens
 from .verificar import verificar
+from .core.actualizador_normativo import (
+    agregar_fuente,
+    comprobar_normativa,
+    establecer_activa,
+    listar_fuentes,
+    marcar_adaptada,
+)
 from .reporting.roadmap_sync import sync_all, check_sync
 
 MODOS = ("vibecoding", "governance")
@@ -801,6 +808,29 @@ def main(argv=None):
     _add_repo(parser_roadmap_sync)
     parser_roadmap_sync.add_argument("--check-only", action="store_true", help="Solo verifica, no modifica")
 
+    parser_normativa = subparsers.add_parser(
+        "normativa", help="Gestiona y comprueba fuentes normativas (TTL 24h) en BD SQLite"
+    )
+    sub_normativa = parser_normativa.add_subparsers(dest="sub")
+    sub_normativa.add_parser("listar", help="Lista las fuentes normativas registradas")
+    parser_norm_check = sub_normativa.add_parser(
+        "comprobar", help="Comprueba cambios en fuentes activas (cada 24h salvo --forzar)"
+    )
+    parser_norm_check.add_argument("--forzar", action="store_true", help="Ignora la ventana de 24h")
+    parser_norm_add = sub_normativa.add_parser("agregar", help="Agrega o reemplaza una fuente normativa")
+    parser_norm_add.add_argument("--id", required=True, dest="fuente_id")
+    parser_norm_add.add_argument("--nombre", required=True)
+    parser_norm_add.add_argument("--url", required=True)
+    parser_norm_add.add_argument("--jurisdiccion", default="EU")
+    parser_norm_add.add_argument("--notas", default="")
+    parser_norm_on = sub_normativa.add_parser("activar", help="Activa una fuente normativa")
+    parser_norm_on.add_argument("--id", required=True, dest="fuente_id")
+    parser_norm_off = sub_normativa.add_parser("desactivar", help="Desactiva una fuente normativa")
+    parser_norm_off.add_argument("--id", required=True, dest="fuente_id")
+    parser_norm_adapt = sub_normativa.add_parser("marcar-adaptada", help="Marca el hash detectado como adaptado")
+    parser_norm_adapt.add_argument("--id", required=True, dest="fuente_id")
+    parser_norm_adapt.add_argument("--hash", default=None, dest="hash_valor")
+
     args = parser.parse_args(raw_argv)
     repo = getattr(args, "repo", ".")
     compact = bool(getattr(args, "compact", False))
@@ -1170,6 +1200,57 @@ def main(argv=None):
                     },
                 )
                 return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+
+    if args.comando == "normativa":
+        sub = getattr(args, "sub", None)
+        if sub == "listar":
+            return _salida(listar_fuentes(), args.modo, None, compact=compact, pretty=pretty)
+        if sub == "comprobar":
+            return _salida(
+                comprobar_normativa(forzar=bool(getattr(args, "forzar", False))),
+                args.modo,
+                None,
+                compact=compact,
+                pretty=pretty,
+            )
+        if sub == "agregar":
+            return _salida(
+                agregar_fuente(
+                    args.fuente_id,
+                    args.nombre,
+                    args.url,
+                    jurisdiccion=args.jurisdiccion,
+                    notas=args.notas,
+                ),
+                args.modo,
+                None,
+                compact=compact,
+                pretty=pretty,
+            )
+        if sub == "activar":
+            return _salida(
+                establecer_activa(args.fuente_id, True),
+                args.modo,
+                None,
+                compact=compact,
+                pretty=pretty,
+            )
+        if sub == "desactivar":
+            return _salida(
+                establecer_activa(args.fuente_id, False),
+                args.modo,
+                None,
+                compact=compact,
+                pretty=pretty,
+            )
+        if sub == "marcar-adaptada":
+            return _salida(
+                marcar_adaptada(args.fuente_id, hash_valor=args.hash_valor),
+                args.modo,
+                None,
+                compact=compact,
+                pretty=pretty,
+            )
 
     parser.print_help()
     return 2

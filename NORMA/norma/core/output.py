@@ -33,6 +33,7 @@ TIPOS_CANONICOS = frozenset(
         "estructura",
         "adopcion",
         "roadmap_sync",
+        "normativa",
         "error",
         "version",
         "doctor",
