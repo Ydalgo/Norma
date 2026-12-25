@@ -22,25 +22,52 @@ el estado real de la base de datos (roadmap_tasks). Falla si hay deriva.
 """
 
 import json
+import sqlite3
 from pathlib import Path
 
 from .analyzers.changes import analyze
 from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
 from .core.output import build_result
-from .reporting.roadmap_sync import check_sync
+from .dependencias import ruta_db_proyecto
+from .reporting.roadmap_sync import AUTO_START, check_sync
 
 TIPO = "verificacion"
 
 
-def _incidencia(identificador: str, referencia: str, detalle: str) -> dict:
+def _incidencia(identificador: str, referencia: str, detalle: str, severidad: str = "error") -> dict:
     return {
         "identificador": identificador,
         "tipo": TIPO,
-        "severidad": "error",
+        "severidad": severidad,
         "referencia": referencia,
         "detalle": detalle,
     }
+
+
+def _roadmap_vivo_sin_tareas_db(repo_root: Path) -> bool:
+    """True si existe un ROADMAP.md manual (sin NORMA:AUTO) y project.db no tiene tareas."""
+    roadmap_path = repo_root / "docs" / "ROADMAP.md"
+    if not roadmap_path.is_file():
+        return False
+    try:
+        contenido = roadmap_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    if AUTO_START in contenido:
+        return False
+    db_path = ruta_db_proyecto(repo_root)
+    if not db_path.is_file():
+        return True
+    try:
+        conn = sqlite3.connect(db_path)
+        try:
+            fila = conn.execute("SELECT COUNT(*) FROM roadmap_tasks").fetchone()
+            return fila is None or int(fila[0]) == 0
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return False
 
 
 def _error(identificador: str, referencia: str, detalle: str) -> dict:
@@ -101,19 +128,48 @@ def verificar(repo: str = ".") -> dict:
     if not ((repo_root / "docs" / "ROADMAP.md").exists() and (repo_root / "CHANGELOG.md").exists()):
         repo_root = root
 
+    roadmap_cfg = config.get("roadmap") if isinstance(config.get("roadmap"), dict) else {}
+    roadmap_solo_lectura = (
+        roadmap_cfg.get("solo_lectura") is True
+        or roadmap_cfg.get("sync_activo") is False
+    )
+
     roadmap_ok, changelog_ok = check_sync(repo_root)
+    advertencias_extra = 0
     if not (roadmap_ok and changelog_ok):
-        incidencias.append(_incidencia(
-            "VER-006", "ROADMAP.md/CHANGELOG.md",
-            f"Deriva roadmap-sync: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
-        ))
+        es_vivo_sin_tareas = (
+            not roadmap_ok
+            and changelog_ok
+            and _roadmap_vivo_sin_tareas_db(repo_root)
+        )
+        if roadmap_solo_lectura or es_vivo_sin_tareas:
+            motivo = (
+                "modo solo-lectura configurado"
+                if roadmap_solo_lectura
+                else "ROADMAP.md manual vivo y project.db sin tareas"
+            )
+            incidencias.append(_incidencia(
+                "VER-006", "ROADMAP.md/CHANGELOG.md",
+                (
+                    f"roadmap-sync en modo aviso ({motivo}): "
+                    f"ROADMAP={'OK' if roadmap_ok else 'MANUAL'}, "
+                    f"CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
+                ),
+                severidad="advertencia",
+            ))
+            advertencias_extra = 1
+        else:
+            incidencias.append(_incidencia(
+                "VER-006", "ROADMAP.md/CHANGELOG.md",
+                f"Deriva roadmap-sync: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
+            ))
 
     resumen_base = analisis["resumen"]
     resumen = {
         "verificados": resumen_base["verificados"] + len(ejecutados),
         "superados": resumen_base["superados"] + superados_extra,
         "fallidos": resumen_base["fallidos"] + fallos_extra,
-        "advertencias": resumen_base["advertencias"],
+        "advertencias": resumen_base["advertencias"] + advertencias_extra,
     }
     if analisis["estado"] == "error" and not ejecutados:
         estado = "error"

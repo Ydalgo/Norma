@@ -38,10 +38,12 @@ from pathlib import Path
 from ..core.config import leer_config
 from ..core.output import build_result
 from ..core.sbom import evaluar_suministro
-from ..core.walker import listar_archivos
+from ..core.walker import esta_excluido, listar_archivos
 
 TIPO = "seguridad"
 _RE_ALLOW_FIXTURE = re.compile(r"norma:\s*allow-fixture\b", re.IGNORECASE)
+_RE_IGNORE_SECRET = re.compile(r"norma:\s*ignore-secret\b", re.IGNORECASE)
+_RE_IGNORE_AI = re.compile(r"norma:\s*ignore-ai-pattern\b", re.IGNORECASE)
 
 _PATRONES_SECRETOS = [
     ("clave de acceso AWS", re.compile(r"AKIA[0-9A-Z]{16}"), True),
@@ -138,10 +140,16 @@ def _declara_pqc(root: Path) -> bool:
 
 def _exclusiones(root: Path) -> list:
     seguridad = _config(root).get("seguridad") or {}
-    excluir = seguridad.get("excluir") if isinstance(seguridad, dict) else None
-    if not isinstance(excluir, list):
+    if not isinstance(seguridad, dict):
         return []
-    return [p for p in excluir if isinstance(p, str)]
+    resultado = []
+    for clave in ("excluir", "ignorar_rutas"):
+        lista = seguridad.get(clave)
+        if isinstance(lista, list):
+            for p in lista:
+                if isinstance(p, str) and p.strip() and p not in resultado:
+                    resultado.append(p)
+    return resultado
 
 
 def _ruta_sbom_config(root: Path):
@@ -153,6 +161,80 @@ def _ruta_sbom_config(root: Path):
 _RE_WORKFLOW = re.compile(r"(^|/)\.github/workflows/[^/]+\.ya?ml$")
 
 
+def _contents_write_acotado(contenido: str) -> bool:
+    """True si el workflow tiene `contents: read` global y `contents: write` en <=1 job."""
+    lineas = contenido.splitlines()
+    top_perm_contents = None
+    en_top_permissions = False
+    en_jobs = False
+    job_actual = None
+    job_indent = None
+    en_job_permissions = False
+    job_perm_indent = None
+    jobs_con_write = set()
+    top_write = False
+
+    for linea in lineas:
+        sin_coment = linea.split("#", 1)[0]
+        if not sin_coment.strip():
+            continue
+        indent = len(sin_coment) - len(sin_coment.lstrip(" "))
+        texto = sin_coment.strip()
+
+        if indent == 0:
+            en_top_permissions = False
+            en_jobs = False
+            job_actual = None
+            en_job_permissions = False
+            if texto.startswith("permissions:"):
+                resto = texto.split(":", 1)[1].strip()
+                if resto == "write-all":
+                    top_write = True
+                elif resto == "read-all":
+                    top_perm_contents = "read"
+                else:
+                    en_top_permissions = True
+            elif texto == "jobs:":
+                en_jobs = True
+            continue
+
+        if en_top_permissions:
+            m = re.match(r"contents:\s*(read|write)\b", texto)
+            if m:
+                top_perm_contents = m.group(1)
+                if m.group(1) == "write":
+                    top_write = True
+            continue
+
+        if en_jobs:
+            if job_indent is None and texto.endswith(":"):
+                job_indent = indent
+            if indent == job_indent and texto.endswith(":"):
+                job_actual = texto[:-1].strip()
+                en_job_permissions = False
+                job_perm_indent = None
+                continue
+            if job_actual is not None:
+                if texto.startswith("permissions:"):
+                    resto = texto.split(":", 1)[1].strip()
+                    if resto == "write-all":
+                        jobs_con_write.add(job_actual)
+                    elif resto == "":
+                        en_job_permissions = True
+                        job_perm_indent = indent
+                    continue
+                if en_job_permissions:
+                    if indent <= job_perm_indent:
+                        en_job_permissions = False
+                    else:
+                        if re.match(r"contents:\s*write\b", texto):
+                            jobs_con_write.add(job_actual)
+
+    if top_write:
+        return False
+    return top_perm_contents == "read" and len(jobs_con_write) <= 1
+
+
 def _problemas_workflow(contenido: str) -> list:
     """Higiene minima de CI: permisos explicitos y acciones fijadas por SHA."""
     problemas = []
@@ -160,7 +242,7 @@ def _problemas_workflow(contenido: str) -> list:
         problemas.append(
             "workflow sin bloque permissions superior: "
             "declarar permisos minimos explicitos")
-    if re.search(r"contents:\s*write\b", contenido):
+    if re.search(r"contents:\s*write\b", contenido) and not _contents_write_acotado(contenido):
         problemas.append(
             "permiso contents: write detectado: aplicar minimo privilegio")
     for coincidencia in re.finditer(r"uses:\s*(\S+)", contenido):
@@ -210,10 +292,17 @@ def _declara_ia_security(root: Path) -> bool:
     return False
 
 
-def _linea_permite_fixture(lineas: list, num_linea: int) -> bool:
-    """True si la linea contiene `# norma: allow-fixture` (o marcador equivalente)."""
-    if 1 <= num_linea <= len(lineas):
-        return bool(_RE_ALLOW_FIXTURE.search(lineas[num_linea - 1]))
+def _linea_permite_fixture(lineas: list, num_linea: int, categoria: str = "general") -> bool:
+    """True si la linea contiene un marcador `norma:` valido para ignorar el hallazgo."""
+    if not (1 <= num_linea <= len(lineas)):
+        return False
+    linea = lineas[num_linea - 1]
+    if _RE_ALLOW_FIXTURE.search(linea):
+        return True
+    if categoria == "secretos" and _RE_IGNORE_SECRET.search(linea):
+        return True
+    if categoria == "ia" and _RE_IGNORE_AI.search(linea):
+        return True
     return False
 
 
@@ -225,7 +314,11 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
     hay_workflows = False
     exclusiones = _exclusiones(root)
 
-    archivos_texto = listar_archivos(root, extensiones=_EXT_TEXTO)
+    archivos_texto = [
+        ruta
+        for ruta in listar_archivos(root, extensiones=_EXT_TEXTO)
+        if not esta_excluido(ruta.relative_to(root).as_posix(), exclusiones)
+    ]
 
     for ruta in archivos_texto:
         rel = ruta.relative_to(root).as_posix()
@@ -236,7 +329,7 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
         for nombre_patron, patron, es_formato in _PATRONES_SECRETOS:
             for coincidencia in patron.finditer(contenido):
                 linea = contenido.count("\n", 0, coincidencia.start()) + 1
-                if _linea_permite_fixture(lineas, linea):
+                if _linea_permite_fixture(lineas, linea, "secretos"):
                     omitidos_por_fixture.append(
                         {"referencia": rel, "linea": linea, "regla": nombre_patron}
                     )
@@ -346,7 +439,7 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
                 continue
             for coincidencia in patron_ia.finditer(contenido):
                 linea = contenido.count("\n", 0, coincidencia.start()) + 1
-                if _linea_permite_fixture(lineas, linea):
+                if _linea_permite_fixture(lineas, linea, "ia"):
                     omitidos_por_fixture.append(
                         {"referencia": rel, "linea": linea, "regla": tipo_ia}
                     )

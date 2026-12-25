@@ -29,7 +29,6 @@ from pathlib import Path
 
 from .sbom_base import (
     CATALOGO,
-    DIR_EXCLUIDOS,
     LOCKS_NO_ANALIZADOS,
     SBOM_NOMBRES,
     SPDX_VERSION,
@@ -39,6 +38,7 @@ from .sbom_base import (
     _sha256,
     _slug,
 )
+from .walker import listar_archivos
 from .sbom_npm import _lock_npm, _parse_package_json
 from .sbom_py import (
     _locks_python_json,
@@ -73,22 +73,10 @@ def ruta_sbom_defecto(raiz: Path, sbom_rel: str | None = None) -> str:
 
 
 def _recorrer(raiz: Path, patrones):
-    for dirpath, dirnames, filenames in os.walk(raiz):
-        base = Path(dirpath)
-        visibles = []
-        for nombre in sorted(dirnames):
-            if nombre in DIR_EXCLUIDOS or nombre.startswith("."):
-                continue
-            rel = (base / nombre).relative_to(raiz).as_posix()
-            if _excluido(rel, patrones):
-                continue
-            visibles.append(nombre)
-        dirnames[:] = visibles
-        for nombre in sorted(filenames):
-            ruta = base / nombre
-            rel = ruta.relative_to(raiz).as_posix()
-            if not _excluido(rel, patrones):
-                yield ruta, rel
+    for ruta in listar_archivos(raiz, excluir=patrones):
+        rel = ruta.relative_to(raiz).as_posix()
+        if not _excluido(rel, patrones):
+            yield ruta, rel
 
 
 
