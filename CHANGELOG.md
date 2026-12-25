@@ -44,6 +44,43 @@ y el proyecto usa versionado semantico.
   salida `norma/v1` (COD-001).
 - Pruebas anti-deriva de version, overrides, rutas y activos web; el test de
   espacio en disco usa un entorno simulado para no depender del disco real.
+- Preferencias de usuario editables en fichero aparte (`preferencias.json`
+  global y de proyecto) y subcomando `norma preferencias` (`mostrar`, `init`,
+  `fijar`, `restablecer`) con idioma `es-ES`, pais `ES`, licencia, autor, año,
+  autoactualizacion, integraciones y puerto preferido.
+- Seleccion dinamica de puertos locales libres (`norma/core/puertos.py` y
+  `norma puerto resolver`).
+- Mejoras tras prueba real en GuarIdA: walker compartido (`core/walker.py`)
+  conectado en `adoptar`, `security`, `documentation` y `duplicacion`
+  respetando `.gitignore`, exclusiones por defecto y `exclude_paths`; salida
+  compacta de `adoptar --dry-run` con `--detallado`; deteccion de `REUSE.toml`;
+  `# norma: allow-fixture` auditado en `omitido_por_fixture`; exclusion de
+  reglas de amenazas IA en `.md` salvo modo estricto; `contexto` ampliado a
+  `configuracion/pyproject.toml` y scripts de verificacion; equivalencias
+  declarativas en `auditar documentacion`.
+- Ficha de idea `docs/IDEAS/YDALGO_TRUST.md` incubada dentro de NORMA y
+  referenciada en `docs/ROADMAP.md`.
+- Unificacion completa de la licencia del repositorio a
+  `EUPL-1.2 OR AGPL-3.0-only` (incluyendo `LICENSES/AGPL-3.0-only.txt`,
+  `REUSE.toml`, `NOTICE`, `pyproject.toml`, `dependencias.py` y cabeceras
+  SPDX) con prueba anti-deriva.
+- Plantillas de integracion de la triada actualizadas para reflejar que `gt` y
+  `gtm` son opcionales e interoperables sin dependencia obligatoria.
+- Temporales WAL de SQLite (`.norma/*.db-shm`, `.norma/*.db-wal`) ignorados en
+  `.gitignore`, `TestFactories` aislado con `DatabaseConfig` temporal y
+  `tar.extractall(..., filter="data")` en `storage/backup.py`.
+
+### Corregido
+
+- Restaurado `NORMA/norma/cli.py` desde `HEAD` y eliminados duplicados
+  corruptos sin rastrear (`tools/actualizador.py`, `norma/CHANGELOG.md`,
+  `norma/README.md`, `norma/docs/ARQUITECTURA.md`).
+- Corregido `normalizar_rel()` en `core/walker.py` para no eliminar el punto
+  inicial de rutas ocultas como `.github/workflows/*.yml`.
+- Registrados `"preferencias"` y `"puerto"` en `TIPOS_CANONICOS` de
+  `core/output.py`.
+- Corregido el calculo de numero de linea en hallazgos IA de
+  `analyzers/security.py`.
 
 <!-- NORMA:CHANGELOG:AUTO:START -->
 ## [0.2.0] - 2026-12-14
