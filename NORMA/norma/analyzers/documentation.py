@@ -111,10 +111,33 @@ def _protegida(linea_baja: str, inicio: int) -> bool:
     return any(pal in linea_baja[:inicio] for pal in _GUARDIA_NORMATIVA)
 
 
-def _ficheros_afirmaciones(root: Path) -> list:
+def _construir_indice_rutas(root: Path, archivos: list) -> set[str]:
+    """Indice previo de ficheros y directorios relativos para evitar stat() repetidos (O3)."""
+    indice: set[str] = {"."}
+    for ruta in archivos:
+        try:
+            rel = ruta.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        indice.add(rel)
+        padre = ruta.parent
+        while padre != root and padre != padre.parent:
+            try:
+                rel_dir = padre.relative_to(root).as_posix()
+            except ValueError:
+                break
+            if rel_dir in indice:
+                break
+            indice.add(rel_dir)
+            padre = padre.parent
+    return indice
+
+
+def _ficheros_afirmaciones(root: Path, archivos_md: list | None = None) -> list:
     """Documentacion sobre el proyecto (no normas, plantillas ni registros)."""
     candidatos = []
-    for ruta in listar_archivos(root, extensiones=".md"):
+    fuente = archivos_md if archivos_md is not None else listar_archivos(root, extensiones=".md")
+    for ruta in fuente:
         rel = ruta.relative_to(root).as_posix()
         if rel == "CHANGELOG.md" or rel.startswith(_EXCLUIR_AFIRMACIONES):
             continue
@@ -124,19 +147,21 @@ def _ficheros_afirmaciones(root: Path) -> list:
     return candidatos
 
 
-def _evidencia_certificado(root: Path) -> bool:
-    for ruta in listar_archivos(root):
+def _evidencia_certificado(root: Path, archivos: list | None = None) -> bool:
+    fuente = archivos if archivos is not None else listar_archivos(root)
+    for ruta in fuente:
         if "certif" in ruta.name.lower():
             return True
     return False
 
 
-def _evidencia_equidad(root: Path) -> bool:
+def _evidencia_equidad(root: Path, archivos: list | None = None) -> bool:
     """Verifica si existe evidencia de evaluación de equidad/fairness.
     
     Busca: model cards con métricas de fairness, datasets con evaluación de sesgo,
     métricas de fairness (DP, EO, EOpp, calibration), informes de bias testing."""
-    for ruta in listar_archivos(root):
+    fuente = archivos if archivos is not None else listar_archivos(root)
+    for ruta in fuente:
         nombre = ruta.name.lower()
         if any(pal in nombre for pal in (
                 "fairness", "equidad", "bias", "sesgo",
@@ -158,7 +183,7 @@ def _evidencia_equidad(root: Path) -> bool:
     return False
 
 
-def _afirmaciones(root: Path):
+def _afirmaciones(root: Path, archivos: list | None = None, archivos_md: list | None = None):
     """(aplica, incidencias): afirmaciones de proyecto sin evidencia.
 
     Solo cuentan afirmaciones presentes (verbos de afirmacion); las
@@ -166,7 +191,7 @@ def _afirmaciones(root: Path):
     («debe usar») no son afirmaciones falsas y se ignoran.
     """
     candidatas = []
-    for ruta in _ficheros_afirmaciones(root):
+    for ruta in _ficheros_afirmaciones(root, archivos_md):
         rel = ruta.relative_to(root).as_posix()
         try:
             lineas = ruta.read_text(
@@ -187,8 +212,8 @@ def _afirmaciones(root: Path):
     if not candidatas:
         return False, []
     pqc_ok = _declara_pqc(root)
-    cert_ok = _evidencia_certificado(root)
-    equ_ok = _evidencia_equidad(root)
+    cert_ok = _evidencia_certificado(root, archivos)
+    equ_ok = _evidencia_equidad(root, archivos)
     incidencias = []
     for tipo, rel, numero, extracto in candidatas:
         if tipo == "postcuantica" and pqc_ok:
@@ -225,14 +250,24 @@ def _enlaces_markdown(ruta: Path):
     return re.findall(r"\]\(([^)#]+)\)", contenido)
 
 
-def _rotos(root: Path):
+def _rotos(root: Path, archivos_md: list | None = None, indice_rutas: set[str] | None = None):
     rotos = []
-    for ruta in listar_archivos(root, extensiones=".md"):
+    fuente_md = archivos_md if archivos_md is not None else listar_archivos(root, extensiones=".md")
+    for ruta in fuente_md:
         for destino in _enlaces_markdown(ruta):
             if destino.startswith(("http://", "https://", "mailto:", "#")):
                 continue
             objetivo = (ruta.parent / destino).resolve()
-            if not objetivo.exists():
+            existe = False
+            if indice_rutas is not None:
+                try:
+                    rel_obj = objetivo.relative_to(root).as_posix()
+                    existe = rel_obj in indice_rutas
+                except ValueError:
+                    existe = False
+            if not existe:
+                existe = objetivo.exists()
+            if not existe:
                 rotos.append(
                     {
                         "identificador": f"DOC-REF-{len(rotos) + 1:03d}",
@@ -274,10 +309,16 @@ def auditar_documentacion(root: str = ".") -> dict:
                     }
                 )
 
-    enlaces_rotos = _rotos(root)
+    archivos = listar_archivos(root)
+    archivos_md = [r for r in archivos if r.suffix.lower() == ".md"]
+    indice_rutas = _construir_indice_rutas(root, archivos)
+
+    enlaces_rotos = _rotos(root, archivos_md=archivos_md, indice_rutas=indice_rutas)
     incidencias.extend(enlaces_rotos)
 
-    aplica_afirmaciones, fallos_afirmaciones = _afirmaciones(root)
+    aplica_afirmaciones, fallos_afirmaciones = _afirmaciones(
+        root, archivos=archivos, archivos_md=archivos_md
+    )
     incidencias.extend(fallos_afirmaciones)
     verificados = len(perfil) + (1 if aplica_afirmaciones else 0)
     superados = existentes + (

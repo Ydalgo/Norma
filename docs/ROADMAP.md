@@ -98,7 +98,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 ### 4.4 Ideas incubadas y calidad técnica
 - **Sello (integridad, procedencia y atestación `sello/v1`):** Fase 1 implementada en `NORMA/norma/core/sello.py`. Pendiente: procedencia de dependencias externas, reproducibilidad de builds, atestaciones JSON vinculando commits/pruebas/auditorías y puerta `trust verify`; ver [IDEAS/SELLO.md](IDEAS/SELLO.md).
 - **Métricas estructurales avanzadas (`ADR-0002`):** acoplamiento, ciclos entre módulos y testabilidad (hoy se miden tamaño, longitud de función, complejidad y duplicación).
-- **Pendientes técnicos menores ([AUDITORIA_COMPLETA.md](AUDITORIA_COMPLETA.md)):** caché de escaneo por ejecución (`O2`) e índice documental previo (`O3`). *(Cerrados: `E10`, `S6`, `S7`, `O4` streaming/agrupación en `diagnostico.py` y recuentos MCP sincronizados a 19).*
+- **Pendientes técnicos menores ([AUDITORIA_COMPLETA.md](AUDITORIA_COMPLETA.md)):** caché de escaneo transversal entre auditores (`O2`). *(Cerrados: `E10`, `S6`, `S7`, `O3` índice documental previo + escaneo único en `documentation.py`, `O4` streaming/agrupación en `diagnostico.py` y recuentos MCP sincronizados a 19).*
 - **Coherencia documental:** sincronizar recuentos MCP (17 vs 18 herramientas entre [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md), `AGENTS.md` y [ADR-0003](DECISIONES/ADR-0003-rediseño-arquitectónico.md)).
 
 ## 5. Documentos relacionados
