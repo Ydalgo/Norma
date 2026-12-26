@@ -7,6 +7,11 @@ modular desde el primer commit en proyectos nuevos y forzar la reducción
 progresiva de deuda técnica en proyectos heredados (*legacy*), sin debilitar
 los controles de seguridad ni de pruebas.
 
+Los umbrales numéricos actúan como **alertas de revisión**, no como objetivo
+de diseño: la prioridad es aplicar los patrones idiomáticos de cohesión y
+separación de responsabilidades de cada lenguaje definidos en `TECNOLOGIAS/`
+y recogidos en [ADR-0005](../docs/DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md).
+
 ## Umbrales por defecto
 
 Configurables por proyecto en `.norma/config.json` bajo la clave `"arquitectura"`:
@@ -88,4 +93,6 @@ python -m norma --modo vibecoding verificar --repo .
 
 - [UNIVERSALES/arquitectura.md](arquitectura.md)
 - [UNIVERSALES/ficheros_grandes.md](ficheros_grandes.md)
+- [ADR-0005-modularidad-idiomatica-por-lenguaje.md](../docs/DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md)
+- [TECNOLOGIAS/python.md](../TECNOLOGIAS/python.md)
 - [CHECKLIST.md](../CHECKLIST.md)

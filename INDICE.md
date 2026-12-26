@@ -9,6 +9,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 ### 2.1. Normas universales
 
 - Arquitectura: [UNIVERSALES/arquitectura.md](UNIVERSALES/arquitectura.md)
+- Arquitectura modular: [UNIVERSALES/arquitectura_modular.md](UNIVERSALES/arquitectura_modular.md)
 - Codigo: [UNIVERSALES/codigo.md](UNIVERSALES/codigo.md)
 - Seguridad: [UNIVERSALES/seguridad.md](UNIVERSALES/seguridad.md)
 - Criptografia postcuantica: [UNIVERSALES/criptografia.md](UNIVERSALES/criptografia.md)
@@ -23,12 +24,22 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - Gobernanza: [UNIVERSALES/gobernanza.md](UNIVERSALES/gobernanza.md)
 - Cumplimiento: [UNIVERSALES/cumplimiento.md](UNIVERSALES/cumplimiento.md)
 
-### 2.2. Normas por tecnologia
+### 2.2. Normas por tecnologia (`NORMA-DEV`)
 
-- Python: [TECNOLOGIAS/python.md](TECNOLOGIAS/python.md)
-- JavaScript: [TECNOLOGIAS/javascript.md](TECNOLOGIAS/javascript.md)
-- TypeScript: [TECNOLOGIAS/typescript.md](TECNOLOGIAS/typescript.md)
-- SQL: [TECNOLOGIAS/sql.md](TECNOLOGIAS/sql.md)
+- Especificación y plantilla `NORMA-DEV`: [TECNOLOGIAS/NORMA_DEV.md](TECNOLOGIAS/NORMA_DEV.md)
+- Python (`DEV-LANG-PY`): [TECNOLOGIAS/python.md](TECNOLOGIAS/python.md)
+- JavaScript (`DEV-LANG-JS`): [TECNOLOGIAS/javascript.md](TECNOLOGIAS/javascript.md)
+- TypeScript (`DEV-LANG-TS`): [TECNOLOGIAS/typescript.md](TECNOLOGIAS/typescript.md)
+- Rust (`DEV-LANG-RS`): [TECNOLOGIAS/rust.md](TECNOLOGIAS/rust.md)
+- C (`DEV-LANG-C`): [TECNOLOGIAS/c.md](TECNOLOGIAS/c.md)
+- C++ (`DEV-LANG-CPP`): [TECNOLOGIAS/cpp.md](TECNOLOGIAS/cpp.md)
+- C# (`DEV-LANG-CS`): [TECNOLOGIAS/csharp.md](TECNOLOGIAS/csharp.md)
+- Java (`DEV-LANG-JAVA`): [TECNOLOGIAS/java.md](TECNOLOGIAS/java.md)
+- Go (`DEV-LANG-GO`): [TECNOLOGIAS/go.md](TECNOLOGIAS/go.md)
+- PHP (`DEV-LANG-PHP`): [TECNOLOGIAS/php.md](TECNOLOGIAS/php.md)
+- SQL (`DEV-LANG-SQL`): [TECNOLOGIAS/sql.md](TECNOLOGIAS/sql.md)
+- HTML (`DEV-LANG-HTML`): [TECNOLOGIAS/html.md](TECNOLOGIAS/html.md)
+- CSS (`DEV-LANG-CSS`): [TECNOLOGIAS/css.md](TECNOLOGIAS/css.md)
 - Docker: [TECNOLOGIAS/docker.md](TECNOLOGIAS/docker.md)
 
 ### 2.3. Procedimientos
