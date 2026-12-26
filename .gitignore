@@ -25,6 +25,7 @@ htmlcov/
 !.env.example
 .norma/config.local.json
 **/.norma/runs.jsonl
+**/.norma/*.db
 **/.norma/*.db-shm
 **/.norma/*.db-wal
 *.pem
