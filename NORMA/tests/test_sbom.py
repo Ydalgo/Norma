@@ -326,6 +326,42 @@ class TestScriptSbom(CasoSbom):
         self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
 
 
+class TestCliSbom(CasoSbom):
+    def test_cli_generar_y_comprobar(self):
+        norma_dir = Path(__file__).resolve().parents[1]
+        _escribir(self.raiz / "requirements.txt", "click==8.0\n")
+        r1 = subprocess.run(
+            [sys.executable, "-m", "norma", "--modo", "vibecoding",
+             "sbom", "comprobar", "--repo", str(self.raiz)],
+            cwd=str(norma_dir), capture_output=True, text=True, check=False)
+        self.assertEqual(r1.returncode, 1, r1.stdout + r1.stderr)
+        r2 = subprocess.run(
+            [sys.executable, "-m", "norma", "--modo", "vibecoding",
+             "sbom", "generar", "--repo", str(self.raiz)],
+            cwd=str(norma_dir), capture_output=True, text=True, check=False)
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertTrue((self.raiz / "sbom.spdx.json").is_file())
+        r3 = subprocess.run(
+            [sys.executable, "-m", "norma", "--modo", "vibecoding",
+             "sbom", "comprobar", "--repo", str(self.raiz)],
+            cwd=str(norma_dir), capture_output=True, text=True, check=False)
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+
+    def test_mensaje_remediacion_usa_norma_sbom(self):
+        _escribir(self.raiz / "requirements.txt", "click==8.0\n")
+        resultado_falta = auditar_seguridad(str(self.raiz))
+        detalles_falta = [i["detalle"] for i in resultado_falta["incidencias"]]
+        self.assertTrue(any("norma sbom generar" in d for d in detalles_falta))
+        self.assertFalse(any("scripts/sbom.py" in d for d in detalles_falta))
+
+        self.generar_escribir()
+        _escribir(self.raiz / "requirements.txt", "click==8.0\nrich==13.0\n")
+        resultado_deriva = auditar_seguridad(str(self.raiz))
+        detalles_deriva = [i["detalle"] for i in resultado_deriva["incidencias"]]
+        self.assertTrue(any("norma sbom generar" in d for d in detalles_deriva))
+        self.assertFalse(any("scripts/sbom.py" in d for d in detalles_deriva))
+
+
 class TestDogfooding(unittest.TestCase):
     def test_el_repo_genera_su_propio_sbom(self):
         raiz = Path(__file__).resolve().parents[2]

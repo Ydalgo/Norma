@@ -23,7 +23,12 @@ from .analyzers.diagnostico import diagnosticar
 from .analyzers.documentation import auditar_documentacion
 from .analyzers.duplicacion import auditar_codigo
 from .analyzers.estado import estado
-from .analyzers.security import auditar_seguridad
+from .analyzers.security import (
+    _exclusiones,
+    _exclusiones_sbom,
+    _ruta_sbom_config,
+    auditar_seguridad,
+)
 from .comparar import comparar
 from .contexto import generar_contexto
 from .core.jobs import (
@@ -47,6 +52,11 @@ from .core.preferencias import (
 )
 from .core.puertos import resolver_puerto_servicio
 from .core.runs import registrar_run
+from .core.sbom import (
+    comparar as comparar_sbom,
+    generar as generar_sbom,
+    ruta_sbom_defecto,
+)
 from .core.sello import generar_sello, verificar_sello
 from .documentar import documentar
 from .ecosistema import diagnosticar_entorno, obtener_version_info
@@ -798,6 +808,26 @@ def main(argv=None):
     parser_sello_verificar.add_argument("--archivo", default=None, help="Ruta del manifiesto JSON a verificar")
     _add_repo(parser_sello_verificar)
 
+    parser_sbom = subparsers.add_parser(
+        "sbom",
+        help="Genera y comprueba el SBOM SPDX 2.3 del proyecto (SEC-SUP-001/002/003)",
+    )
+    sub_sbom = parser_sbom.add_subparsers(dest="accion")
+    parser_sbom_generar = sub_sbom.add_parser(
+        "generar", help="Genera o actualiza el SBOM SPDX 2.3 del proyecto"
+    )
+    parser_sbom_generar.add_argument(
+        "--salida", default=None, help="Ruta del SBOM relativa a la raiz del proyecto"
+    )
+    _add_repo(parser_sbom_generar)
+    parser_sbom_comprobar = sub_sbom.add_parser(
+        "comprobar", help="Compara el SBOM versionado con el generado en memoria"
+    )
+    parser_sbom_comprobar.add_argument(
+        "--salida", default=None, help="Ruta del SBOM relativa a la raiz del proyecto"
+    )
+    _add_repo(parser_sbom_comprobar)
+
     parser_roadmap = subparsers.add_parser(
         "roadmap", help="Sincroniza docs/ROADMAP.md y CHANGELOG.md desde la base de datos"
     )
@@ -1151,6 +1181,97 @@ def main(argv=None):
             parser_sello.print_help()
             return 2
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "sbom":
+        accion = getattr(args, "accion", None)
+        if accion not in ("generar", "comprobar"):
+            parser_sbom.print_help()
+            return 2
+        raiz = Path(repo).resolve()
+        if not raiz.is_dir():
+            resultado = build_result(
+                tipo="seguridad",
+                estado="error",
+                resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+                incidencias=[
+                    {
+                        "identificador": "SEC-SUP-001",
+                        "tipo": "sbom",
+                        "severidad": "error",
+                        "referencia": str(repo),
+                        "detalle": f"--repo no es un directorio: {repo}",
+                    }
+                ],
+                evidencia={"accion": accion, "repo": str(repo)},
+            )
+            return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+        exclusiones_sbom = tuple(_exclusiones_sbom(raiz, _exclusiones(raiz)))
+        sbom_rel = getattr(args, "salida", None) or _ruta_sbom_config(raiz)
+        ruta_rel = ruta_sbom_defecto(raiz, sbom_rel)
+        if accion == "generar":
+            documento = generar_sbom(raiz, exclusiones_sbom, ruta_rel)
+            destino = raiz / ruta_rel
+            try:
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                destino.write_text(
+                    json.dumps(documento, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
+            except OSError as exc:
+                resultado = build_result(
+                    tipo="seguridad",
+                    estado="error",
+                    resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+                    incidencias=[
+                        {
+                            "identificador": "SEC-SUP-001",
+                            "tipo": "sbom",
+                            "severidad": "error",
+                            "referencia": ruta_rel,
+                            "detalle": f"no se pudo escribir {destino}: {exc}",
+                        }
+                    ],
+                    evidencia={"accion": accion, "ruta": ruta_rel},
+                )
+                return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+            paquetes = documento.get("packages") or []
+            dependencias = max(0, len(paquetes) - 1)
+            resultado = build_result(
+                tipo="seguridad",
+                estado="ok",
+                resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
+                incidencias=[],
+                evidencia={
+                    "accion": accion,
+                    "ruta": ruta_rel,
+                    "paquetes": len(paquetes),
+                    "dependencias": dependencias,
+                },
+            )
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+        actualizado, mensajes, ruta_rel = comparar_sbom(raiz, exclusiones_sbom, ruta_rel)
+        resultado = build_result(
+            tipo="seguridad",
+            estado="ok" if actualizado else "incidencias",
+            resumen={
+                "verificados": 1,
+                "superados": 1 if actualizado else 0,
+                "fallidos": 0 if actualizado else 1,
+                "advertencias": 0,
+            },
+            incidencias=[] if actualizado else [
+                {
+                    "identificador": "SEC-SUP-002",
+                    "tipo": "sbom",
+                    "severidad": "error",
+                    "referencia": ruta_rel,
+                    "detalle": msg,
+                }
+                for msg in mensajes
+            ],
+            evidencia={"accion": accion, "ruta": ruta_rel, "actualizado": actualizado},
+        )
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "roadmap":
         sub = getattr(args, "sub", None)

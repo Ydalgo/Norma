@@ -481,7 +481,7 @@ def comparar(raiz, excluir=(), sbom_rel: str | None = None):
     mensajes = ["SBOM desactualizado respecto al proyecto:"]
     mensajes.extend("  " + linea for linea in _resumen_deriva(antes, despues))
     mensajes.append(
-        "Regenerelo con `scripts/sbom.py generar` y revise el diff antes "
+        "Regenerelo con `norma sbom generar` y revise el diff antes "
         "de aceptarlo; la comprobacion nunca lo reescribe.")
     return False, mensajes, ruta_rel
 
@@ -512,7 +512,7 @@ def evaluar_suministro(
         incidencias.append((
             "error", ruta_rel,
             ("falta el SBOM obligatorio (hay manifiestos de ecosistemas "
-            "implementados): generelo con `scripts/sbom.py generar`")))
+            "implementados): generelo con `norma sbom generar`")))
         fallo = True
     if existe_sbom:
         actualizado, mensajes, _ = comparar(raiz_path, excluir, ruta_rel)
