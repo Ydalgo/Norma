@@ -58,6 +58,11 @@ from .core.sbom import (
     ruta_sbom_defecto,
 )
 from .core.sello import generar_sello, verificar_sello
+from .core.versionado import (
+    NIVELES_VALIDOS,
+    aplicar_version,
+    verificar_versionado,
+)
 from .documentar import documentar
 from .ecosistema import diagnosticar_entorno, obtener_version_info
 from .estructura import aplicar_estructura
@@ -374,7 +379,12 @@ _CMD_START_NS: int | None = None
 def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty: bool = False) -> int:
     """Emite el resultado, compacta en vibecoding y registra run y metrica raw."""
     if modo == "vibecoding":
-        resultado = compactar(resultado)
+        resultado = compactar(
+            resultado,
+            deduplicar_ejemplos=True,
+            omitir_incidencias_en_resumen=True,
+            compactar_evidencia=True,
+        )
     if pretty:
         texto = emit(resultado, pretty=True)
     elif compact or modo == "vibecoding":
@@ -489,6 +499,25 @@ def main(argv=None):
         "version", help="Muestra la version y disponibilidad del ecosistema"
     )
     _add_repo(parser_version)
+
+    parser_versionar = subparsers.add_parser(
+        "versionar",
+        help="Incrementa o comprueba la version X.Y.Z (arrastre 0-99 por defecto)",
+    )
+    parser_versionar.add_argument(
+        "nivel",
+        nargs="?",
+        choices=NIVELES_VALIDOS,
+        default="parche",
+        help="nivel a incrementar: parche (commit), menor (cambio grande) o mayor",
+    )
+    parser_versionar.add_argument(
+        "--dry-run", action="store_true", help="calcula la nueva version sin escribir archivos"
+    )
+    parser_versionar.add_argument(
+        "--comprobar", action="store_true", help="solo valida formato X.Y.Z y sincronizacion"
+    )
+    _add_repo(parser_versionar)
 
     parser_doctor = subparsers.add_parser(
         "doctor", help="Diagnostica Python, .norma/, migraciones y herramientas"
@@ -876,6 +905,56 @@ def main(argv=None):
     if args.comando == "version":
         resultado = obtener_version_info(repo)
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
+    if args.comando == "versionar":
+        if args.comprobar:
+            ok_v, inc_v, datos_v = verificar_versionado(Path(repo))
+            estado_v = "ok" if ok_v else "incidencias"
+            fallos_v = len(inc_v)
+            resultado = build_result(
+                tipo="version",
+                estado=estado_v,
+                resumen={
+                    "verificados": max(len(datos_v.get("fuentes") or {}), 1),
+                    "superados": max(len(datos_v.get("fuentes") or {}) - fallos_v, 0),
+                    "fallidos": fallos_v,
+                    "advertencias": 0,
+                },
+                incidencias=inc_v,
+                evidencia=datos_v,
+            )
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+        try:
+            cambio = aplicar_version(Path(repo), args.nivel, dry_run=bool(args.dry_run))
+            resultado = build_result(
+                tipo="version",
+                estado="ok",
+                resumen={
+                    "verificados": max(len(cambio["archivos"]), 1),
+                    "superados": max(len(cambio["archivos"]), 1),
+                    "fallidos": 0,
+                    "advertencias": 0,
+                },
+                incidencias=[],
+                evidencia=cambio,
+            )
+        except ValueError as exc:
+            resultado = build_result(
+                tipo="version",
+                estado="error",
+                resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+                incidencias=[
+                    {
+                        "identificador": "VER-010",
+                        "tipo": "verificacion",
+                        "severidad": "error",
+                        "referencia": "versionado",
+                        "detalle": str(exc),
+                    }
+                ],
+                evidencia="versionado",
+            )
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "doctor":
         resultado = diagnosticar_entorno(repo)

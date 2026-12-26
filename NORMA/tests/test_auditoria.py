@@ -290,7 +290,12 @@ class TestModoYContexto(unittest.TestCase):
                 codigo_v = cli_main(["--modo", "vibecoding", "auditar", "seguridad", "--repo", tmp])
             datos_v = json.loads(salida_v.getvalue())
             self.assertEqual(codigo_v, 1)
-            self.assertEqual(len(datos_v["incidencias"]), 20)
+            self.assertEqual(datos_v["incidencias"], [])
+            resumen_v = datos_v["evidencia"]["resumen_compacto"]
+            self.assertEqual(resumen_v["total_incidencias"], 32)
+            self.assertEqual(resumen_v["mostradas"], 0)
+            self.assertNotIn("evidencia_original", datos_v["evidencia"])
+            self.assertEqual(resumen_v["grupos"][0]["archivos_unicos"], 1)
             self.assertEqual(datos_v["resumen"]["fallidos"], 1)
             salida_g = io.StringIO()
             with contextlib.redirect_stdout(salida_g):
@@ -299,6 +304,77 @@ class TestModoYContexto(unittest.TestCase):
             self.assertEqual(codigo_g, 1)
             # 30 secretos + 1 advertencia PQC + 1 advertencia IA security doc = 32
             self.assertEqual(len(datos_g["incidencias"]), 32)
+
+    def test_compactar_vibecoding_deduplica_ejemplos_y_agrupa_lineas(self):
+        incidencias = [
+            {
+                "identificador": f"SEC-AI-{i + 1:03d}",
+                "tipo": "seguridad",
+                "severidad": "error",
+                "referencia": "bench.py" if i < 20 else f"otro_{i}.py",
+                "detalle": f"patron de amenaza IA detectado (prompt_injection): linea {10 + i}",
+            }
+            for i in range(25)
+        ]
+        original = build_result(
+            "seguridad",
+            "incidencias",
+            {"verificados": 8, "superados": 4, "fallidos": 1, "advertencias": 2},
+            incidencias,
+            "informe: auditoria de seguridad",
+        )
+        compactado = compactar(
+            original,
+            deduplicar_ejemplos=True,
+            omitir_incidencias_en_resumen=True,
+        )
+        self.assertEqual(compactado["incidencias"], [])
+        self.assertNotIn("evidencia_original", compactado["evidencia"])
+        grupo = compactado["evidencia"]["resumen_compacto"]["grupos"][0]
+        self.assertEqual(grupo["cantidad"], 25)
+        self.assertEqual(grupo["archivos_unicos"], 6)
+        self.assertEqual(len(grupo["ejemplos"]), 5)
+        self.assertTrue(grupo["ejemplos"][0].startswith("bench.py:10,11,"))
+        self.assertIn("otro_20.py:30", grupo["ejemplos"])
+
+    def test_compactar_evidencia_contexto_y_verificacion(self):
+        ctx = build_result(
+            "contexto",
+            "ok",
+            {"verificados": 40, "superados": 40, "fallidos": 0, "advertencias": 0},
+            [],
+            {
+                "estructura": [f"item_{i}" for i in range(30)],
+                "decisiones": [f"docs/DECISIONES/ADR-{i:03d}.md" for i in range(1, 20)]
+                + ["docs/DECISIONES/README.md"],
+                "git": {"ramo": "main", "cambios": 12, "archivos": [f"f{i}.py" for i in range(12)]},
+            },
+        )
+        ctx_c = compactar(ctx, compactar_evidencia=True)
+        self.assertEqual(ctx_c["evidencia"]["decisiones"]["total"], 20)
+        self.assertEqual(ctx_c["evidencia"]["decisiones"]["indice"], "docs/DECISIONES/README.md")
+        self.assertEqual(len(ctx_c["evidencia"]["decisiones"]["ultimas"]), 3)
+        self.assertEqual(ctx_c["evidencia"]["estructura"]["total"], 30)
+        self.assertEqual(len(ctx_c["evidencia"]["estructura"]["muestra"]), 15)
+        self.assertEqual(ctx_c["evidencia"]["git"]["archivos"]["total"], 12)
+        self.assertEqual(len(ctx_c["evidencia"]["git"]["archivos"]["muestra"]), 10)
+
+        ver = build_result(
+            "verificacion",
+            "incidencias",
+            {"verificados": 14, "superados": 14, "fallidos": 0, "advertencias": 1},
+            [],
+            {
+                "cambios": {
+                    "modificados": [f"m{i}.py" for i in range(14)],
+                    "anadidos": [],
+                    "eliminados": [],
+                }
+            },
+        )
+        ver_c = compactar(ver, compactar_evidencia=True)
+        self.assertEqual(ver_c["evidencia"]["cambios"]["modificados"]["total"], 14)
+        self.assertEqual(len(ver_c["evidencia"]["cambios"]["modificados"]["muestra"]), 8)
 
 
 class TestPerfilesYConfig(unittest.TestCase):

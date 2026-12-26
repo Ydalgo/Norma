@@ -29,6 +29,7 @@ from .analyzers.changes import analyze
 from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
 from .core.output import build_result
+from .core.versionado import verificar_versionado
 from .dependencias import ruta_db_proyecto
 from .reporting.roadmap_sync import AUTO_START, check_sync
 
@@ -171,11 +172,18 @@ def verificar(repo: str = ".") -> dict:
                 f"Deriva roadmap-sync: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
             ))
 
+    version_ok, version_inc, version_datos = verificar_versionado(repo_root)
+    version_verificados = 1 if version_datos.get("fuentes") else 0
+    version_superados = 1 if (version_verificados and version_ok) else 0
+    version_fallidos = len(version_inc)
+    if version_inc:
+        incidencias.extend(version_inc)
+
     resumen_base = analisis["resumen"]
     resumen = {
-        "verificados": resumen_base["verificados"] + len(ejecutados),
-        "superados": resumen_base["superados"] + superados_extra,
-        "fallidos": resumen_base["fallidos"] + fallos_extra,
+        "verificados": resumen_base["verificados"] + len(ejecutados) + version_verificados,
+        "superados": resumen_base["superados"] + superados_extra + version_superados,
+        "fallidos": resumen_base["fallidos"] + fallos_extra + version_fallidos,
         "advertencias": resumen_base["advertencias"] + advertencias_extra,
     }
     if analisis["estado"] == "error" and not ejecutados:
