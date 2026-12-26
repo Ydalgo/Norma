@@ -26,9 +26,10 @@ convenciones consolidadas y sin duplicar lo que ya cubren `UNIVERSALES/` y
 > **Estado de implementación:** las fichas documentales definen el criterio
 > normativo. Los controles automáticos ejecutables actualmente por CLI/MCP se
 > encuentran en `norma auditar arquitectura`, `norma auditar seguridad`,
-> `norma auditar documentacion` y `norma auditar codigo`. La selección
-> automática de fichas `DEV-LANG-*` desde `norma contexto` no está
-> implementada todavía y se declara como evolución planificada.
+> `norma auditar documentacion` y `norma auditar codigo`. Además,
+> `norma contexto` selecciona automáticamente las fichas
+> `TECNOLOGIAS/<lenguaje>.md` correspondientes a las extensiones de archivo
+> detectadas en los cambios de Git.
 
 ## 2. Bases comunitarias de referencia
 

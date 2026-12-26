@@ -150,7 +150,17 @@ def _coincide(ruta: str, claves) -> bool:
 
 
 _REGLAS_NORMAS = [
-    ((".py",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md"]),
+    ((".py",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/python.md"]),
+    ((".ts", ".tsx", ".mts", ".cts"), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/typescript.md"]),
+    ((".js", ".jsx", ".mjs", ".cjs"), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/javascript.md"]),
+    ((".rs",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/rust.md"]),
+    ((".c", ".h"), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/c.md"]),
+    ((".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/cpp.md"]),
+    ((".cs",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/csharp.md"]),
+    ((".java",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/java.md"]),
+    ((".go",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/go.md"]),
+    ((".php",), ["UNIVERSALES/codigo.md", "UNIVERSALES/pruebas.md", "TECNOLOGIAS/php.md"]),
+    ((".sql",), ["UNIVERSALES/datos.md", "TECNOLOGIAS/sql.md"]),
     (
         (
             "criptografia", "criptografico", "cripto", "crypto", "cryptography",
@@ -162,12 +172,11 @@ _REGLAS_NORMAS = [
         ["UNIVERSALES/criptografia.md", "UNIVERSALES/seguridad.md", "UNIVERSALES/identidad_y_acceso.md"],
     ),
     ((".md",), ["UNIVERSALES/documentacion.md"]),
-    (
-        (".github/workflows", "dockerfile"),
-        ["UNIVERSALES/repositorio.md", "UNIVERSALES/cadena_suministro.md"],
-    ),
+    ((".github/workflows",), ["UNIVERSALES/repositorio.md", "UNIVERSALES/cadena_suministro.md"]),
+    (("dockerfile",), ["UNIVERSALES/repositorio.md", "UNIVERSALES/cadena_suministro.md", "TECNOLOGIAS/docker.md"]),
     (("license", "licencia", "copying"), ["UNIVERSALES/licencias.md"]),
-    ((".css", ".html", ".htm"), ["UNIVERSALES/desarrollo_seguro.md"]),
+    ((".html", ".htm"), ["UNIVERSALES/desarrollo_seguro.md", "TECNOLOGIAS/html.md"]),
+    ((".css",), ["UNIVERSALES/desarrollo_seguro.md", "TECNOLOGIAS/css.md"]),
     ((".tf", "terraform"), ["UNIVERSALES/infraestructura_segura.md"]),
 ]
 

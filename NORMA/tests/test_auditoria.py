@@ -754,8 +754,37 @@ class TestTokensRunsYContextoRelevante(unittest.TestCase):
             evidencia = r["evidencia"]
             self.assertIn("UNIVERSALES/criptografia.md", evidencia["normas_relevantes"])
             self.assertIn("UNIVERSALES/identidad_y_acceso.md", evidencia["normas_relevantes"])
+            self.assertIn("TECNOLOGIAS/python.md", evidencia["normas_relevantes"])
             self.assertEqual(evidencia["decisiones"], ["docs/DECISIONES/ADR-0001-x.md"])
             self.assertIn("src/auth_token.py", evidencia["git"]["archivos"])
+
+    def test_contexto_selecciona_fichas_dev_lang(self):
+        from norma.contexto import _normas_relevantes
+
+        casos = {
+            "app/servicio.ts": "TECNOLOGIAS/typescript.md",
+            "web/main.js": "TECNOLOGIAS/javascript.md",
+            "src/lib.rs": "TECNOLOGIAS/rust.md",
+            "src/motor.c": "TECNOLOGIAS/c.md",
+            "src/motor.cpp": "TECNOLOGIAS/cpp.md",
+            "src/App.cs": "TECNOLOGIAS/csharp.md",
+            "src/Main.java": "TECNOLOGIAS/java.md",
+            "cmd/api/main.go": "TECNOLOGIAS/go.md",
+            "src/Controlador.php": "TECNOLOGIAS/php.md",
+            "db/schema.sql": "TECNOLOGIAS/sql.md",
+            "web/index.html": "TECNOLOGIAS/html.md",
+            "web/styles.css": "TECNOLOGIAS/css.md",
+            "Dockerfile": "TECNOLOGIAS/docker.md",
+        }
+        with _repo_tmp() as tmp:
+            root = Path(tmp)
+            for archivo, esperada in casos.items():
+                normas = _normas_relevantes(root, [archivo])
+                self.assertIn(esperada, normas, f"Falta {esperada} para {archivo}")
+            self.assertNotIn(
+                "TECNOLOGIAS/docker.md",
+                _normas_relevantes(root, [".github/workflows/ci.yml"]),
+            )
 
 
 class TestBenchmarkAB(unittest.TestCase):
