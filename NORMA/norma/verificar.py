@@ -29,8 +29,10 @@ from .analyzers.changes import analyze
 from .analyzers.arquitectura import auditar_arquitectura
 from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
+from .core.herramientas_dev import detectar_herramientas_dev
 from .core.output import build_result
 from .core.versionado import verificar_versionado
+from .contexto import _tecnologias
 from .dependencias import ruta_db_proyecto
 from .reporting.roadmap_sync import AUTO_START, check_sync
 
@@ -216,6 +218,7 @@ def verificar(repo: str = ".") -> dict:
             "cambios": cambios_ev,
             "comandos_configurados": isinstance(comandos_cfg, list),
             "comandos": ejecutados,
+            "herramientas_dev": detectar_herramientas_dev(_tecnologias(root)),
             "arquitectura": arq_res.get("evidencia"),
         },
     )

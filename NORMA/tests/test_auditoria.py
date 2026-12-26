@@ -774,6 +774,7 @@ class TestTokensRunsYContextoRelevante(unittest.TestCase):
             "db/schema.sql": "TECNOLOGIAS/sql.md",
             "web/index.html": "TECNOLOGIAS/html.md",
             "web/styles.css": "TECNOLOGIAS/css.md",
+            "scripts/deploy.sh": "TECNOLOGIAS/shell.md",
             "Dockerfile": "TECNOLOGIAS/docker.md",
         }
         with _repo_tmp() as tmp:

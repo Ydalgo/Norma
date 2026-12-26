@@ -68,7 +68,7 @@ No se desarrollan veinte lenguajes en paralelo. El orden de referencia es:
 9. **SQL (`DEV-LANG-SQL`)** — *completado en [sql.md](sql.md)*
 10. **PHP (`DEV-LANG-PHP`)** — *completado en [php.md](php.md)*
 
-Además, **HTML (`DEV-LANG-HTML`)** y **CSS (`DEV-LANG-CSS`)** ya siguen la plantilla `LANG-001`..`LANG-014` en [html.md](html.md) y [css.md](css.md).
+Además, **HTML (`DEV-LANG-HTML`)**, **CSS (`DEV-LANG-CSS`)** y **Shell (`DEV-LANG-SH`)** ya siguen la plantilla `LANG-001`..`LANG-014` en [html.md](html.md), [css.md](css.md) y [shell.md](shell.md).
 
 ## 4. Plantilla canónica de ficha (`LANG-001`..`LANG-014`)
 

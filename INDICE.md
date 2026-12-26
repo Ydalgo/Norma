@@ -40,6 +40,7 @@ Catalogo de normas con carga selectiva. Los agentes consultan este indice y carg
 - SQL (`DEV-LANG-SQL`): [TECNOLOGIAS/sql.md](TECNOLOGIAS/sql.md)
 - HTML (`DEV-LANG-HTML`): [TECNOLOGIAS/html.md](TECNOLOGIAS/html.md)
 - CSS (`DEV-LANG-CSS`): [TECNOLOGIAS/css.md](TECNOLOGIAS/css.md)
+- Shell (`DEV-LANG-SH`): [TECNOLOGIAS/shell.md](TECNOLOGIAS/shell.md)
 - Docker: [TECNOLOGIAS/docker.md](TECNOLOGIAS/docker.md)
 
 ### 2.3. Procedimientos

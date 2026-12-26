@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .core.config import leer_config
 from .core.git import run_git as _ejecutar
+from .core.herramientas_dev import detectar_herramientas_dev
 from .core.output import build_result
 
 TIPO = "contexto"
@@ -177,6 +178,7 @@ _REGLAS_NORMAS = [
     (("license", "licencia", "copying"), ["UNIVERSALES/licencias.md"]),
     ((".html", ".htm"), ["UNIVERSALES/desarrollo_seguro.md", "TECNOLOGIAS/html.md"]),
     ((".css",), ["UNIVERSALES/desarrollo_seguro.md", "TECNOLOGIAS/css.md"]),
+    ((".sh", ".bash"), ["TECNOLOGIAS/shell.md"]),
     ((".tf", "terraform"), ["UNIVERSALES/infraestructura_segura.md"]),
 ]
 
@@ -309,6 +311,7 @@ def generar_contexto(root: str = ".") -> dict:
         evidencia={
             "estructura": estructura,
             "tecnologias": tec,
+            "herramientas_dev": detectar_herramientas_dev(tec),
             "puntos_entrada": entradas,
             "modulos": modulos,
             "comandos": comandos,
