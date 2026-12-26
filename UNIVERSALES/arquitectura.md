@@ -24,3 +24,4 @@ Establecer los principios comunes de arquitectura aplicables a cualquier proyect
 
 - [AGENTS.md](../AGENTS.md)
 - [SIVP.md](../SIVP.md)
+- [UNIVERSALES/arquitectura_modular.md](arquitectura_modular.md)

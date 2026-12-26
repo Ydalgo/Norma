@@ -26,6 +26,7 @@ import sqlite3
 from pathlib import Path
 
 from .analyzers.changes import analyze
+from .analyzers.arquitectura import auditar_arquitectura
 from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
 from .core.output import build_result
@@ -179,12 +180,18 @@ def verificar(repo: str = ".") -> dict:
     if version_inc:
         incidencias.extend(version_inc)
 
+    arq_res = auditar_arquitectura(str(root))
+    arq_inc = arq_res.get("incidencias") or []
+    arq_resumen = arq_res.get("resumen") or {}
+    if arq_inc:
+        incidencias.extend(arq_inc)
+
     resumen_base = analisis["resumen"]
     resumen = {
-        "verificados": resumen_base["verificados"] + len(ejecutados) + version_verificados,
-        "superados": resumen_base["superados"] + superados_extra + version_superados,
-        "fallidos": resumen_base["fallidos"] + fallos_extra + version_fallidos,
-        "advertencias": resumen_base["advertencias"] + advertencias_extra,
+        "verificados": resumen_base["verificados"] + len(ejecutados) + version_verificados + int(arq_resumen.get("verificados", 0)),
+        "superados": resumen_base["superados"] + superados_extra + version_superados + int(arq_resumen.get("superados", 0)),
+        "fallidos": resumen_base["fallidos"] + fallos_extra + version_fallidos + int(arq_resumen.get("fallidos", 0)),
+        "advertencias": resumen_base["advertencias"] + advertencias_extra + int(arq_resumen.get("advertencias", 0)),
     }
     if analisis["estado"] == "error" and not ejecutados:
         estado = "error"
@@ -209,5 +216,6 @@ def verificar(repo: str = ".") -> dict:
             "cambios": cambios_ev,
             "comandos_configurados": isinstance(comandos_cfg, list),
             "comandos": ejecutados,
+            "arquitectura": arq_res.get("evidencia"),
         },
     )

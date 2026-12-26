@@ -18,6 +18,7 @@ TIPOS_CANONICOS = frozenset(
         "documentacion",
         "seguridad",
         "codigo",
+        "arquitectura",
         "diagnostico",
         "pruebas",
         "generacion",

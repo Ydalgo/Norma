@@ -644,10 +644,10 @@ class TestVerificarReal(unittest.TestCase):
         with _repo_tmp() as tmp:
             r = ejecutar_bateria("COMPLETAS", tmp)
             self.assertEqual(r["tipo"], "pruebas")
-            # verificar (0) + documentacion (23 obligatorios, 1 superado, 22 fallidos, 0 afirmaciones)
+            # verificar (0 + 1 arquitectura) + documentacion (23 obligatorios, 1 superado, 22 fallidos, 0 afirmaciones)
             # + seguridad (6 verificados: 4 originales + ia_security + ia_security_doc)
-            # Total: 23 + 6 = 29 verificados, 22 fallidos
-            self.assertEqual(r["resumen"]["verificados"], 29)
+            # Total: 1 + 23 + 6 = 30 verificados, 22 fallidos
+            self.assertEqual(r["resumen"]["verificados"], 30)
             self.assertEqual(r["resumen"]["fallidos"], 22)
             evidencia = r["evidencia"]
             self.assertEqual(
@@ -702,8 +702,8 @@ class TestBateriasPorConfiguracion(unittest.TestCase):
             )
             r = ejecutar_bateria("COMPLETAS", tmp)
             self.assertEqual(r["tipo"], "pruebas")
-            # 29 de los checks (23 doc + 6 seg) + 1 comando + 1 cambio (config.json).
-            self.assertEqual(r["resumen"]["verificados"], 31)
+            # 30 de los checks (1 arq + 23 doc + 6 seg) + 1 comando + 1 cambio (config.json).
+            self.assertEqual(r["resumen"]["verificados"], 32)
             self.assertEqual(r["resumen"]["fallidos"], 22)
             evidencia = r["evidencia"]
             self.assertEqual(len(evidencia["checks"]), 3)

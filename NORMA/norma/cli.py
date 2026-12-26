@@ -18,6 +18,7 @@ from .actualizador import (
 )
 from .dependencias import guardar_repo_origen
 from .adoptar import adoptar
+from .analyzers.arquitectura import auditar_arquitectura, generar_baseline
 from .analyzers.changes import analyze
 from .analyzers.diagnostico import diagnosticar
 from .analyzers.documentation import auditar_documentacion
@@ -656,6 +657,16 @@ def main(argv=None):
     )
     _add_repo(parser_auditar_codigo)
 
+    parser_auditar_arquitectura = sub_auditar.add_parser(
+        "arquitectura", help="Auditar modularidad, trinquete de deuda, ciclos y tests"
+    )
+    parser_auditar_arquitectura.add_argument(
+        "--generar-baseline",
+        action="store_true",
+        help="crea o encoge .norma/baseline_arquitectura.json (nunca permite crecer deuda)",
+    )
+    _add_repo(parser_auditar_arquitectura)
+
     parser_diagnostico = subparsers.add_parser(
         "diagnostico", help="Analizar errores y logs"
     )
@@ -1079,6 +1090,12 @@ def main(argv=None):
             return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
         if args.area == "codigo":
             resultado = auditar_codigo(repo)
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+        if args.area == "arquitectura":
+            if getattr(args, "generar_baseline", False):
+                resultado = generar_baseline(repo)
+            else:
+                resultado = auditar_arquitectura(repo)
             return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "diagnostico":

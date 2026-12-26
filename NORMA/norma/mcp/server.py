@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from ..adoptar import adoptar
+from ..analyzers.arquitectura import auditar_arquitectura
 from ..analyzers.changes import analyze
 from ..analyzers.diagnostico import diagnosticar
 from ..analyzers.documentation import auditar_documentacion
@@ -87,6 +88,15 @@ TOOLS = [
     {
         "name": "auditar_codigo",
         "description": "Audita duplicacion de constantes entre ficheros (fuente unica de verdad).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "default": "."}},
+            "required": ["repo"],
+        },
+    },
+    {
+        "name": "auditar_arquitectura",
+        "description": "Audita modularidad, limites por archivo/funcion, ciclos, duplicacion y trinquete legacy.",
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
@@ -249,6 +259,8 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
         return auditar_seguridad(args.get("repo", "."))
     if name == "auditar_codigo":
         return auditar_codigo(args.get("repo", "."))
+    if name == "auditar_arquitectura":
+        return auditar_arquitectura(args.get("repo", "."))
     if name == "diagnostico":
         return diagnosticar(args.get("log"))
     if name == "pruebas":
