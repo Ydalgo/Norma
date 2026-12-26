@@ -758,65 +758,14 @@ def desinstalar_integraciones(
     check_only: bool = False,
 ) -> list[dict[str, Any]]:
     """Elimina solo los archivos/directorios propios de NORMA en cada agente."""
-    salida: list[dict[str, Any]] = []
-    for spec in _AGENTES:
-        base = _base_agente(spec, home)
-        destino = _destino_instalacion(spec, base)
-        rutas_a_borrar: list[Path] = []
-        if _es_dir_seguro(destino):
-            rutas_a_borrar.append(destino)
-        if spec["formato"] == "cursor-skill-mdc":
-            regla_cursor = base / "rules" / "norma.mdc"
-            if _es_archivo_seguro(regla_cursor):
-                rutas_a_borrar.append(regla_cursor)
-
-        if not rutas_a_borrar:
-            salida.append(
-                {
-                    "agente": spec["agente"],
-                    "formato": spec["formato"],
-                    "destino": str(destino),
-                    "accion": "sin_cambios",
-                    "eliminados": [],
-                }
-            )
-            continue
-
-        if check_only:
-            salida.append(
-                {
-                    "agente": spec["agente"],
-                    "formato": spec["formato"],
-                    "destino": str(destino),
-                    "accion": "pendiente",
-                    "eliminados": [str(r) for r in rutas_a_borrar],
-                }
-            )
-            continue
-
-        eliminados: list[str] = []
-        errores: list[str] = []
-        for ruta in rutas_a_borrar:
-            try:
-                if ruta.is_dir():
-                    shutil.rmtree(ruta)
-                else:
-                    ruta.unlink()
-                eliminados.append(str(ruta))
-            except OSError as exc:
-                errores.append(f"{ruta}: {exc}")
-
-        item: dict[str, Any] = {
-            "agente": spec["agente"],
-            "formato": spec["formato"],
-            "destino": str(destino),
-            "accion": "error" if errores else "eliminado",
-            "eliminados": eliminados,
-        }
-        if errores:
-            item["error"] = "; ".join(errores)
-        salida.append(item)
-    return salida
+    from .actualizador_desinstalar import desinstalar_integraciones_impl
+    return desinstalar_integraciones_impl(
+        _AGENTES,
+        _base_agente,
+        _destino_instalacion,
+        home=home,
+        check_only=check_only,
+    )
 
 
 def ejecutar_desinstalacion(
@@ -831,96 +780,16 @@ def ejecutar_desinstalacion(
     python_bin: Optional[str] = None,
 ) -> dict[str, Any]:
     """Ejecuta `norma uninstall`, preservando datos salvo `--purge`."""
-    simulacion = bool(check_only or dry_run)
-    quitar_paquete = bool(remove_package and not keep_package)
-
-    integraciones = (
-        desinstalar_integraciones(home=home, check_only=simulacion)
-        if remove_integrations
-        else []
+    from .actualizador_desinstalar import ejecutar_desinstalacion_impl
+    return ejecutar_desinstalacion_impl(
+        desinstalar_integraciones,
+        _run_cmd,
+        check_only=check_only,
+        dry_run=dry_run,
+        remove_integrations=remove_integrations,
+        remove_package=remove_package,
+        keep_package=keep_package,
+        purge=purge,
+        home=home,
+        python_bin=python_bin,
     )
-    errores_integraciones = [i["agente"] for i in integraciones if i.get("accion") == "error"]
-
-    cfg_usuario = ruta_config_usuario()
-    puntero = ruta_puntero_repo_origen()
-    puntero_info: dict[str, Any] = {
-        "ruta": str(cfg_usuario),
-        "puntero_heredado": str(puntero),
-        "accion": "sin_cambios",
-    }
-    archivos_cfg = [p for p in (cfg_usuario, puntero) if _es_archivo_seguro(p)]
-    if archivos_cfg:
-        if simulacion:
-            puntero_info["accion"] = "pendiente"
-        else:
-            errores_cfg: list[str] = []
-            for arch in archivos_cfg:
-                try:
-                    arch.unlink()
-                except OSError as exc:
-                    errores_cfg.append(f"{arch}: {exc}")
-            if errores_cfg:
-                puntero_info["accion"] = "error"
-                puntero_info["error"] = "; ".join(errores_cfg)
-            else:
-                puntero_info["accion"] = "eliminado"
-
-    datos_dir = directorio_datos_usuario()
-    datos_legacy = norma_home()
-    datos_info: dict[str, Any] = {
-        "ruta": str(datos_dir),
-        "purge": purge,
-        "accion": "preservado",
-    }
-    carpetas_datos = []
-    for c in (datos_dir, datos_legacy):
-        if _es_dir_seguro(c) and c not in carpetas_datos:
-            carpetas_datos.append(c)
-    if purge and carpetas_datos:
-        if simulacion:
-            datos_info["accion"] = "pendiente"
-        else:
-            errores_datos: list[str] = []
-            for c in carpetas_datos:
-                try:
-                    shutil.rmtree(c)
-                except OSError as exc:
-                    errores_datos.append(f"{c}: {exc}")
-            if errores_datos:
-                datos_info["accion"] = "error"
-                datos_info["error"] = "; ".join(errores_datos)
-            else:
-                datos_info["accion"] = "eliminado"
-
-    paquete_info: dict[str, Any] = {"skipped": not quitar_paquete}
-    if quitar_paquete:
-        if simulacion:
-            paquete_info = {"ok": True, "skipped": False, "accion": "pendiente"}
-        else:
-            py = python_bin or sys.executable
-            rc, out, err = _run_cmd([py, "-m", "pip", "uninstall", "-y", "norma"], timeout_s=120)
-            paquete_info = {
-                "ok": rc == 0,
-                "skipped": False,
-                "accion": "eliminado" if rc == 0 else "error",
-                "output": out or err,
-                "error": err if rc != 0 else None,
-            }
-
-    ok = (
-        not errores_integraciones
-        and puntero_info.get("accion") != "error"
-        and datos_info.get("accion") != "error"
-        and bool(paquete_info.get("ok", True))
-    )
-    return {
-        "ok": ok,
-        "tool": "norma",
-        "version": __version__,
-        "modo": "check" if simulacion else "apply",
-        "dry_run": simulacion,
-        "integraciones": integraciones,
-        "puntero": puntero_info,
-        "datos": datos_info,
-        "paquete": paquete_info,
-    }
