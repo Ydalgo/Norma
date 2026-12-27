@@ -12,7 +12,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .core.ast_multilenguaje import extraer_funciones_multilenguaje
 from .core.config_esquema import evaluar_reglas_locales, fijar_clave_config, validar_config
+from .core.sbom_cve import escanear_cves_pip_audit
 from .core.gobernanza_json import (
     crear_idea,
     descartar_idea,
@@ -28,7 +30,7 @@ from .core.memoria_vibecoding import consultar_memoria, exportar_memoria, regist
 from .core.output import build_result
 from .core.render_md import renderizar_todo
 
-COMANDOS = ("idea", "adr", "excepcion", "memoria", "render", "config")
+COMANDOS = ("idea", "adr", "excepcion", "memoria", "render", "config", "cves", "funciones")
 
 
 def _registrar_parsers_idea_adr(subparsers) -> tuple:
@@ -105,7 +107,11 @@ def registrar_parsers(subparsers, add_repo) -> None:
     padres2, hojas2 = _registrar_parsers_exc_mem(subparsers)
     padres3, hojas3 = _registrar_parsers_config(subparsers)
     p_ren = subparsers.add_parser("render", help="Regenera Markdown desde la fuente JSON de .norma/")
-    for p in (*padres1, *padres2, *padres3, *hojas1, *hojas2, *hojas3, p_ren):
+    p_cves = subparsers.add_parser("cves", help="Escaneo opcional de CVEs con pip-audit (opt-in)")
+    p_cves.add_argument("--timeout", type=int, default=120)
+    p_fun = subparsers.add_parser("funciones", help="Extrae funciones multilenguaje (tree-sitter opcional)")
+    p_fun.add_argument("archivo")
+    for p in (*padres1, *padres2, *padres3, *hojas1, *hojas2, *hojas3, p_ren, p_cves, p_fun):
         add_repo(p)
 
 
@@ -200,6 +206,15 @@ def despachar_gobernanza_json(args, repo: str, compact: bool, pretty: bool, _sal
     try:
         if args.comando == "render":
             resultado = renderizar_todo(root)
+        elif args.comando == "cves":
+            resultado = escanear_cves_pip_audit(timeout_s=int(getattr(args, "timeout", 120)))
+        elif args.comando == "funciones":
+            ruta_f = (root / args.archivo).resolve()
+            if not ruta_f.is_file():
+                resultado = _error("estado", "AST-001", str(args.archivo), "archivo no encontrado")
+            else:
+                ev = extraer_funciones_multilenguaje(ruta_f, ruta_f.read_text(encoding="utf-8", errors="ignore"))
+                resultado = _ok("estado", ev)
         elif args.comando == "config":
             resultado = _ejecutar_config(args, root)
         elif args.comando == "idea":
@@ -208,7 +223,7 @@ def despachar_gobernanza_json(args, repo: str, compact: bool, pretty: bool, _sal
             resultado = _ejecutar_memoria(args, root)
         else:
             resultado = _ejecutar_adr_exc(args, root)
-        if args.comando not in ("render", "memoria", "config") and getattr(args, "accion", None) not in (None, "listar"):
+        if args.comando not in ("render", "memoria", "config", "cves", "funciones") and getattr(args, "accion", None) not in (None, "listar"):
             renderizar_todo(root)
     except KeyError as exc:
         resultado = _error("gobernanza", "GOB-001", str(args.comando), str(exc).strip("'\""))

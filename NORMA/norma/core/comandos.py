@@ -32,6 +32,16 @@ def _leer_stream_acotado(stream, destino: dict, max_bytes: int) -> None:
     destino["truncado"] = truncado
 
 
+def _cerrar_streams(proc) -> None:
+    for stream in (proc.stdout, proc.stderr):
+        if stream is None:
+            continue
+        try:
+            stream.close()
+        except OSError:
+            pass
+
+
 def _ejecutar_acotado(
     cmd,
     root,
@@ -44,19 +54,10 @@ def _ejecutar_acotado(
     out_info = {"texto": "", "truncado": False}
     err_info = {"texto": "", "truncado": False}
     with subprocess.Popen(
-        cmd,
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        shell=False,
-        env=env,
+        cmd, cwd=str(root), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, env=env,
     ) as proc:
-        h_out = threading.Thread(
-            target=_leer_stream_acotado, args=(proc.stdout, out_info, max_bytes), daemon=True
-        )
-        h_err = threading.Thread(
-            target=_leer_stream_acotado, args=(proc.stderr, err_info, max_bytes), daemon=True
-        )
+        h_out = threading.Thread(target=_leer_stream_acotado, args=(proc.stdout, out_info, max_bytes), daemon=True)
+        h_err = threading.Thread(target=_leer_stream_acotado, args=(proc.stderr, err_info, max_bytes), daemon=True)
         h_out.start()
         h_err.start()
         try:
@@ -70,12 +71,7 @@ def _ejecutar_acotado(
         finally:
             h_out.join(timeout=2.0)
             h_err.join(timeout=2.0)
-            for stream in (proc.stdout, proc.stderr):
-                if stream is not None:
-                    try:
-                        stream.close()
-                    except OSError:
-                        pass
+            _cerrar_streams(proc)
     return rc, out_info, err_info
 
 

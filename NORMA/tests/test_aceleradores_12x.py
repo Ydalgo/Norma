@@ -59,6 +59,27 @@ class TestAceleradores12x(unittest.TestCase):
         self.assertEqual(res["evidencia"]["total_vulns"], 1)
         self.assertEqual(res["incidencias"][0]["identificador"], "SEC-CVE-001")
 
+    def test_cli_cves_y_funciones(self):
+        import contextlib
+        import io
+        import tempfile
+        from pathlib import Path
+
+        from norma.cli import main as cli_main
+
+        buf = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "demo.js").write_text("function hola() { return 1; }\n", encoding="utf-8")
+            with patch("norma.core.sbom_cve.shutil.which", return_value=None), patch(
+                "norma.core.ast_multilenguaje.tree_sitter_disponible", return_value=False
+            ), contextlib.redirect_stdout(buf):
+                rc1 = cli_main(["--repo", tmp, "cves"])
+                rc2 = cli_main(["--repo", tmp, "funciones", "demo.js"])
+        self.assertEqual((rc1, rc2), (0, 0))
+        lineas = [json.loads(ln) for ln in buf.getvalue().strip().splitlines()]
+        self.assertFalse(lineas[0]["evidencia"]["disponible"])
+        self.assertEqual([f["nombre"] for f in lineas[1]["evidencia"]["funciones"]], ["hola"])
+
 
 if __name__ == "__main__":
     unittest.main()

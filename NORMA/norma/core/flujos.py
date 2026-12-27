@@ -43,18 +43,19 @@ OPERADORES_CONDICION = (
 
 
 def _archivos_cambiados(resultados: dict[str, dict]) -> list[str]:
-    res = resultados.get("cambios") or {}
-    ev = res.get("evidencia") or {}
+    ev = (resultados.get("cambios") or {}).get("evidencia") or {}
+    if not isinstance(ev, dict):
+        return []
     rutas: list[str] = []
-    if isinstance(ev, dict):
-        for clave in ("archivos", "modificados", "nuevos", "staged"):
-            val = ev.get(clave)
-            if isinstance(val, list):
-                for item in val:
-                    if isinstance(item, str) and item not in rutas:
-                        rutas.append(item)
-                    elif isinstance(item, dict) and item.get("archivo"):
-                        rutas.append(str(item["archivo"]))
+    for clave in ("archivos", "modificados", "nuevos", "staged"):
+        val = ev.get(clave)
+        if not isinstance(val, list):
+            continue
+        for item in val:
+            if isinstance(item, str) and item not in rutas:
+                rutas.append(item)
+            elif isinstance(item, dict) and item.get("archivo"):
+                rutas.append(str(item["archivo"]))
     return rutas
 
 

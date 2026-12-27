@@ -1,14 +1,14 @@
 {
   "schema": "sello/v1",
-  "generado_en": "2026-12-27T20:07:42.912077+00:00",
+  "generado_en": "2026-12-27T20:12:45.898392+00:00",
   "herramienta": {
     "nombre": "norma",
-    "version": "1.2.0"
+    "version": "1.2.1"
   },
   "licencia": "EUPL-1.2 OR AGPL-3.0-only",
   "procedencia": {
     "es_git": true,
-    "commit": "6147f75c2c422b020ae72e71f0d06f5ae220c17a",
+    "commit": "7a23e4d48920212db30e73cb04e3250b3faa7e03",
     "rama": "main",
     "arbol_limpio": false
   },
@@ -19,14 +19,14 @@
     "incidencias": 0
   },
   "atestacion": {
-    "ultimo_run_id": "22de9c11085a4567b944ec16545c03a2",
+    "ultimo_run_id": "2094f59c83544265856a2a48d102e1f0",
     "ultimo_run_tipo": "roadmap_sync",
     "ultimo_run_estado": "ok",
     "sbom_ruta": "sbom.spdx.json",
-    "sbom_sha256": "37c65d93fee5a1591d8ffc942227f46c6844581d9931b04d58ad79ac609e4e6f"
+    "sbom_sha256": "f5dae2c9981636d6f278d73bb026b73d48bdc2bc9bdad46d944fad270adddba1"
   },
   "total_artefactos": 380,
-  "digest_raiz": "e25c7ef364241a9bd707bb295e929e5e3496fa812e55179b84a5e099684b3f4a",
+  "digest_raiz": "8ffc8d1ef72d3a80dd8ca2481549a20849e723289cda4cff69a716937e0f5e4b",
   "artefactos": [
     {
       "ruta": ".editorconfig",
@@ -380,8 +380,8 @@
     },
     {
       "ruta": "NORMA/norma/cli_gobernanza_json.py",
-      "sha256": "66099a771f36498e0971a8e540797305c08cd109acc32407db81182f0960ee5f",
-      "bytes": 10008
+      "sha256": "19147de98b49da5ec445439fb585ef1b738e562c461f5de601ff94e474718500",
+      "bytes": 11027
     },
     {
       "ruta": "NORMA/norma/cli_handlers.py",
@@ -440,8 +440,8 @@
     },
     {
       "ruta": "NORMA/norma/core/comandos.py",
-      "sha256": "3e6cc87bfc20f1537c7d31c23971c7ebe527040653bef816c692ba58b3f03d95",
-      "bytes": 5848
+      "sha256": "3e321561fda54b3a3b2394e161a513943db668e93b1fda4f2fc829b97db57672",
+      "bytes": 5788
     },
     {
       "ruta": "NORMA/norma/core/config.py",
@@ -460,8 +460,8 @@
     },
     {
       "ruta": "NORMA/norma/core/flujos.py",
-      "sha256": "208ab307ebc405b12d5792ff507de18d520d62012007bd11033047f5d32075c2",
-      "bytes": 12810
+      "sha256": "38a73f519b40d8af0b9cc55ae56e5d69851508f6f76dc745ed4474dfc6663f26",
+      "bytes": 12793
     },
     {
       "ruta": "NORMA/norma/core/git.py",
@@ -605,7 +605,7 @@
     },
     {
       "ruta": "NORMA/norma/dependencias.py",
-      "sha256": "c6f70622458034a8dde492510e5bacd774c451fa1c0a6dc9dc92fe2b90e80726",
+      "sha256": "818f572072baa1b33d79672d05e0336fd766f90078dca51ce0a8d097cbecc9c9",
       "bytes": 23701
     },
     {
@@ -1055,7 +1055,7 @@
     },
     {
       "ruta": "NORMA/pyproject.toml",
-      "sha256": "72953c8d17ba1cf57afbd3fedbc4bfa6c45224bb36ee565793ac1095ae616ac3",
+      "sha256": "3ef34355fdeca357557d6b5fafec6fdf9a1491e1704e9212209052792d3febb4",
       "bytes": 1523
     },
     {
@@ -1075,8 +1075,8 @@
     },
     {
       "ruta": "NORMA/tests/test_aceleradores_12x.py",
-      "sha256": "0c2d5aff1554964216949a55ee1a0c50ed5e25c72093b3b2f7e26dd174a07e8b",
-      "bytes": 2737
+      "sha256": "cb033cce78afe262f21229b1672feed63972559ff1cd490a04c65f24b16e60f3",
+      "bytes": 3743
     },
     {
       "ruta": "NORMA/tests/test_actualizador_desinstalar.py",
@@ -1890,7 +1890,7 @@
     },
     {
       "ruta": "sbom.spdx.json",
-      "sha256": "37c65d93fee5a1591d8ffc942227f46c6844581d9931b04d58ad79ac609e4e6f",
+      "sha256": "f5dae2c9981636d6f278d73bb026b73d48bdc2bc9bdad46d944fad270adddba1",
       "bytes": 8535
     },
     {
