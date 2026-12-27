@@ -83,38 +83,6 @@ y el proyecto usa versionado semantico.
 - Corregido el calculo de numero de linea en hallazgos IA de
   `analyzers/security.py`.
 
-<!-- NORMA:CHANGELOG:AUTO:START -->
-## [0.2.0] - 2026-12-14
-
-### Añadido
-- Implementar MSDA EventStore y RuleEngine
-- Implementar MSDA Planificador y ActionExecutor
-- Implementar MSDA GestorRecuperacion y ValidadorConsistencia
-- Implementar Transactional Outbox por BD
-
-### Corregido
-- Verificadores allowlist (VERIFICADORES_AUTORIZADOS)
-- Automatizaciones declarativas (JSONLogic + DAG + versionado)
-- Generador docs/ROADMAP.md desde BD (CLI + MCP)
-- Generador CHANGELOG.md desde tareas COMPLETED
-- Tests roadmap_sync (10 passed, 5 skipped Windows)
-- Auditorías documentación y seguridad OK
-- Corrección sintaxis executor.py (_notificar_proyectos)
-
-## [0.1.0] - 2026-12-14
-
-### Corregido
-- Repositorio público GitHub + DCO
-- Licencia dual EUPL-1.2 / AGPL-3.0 (preset dual-eupl-agpl-only)
-- Primer proyecto real: GitHub Token Manager (GTM)
-- AGENTS.md + INDICE.md + 4 niveles normativos
-- Normas universales, tecnologías, procedimientos, criterios verificación
-- Esquema v1 + 19 acciones CLI + 17 herramientas MCP + API formal + adoptar
-- Sección Reglas restaurada + recuentos sincronizados + tokens en MCP + suite 27 tests CI
-
-<!-- NORMA:CHANGELOG:AUTO:END -->
-
-
 ### Añadido
 
 - SBOM SPDX 2.3 por código y comprobación SEC-SUP en el auditor (SEC-SUP-001/002/003;

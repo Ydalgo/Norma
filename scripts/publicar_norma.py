@@ -4,8 +4,8 @@
 """Pipeline único de entrega local/remota compatible con cualquier proyecto NORMA.
 
 Dos modalidades automáticas:
-- **Proyecto sin paquete/extensión:** `gtm ship` + `norma doc-tecnico generar`.
-- **Proyecto con paquete/extensión Python:** `gtm ship` + `pip install` + `norma doc-tecnico generar`.
+- **Proyecto sin paquete/extensión:** [roadmap sync] + `gtm ship` + `norma doc-tecnico generar`.
+- **Proyecto con paquete/extensión Python:** [roadmap sync] + `gtm ship` + `pip install` + `norma doc-tecnico generar`.
 
 Si un paso falla, se detiene de inmediato y devuelve código distinto de cero.
 """
@@ -39,10 +39,14 @@ def construir_pasos(
     *,
     sin_ship: bool = False,
     sin_paquete: bool = False,
+    sin_sync: bool = False,
     paquete: Path | None = None,
 ) -> tuple[str, list[tuple[str, list[str]]]]:
     """Devuelve `(modalidad, pasos)` del pipeline según el tipo de proyecto."""
     pasos: list[tuple[str, list[str]]] = []
+    if not sin_sync and ((raiz / "docs" / "ROADMAP.md").is_file() or (raiz / "CHANGELOG.md").is_file()):
+        pasos.append(("roadmap_sync", ["norma", "roadmap", "sync", "--repo", str(raiz)]))
+
     if not sin_ship:
         pasos.append(("gtm_ship", ["gtm", "ship", "--all", "-m", mensaje]))
 
@@ -76,6 +80,7 @@ def ejecutar_pipeline(
     dry_run: bool = False,
     sin_ship: bool = False,
     sin_paquete: bool = False,
+    sin_sync: bool = False,
     paquete: Path | None = None,
 ) -> dict:
     """Ejecuta los pasos en secuencia, deteniéndose en el primer fallo."""
@@ -84,6 +89,7 @@ def ejecutar_pipeline(
         mensaje,
         sin_ship=sin_ship,
         sin_paquete=sin_paquete,
+        sin_sync=sin_sync,
         paquete=paquete,
     )
     if dry_run:
@@ -129,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("-m", "--mensaje", default="", help="Mensaje de commit para gtm ship.")
     parser.add_argument("--sin-ship", action="store_true", help="Omite gtm ship.")
+    parser.add_argument("--sin-sync", action="store_true", help="Omite norma roadmap sync previo.")
     parser.add_argument("--sin-paquete", action="store_true", help="Fuerza modalidad base (sin pip install).")
     parser.add_argument("--paquete", default=None, help="Ruta explícita del paquete Python (pyproject.toml).")
     parser.add_argument("--dry-run", action="store_true", help="Muestra los pasos sin ejecutarlos.")
@@ -146,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         dry_run=args.dry_run,
         sin_ship=args.sin_ship,
         sin_paquete=args.sin_paquete,
+        sin_sync=args.sin_sync,
         paquete=paquete,
     )
     print(json.dumps(res, ensure_ascii=False))
