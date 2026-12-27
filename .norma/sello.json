@@ -1,14 +1,14 @@
 {
   "schema": "sello/v1",
-  "generado_en": "2026-12-27T19:15:23.840313+00:00",
+  "generado_en": "2026-12-27T19:19:37.843791+00:00",
   "herramienta": {
     "nombre": "norma",
-    "version": "1.1.0"
+    "version": "1.1.1"
   },
   "licencia": "EUPL-1.2 OR AGPL-3.0-only",
   "procedencia": {
     "es_git": true,
-    "commit": "440f222a8fd6b0536d0475d9ac3e33c7c1e2072d",
+    "commit": "c38659726085b542155cfb3fa8e0c664edcc99fa",
     "rama": "main",
     "arbol_limpio": false
   },
@@ -19,14 +19,14 @@
     "incidencias": 1
   },
   "atestacion": {
-    "ultimo_run_id": "e2dca4fc143044f5ace7e79bd4c542a3",
+    "ultimo_run_id": "ca136cc5354642489c872f0f019c0eeb",
     "ultimo_run_tipo": "roadmap_sync",
     "ultimo_run_estado": "ok",
     "sbom_ruta": "sbom.spdx.json",
-    "sbom_sha256": "661876f7656590d59bdc4f6d2414a89871a9a46a198e32dfe293855a74585852"
+    "sbom_sha256": "4661a365857ae7abf51ed2f5a2cec8cf899e4c0fb0fcacf6729292c7e27a22e1"
   },
-  "total_artefactos": 372,
-  "digest_raiz": "5151c8d7f55321665a943515e56c619731c86b5570b725300e51ba9af61b2e02",
+  "total_artefactos": 373,
+  "digest_raiz": "8ea70a6e746fd1fb2a446c14338f31c4e2955e10ff4f4ccff9fba53c455ead0f",
   "artefactos": [
     {
       "ruta": ".editorconfig",
@@ -65,8 +65,8 @@
     },
     {
       "ruta": ".norma/bitacora_vibecoding.jsonl",
-      "sha256": "6ae6684acef6f7b0f9a11dfbd773352340898a412ee37743f011065aec3da668",
-      "bytes": 1568
+      "sha256": "036af4911e92032f3afeae5c482587200b0be770734ce09e2c5ba7ee526d8db9",
+      "bytes": 2214
     },
     {
       "ruta": ".norma/config.json",
@@ -75,13 +75,13 @@
     },
     {
       "ruta": ".norma/memoria.json",
-      "sha256": "2b0ff78ebdb345d9c10eeb0616b3b8af8082e909c0bdecdb509f73aeab13783b",
-      "bytes": 579
+      "sha256": "39d34786049445a51406b7c06fb481870a76c89e603241a7e2d6060844e44172",
+      "bytes": 710
     },
     {
       "ruta": ".norma/roadmap.json",
-      "sha256": "4c8c98c8d1bad82d827782f9cce50089c5a220a131a44a5b67405900e6b9f3ed",
-      "bytes": 10828
+      "sha256": "d81a37761235a9f4d2b074ae313e7f85213ae470107bfd23301789d38070ba74",
+      "bytes": 10978
     },
     {
       "ruta": "AGENTS.md",
@@ -100,8 +100,8 @@
     },
     {
       "ruta": "CHANGELOG.md",
-      "sha256": "e539b839647e149e87b39d1bba93a0e4e0adb417e9d5f7031f62d95097676b52",
-      "bytes": 32791
+      "sha256": "5e8e64ec569fb142df0f110194de262d32ad7b9fbb79bf7ce1e659a5c87eb16e",
+      "bytes": 33279
     },
     {
       "ruta": "CHECKLIST.md",
@@ -209,6 +209,11 @@
       "bytes": 26446
     },
     {
+      "ruta": "NORMA/esquema/README.md",
+      "sha256": "05c626468ff77789d9deceec75f1839410fd4e6bb8f939b7dce2992b602d95cb",
+      "bytes": 750
+    },
+    {
       "ruta": "NORMA/norma/__init__.py",
       "sha256": "7dde08a2192ad56cf1dbcd3e8f35cd77197b4db41f00c8394a4c2d7ec3b35dec",
       "bytes": 783
@@ -300,8 +305,8 @@
     },
     {
       "ruta": "NORMA/norma/analyzers/infraestructura.py",
-      "sha256": "06fb9ea21be3fa9da1cc85a9802b7ecfa53a330e645c8ac8a17cd79aa56d723b",
-      "bytes": 4566
+      "sha256": "6cfc2f2f245fdc9ba4740198c478f43e8454e2b78f8082e82c34736b485d6aab",
+      "bytes": 4614
     },
     {
       "ruta": "NORMA/norma/analyzers/security.py",
@@ -580,7 +585,7 @@
     },
     {
       "ruta": "NORMA/norma/dependencias.py",
-      "sha256": "aebf3755e96b305f4270d7efd0169ad924af6c2948392cdfd4f4a66921594c6e",
+      "sha256": "c9607434dfc7d0834ecdfd2a63f05911b6a25e7f73cfd80c01b6cf166608c65a",
       "bytes": 23701
     },
     {
@@ -1030,7 +1035,7 @@
     },
     {
       "ruta": "NORMA/pyproject.toml",
-      "sha256": "2a9d3897413ca0069fe2912f5d8b9383aedaac9270a3ca75e9e532174089a58b",
+      "sha256": "be7e57d2932dd390c5195d5f79d44442c010feb24db230f690a7d969b0e2afd6",
       "bytes": 1523
     },
     {
@@ -1210,8 +1215,8 @@
     },
     {
       "ruta": "NORMA/tests/test_f55_aceleradores_infra.py",
-      "sha256": "2feb1177cc4bc78402252dd8b5d4359a479320371d102bca7e60c00d41865802",
-      "bytes": 2635
+      "sha256": "0c84c44e8086adb1dabb330ff592787bd8ddc14f44206194b1c38fc9ab5a13c8",
+      "bytes": 2693
     },
     {
       "ruta": "NORMA/tests/test_flujos_y_detalle.py",
@@ -1810,8 +1815,8 @@
     },
     {
       "ruta": "docs/ROADMAP.md",
-      "sha256": "5183ae837e70f5beb3ef11497383ce50a6f76f07ff6bb8ec515751ee466b8b21",
-      "bytes": 7612
+      "sha256": "5a79de7bc60fc07a20e5f405fdf24cfdddca40f9c646caf3d2d165113b0f5650",
+      "bytes": 6318
     },
     {
       "ruta": "docs/experimento-real-2026-12-11.jsonl",
@@ -1850,7 +1855,7 @@
     },
     {
       "ruta": "sbom.spdx.json",
-      "sha256": "661876f7656590d59bdc4f6d2414a89871a9a46a198e32dfe293855a74585852",
+      "sha256": "4661a365857ae7abf51ed2f5a2cec8cf899e4c0fb0fcacf6729292c7e27a22e1",
       "bytes": 8535
     },
     {

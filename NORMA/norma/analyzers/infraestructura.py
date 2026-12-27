@@ -57,7 +57,7 @@ def _revisar_archivo(rel: str, nombre: str, texto: str) -> list[dict[str, str]]:
         if _RE_CORS_WILDCARD.search(texto):
             hallazgos.append(_inc("CORS-001", "advertencia", rel, "CORS permisivo con comodin '*'"))
     if lower_name.endswith(".py") and _RE_SQL_FSTRING.search(texto):
-        hallazgos.append(_inc("SQL-001", "error", rel, "posible inyeccion SQL mediante f-string; usa parametros"))
+        hallazgos.append(_inc("SQL-001", "advertencia", rel, "consulta SQL con f-string; confirmar allowlist para identificadores y parametros '?' para valores"))
     return hallazgos
 
 

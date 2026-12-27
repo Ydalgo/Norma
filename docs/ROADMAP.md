@@ -48,17 +48,9 @@ Orden de ejecución por impacto, precisión y dependencias técnicas:
 
 - [ ] Actualizar norma adoptar para proyectos ya empezados: crear .norma/roadmap.json, baseline_arquitectura.json, sello.json, sbom.spdx.json, DOCUMENTO_TECNICO_LOCAL.md, memoria JSON, workflow CI, cabeceras SPDX multilenguaje y desacoplar ensure_phases_in_db() de las fases propias de NORMA (ALTA) [phase: F5.4]
 
-### Fase 5.6 - Saneamiento final del repositorio y memoria consolidada
->Limpieza integral dejando solo lo versionado y vigente (retiro/archivo de esquemas 01..09.sql, paquetes v2 sin uso, experimentos y plantillas duplicadas) registrando toda la historia y decisiones en la memoria JSON del proyecto
-
-- [ ] Limpieza integral del repositorio dejando solo lo versionado y vigente (retiro/archivo de NORMA/esquema/01..09.sql, paquetes v2 sin llamadores segun ADR-0006, experimentos historicos y plantillas duplicadas) con constancia completa en la memoria JSON (ALTA) [phase: F5.6]
-- [ ] Auditoria final de cierre 1.x sobre el repositorio saneado (0 fallidos y 0 advertencias evitables en todos los gates + exportacion completa de memoria e historia del proyecto desde JSON) (ALTA) [phase: F5.6]
-
 ## Activos
 
 - [ ] Actualizar norma adoptar para proyectos ya empezados: crear .norma/roadmap.json, baseline_arquitectura.json, sello.json, sbom.spdx.json, DOCUMENTO_TECNICO_LOCAL.md, memoria JSON, workflow CI, cabeceras SPDX multilenguaje y desacoplar ensure_phases_in_db() de las fases propias de NORMA (ALTA) [phase: F5.4]
 - [ ] Reducir progresivamente y por riesgo las advertencias legacy congeladas en .norma/baseline_arquitectura.json (MEDIA) [phase: F5.2]
-- [ ] Limpieza integral del repositorio dejando solo lo versionado y vigente (retiro/archivo de NORMA/esquema/01..09.sql, paquetes v2 sin llamadores segun ADR-0006, experimentos historicos y plantillas duplicadas) con constancia completa en la memoria JSON (ALTA) [phase: F5.6]
-- [ ] Auditoria final de cierre 1.x sobre el repositorio saneado (0 fallidos y 0 advertencias evitables en todos los gates + exportacion completa de memoria e historia del proyecto desde JSON) (ALTA) [phase: F5.6]
 
 <!-- NORMA:AUTO:END -->

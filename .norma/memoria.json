@@ -22,7 +22,12 @@
       "fecha": "2026-12-27",
       "resumen": "Cierre de F5.5 en local",
       "entrada_id": "989a6d4329ea"
+    },
+    {
+      "fecha": "2026-12-27",
+      "resumen": "Cierre integral Fase 5 (1.x)",
+      "entrada_id": "c779d7cbfa1d"
     }
   ],
-  "total_entradas": 3
+  "total_entradas": 4
 }

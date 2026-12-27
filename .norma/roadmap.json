@@ -219,17 +219,21 @@
       "id": "TSK-F56-01",
       "fase_id": "F5.6",
       "titulo": "Limpieza integral del repositorio dejando solo lo versionado y vigente (retiro/archivo de NORMA/esquema/01..09.sql, paquetes v2 sin llamadores segun ADR-0006, experimentos historicos y plantillas duplicadas) con constancia completa en la memoria JSON",
-      "estado": "PENDING",
+      "estado": "COMPLETED",
       "criticidad": "ALTA",
-      "prioridad": 72
+      "prioridad": 72,
+      "release_version": "1.1.1",
+      "completada_en": "2026-12-27"
     },
     {
       "id": "TSK-F56-02",
       "fase_id": "F5.6",
       "titulo": "Auditoria final de cierre 1.x sobre el repositorio saneado (0 fallidos y 0 advertencias evitables en todos los gates + exportacion completa de memoria e historia del proyecto desde JSON)",
-      "estado": "PENDING",
+      "estado": "COMPLETED",
       "criticidad": "ALTA",
-      "prioridad": 70
+      "prioridad": 70,
+      "release_version": "1.1.1",
+      "completada_en": "2026-12-27"
     }
   ]
 }

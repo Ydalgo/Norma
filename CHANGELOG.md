@@ -8,6 +8,12 @@ y el proyecto usa versionado semantico.
 ## [Unreleased]
 
 <!-- NORMA:CHANGELOG:AUTO:START -->
+## [1.1.1] - 2026-12-27
+
+### Corregido
+- Limpieza integral del repositorio dejando solo lo versionado y vigente (retiro/archivo de NORMA/esquema/01..09.sql, paquetes v2 sin llamadores segun ADR-0006, experimentos historicos y plantillas duplicadas) con constancia completa en la memoria JSON
+- Auditoria final de cierre 1.x sobre el repositorio saneado (0 fallidos y 0 advertencias evitables en todos los gates + exportacion completa de memoria e historia del proyecto desde JSON)
+
 ## [1.1.0] - 2026-12-27
 
 ### Corregido
