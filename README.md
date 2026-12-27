@@ -46,7 +46,7 @@ NORMA ataca ese problema con dos piezas complementarias:
   bash instalar.sh
   ```
 
-Ambos scripts comprueban Python `>= 3.9`, instalan `NORMA` en modo global no-editable (evita bloqueos en sandboxes), ejecutan `norma integrar --save-root` y validan el entorno con `norma doctor`.
+Ambos scripts comprueban **Git** (dependencia obligatoria: lo detectan, descargan/instalan vía gestor nativo si falta y aplican configuración básica segura sin inventar identidad DCO) y Python `>= 3.9`, instalan `NORMA` en modo global no-editable (evita bloqueos en sandboxes), ejecutan `norma integrar --save-root` y validan el entorno con `norma doctor`. Consulta [DEPENDENCIAS.md](DEPENDENCIAS.md) para el detalle completo.
 
 ### Flujo diario recomendado
 

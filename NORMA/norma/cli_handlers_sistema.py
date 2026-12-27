@@ -28,6 +28,19 @@ from .cli_formatos import (
     _resultado_integracion,
     _resultado_setup,
 )
+from .core.git_setup import asegurar_git
+
+
+def _manejar_setup(args) -> dict:
+    git_info = asegurar_git(instalar=not args.no_install, configurar=True)
+    info = ejecutar_setup(
+        project_root=Path(args.project_root) if args.project_root else None,
+        install=not args.no_install,
+        update_integrations=not args.no_integrations,
+        home=Path(args.home) if args.home else None,
+    )
+    info["git_setup"] = git_info
+    return _resultado_setup(info)
 
 
 
@@ -92,16 +105,7 @@ def despachar_sistema(args, repo: str, compact: bool, pretty: bool, _salida):
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "setup":
-        home = Path(args.home) if args.home else None
-        root_arg = Path(args.project_root) if args.project_root else None
-        info = ejecutar_setup(
-            project_root=root_arg,
-            install=not args.no_install,
-            update_integrations=not args.no_integrations,
-            home=home,
-        )
-        resultado = _resultado_setup(info)
-        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+        return _salida(_manejar_setup(args), args.modo, None, compact=compact, pretty=pretty)
 
     if args.comando == "update":
         prefs = cargar_preferencias(repo)

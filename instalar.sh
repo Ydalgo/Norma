@@ -13,6 +13,42 @@ if [ ! -d "$NORMA_DIR" ]; then
     exit 1
 fi
 
+echo "[1/4] Comprobando dependencia obligatoria: Git..."
+if ! command -v git >/dev/null 2>&1; then
+    echo "Git no encontrado. Intentando descarga e instalacion automatica..."
+    SUDO=""
+    if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+        SUDO="sudo"
+    fi
+    if command -v apt-get >/dev/null 2>&1; then
+        $SUDO apt-get update && $SUDO apt-get install -y git
+    elif command -v dnf >/dev/null 2>&1; then
+        $SUDO dnf install -y git
+    elif command -v yum >/dev/null 2>&1; then
+        $SUDO yum install -y git
+    elif command -v pacman >/dev/null 2>&1; then
+        $SUDO pacman -S --noconfirm git
+    elif command -v zypper >/dev/null 2>&1; then
+        $SUDO zypper install -y git
+    elif command -v apk >/dev/null 2>&1; then
+        $SUDO apk add --no-cache git
+    elif command -v brew >/dev/null 2>&1; then
+        brew install git
+    else
+        echo "Error: Git es obligatorio y no se detecto gestor automatico. Instalalo desde https://git-scm.com/downloads" >&2
+        exit 1
+    fi
+fi
+
+if ! git config --global --get init.defaultBranch >/dev/null 2>&1; then
+    git config --global init.defaultBranch main || true
+fi
+if ! git config --global --get user.name >/dev/null 2>&1 || ! git config --global --get user.email >/dev/null 2>&1; then
+    echo "Aviso: configura tu identidad Git para commits DCO (-s):" >&2
+    echo '  git config --global user.name "Tu Nombre"' >&2
+    echo '  git config --global user.email "tu@correo"' >&2
+fi
+
 if command -v python3 >/dev/null 2>&1; then
     PY=python3
 elif command -v python >/dev/null 2>&1; then
@@ -27,11 +63,11 @@ fi
     exit 1
 }
 
-echo "[1/3] Instalando NORMA en modo global no-editable..."
+echo "[2/4] Instalando NORMA en modo global no-editable..."
 "$PY" -m pip install "$NORMA_DIR" --no-build-isolation --no-deps --force-reinstall
 
-echo "[2/3] Registrando raiz e integraciones de agentes..."
+echo "[3/4] Registrando raiz e integraciones de agentes..."
 "$PY" -m norma integrar --save-root --repo "$REPO_ROOT"
 
-echo "[3/3] Verificando instalacion con norma doctor..."
+echo "[4/4] Verificando instalacion con norma doctor..."
 "$PY" -m norma --modo vibecoding doctor --repo "$REPO_ROOT"

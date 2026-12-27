@@ -59,8 +59,7 @@ PYTHON_MINIMO_TEXTO: str = f"{PYTHON_MINIMO[0]}.{PYTHON_MINIMO[1]}"
 
 DEPENDENCIAS_PYTHON_OBLIGATORIAS: tuple[str, ...] = ()
 DEPENDENCIAS_PYTHON_BUILD: tuple[str, ...] = ("setuptools>=61",)
-DEPENDENCIAS_EXTERNAS_OBLIGATORIAS: tuple[str, ...] = ()
-
+DEPENDENCIAS_EXTERNAS_OBLIGATORIAS: tuple[str, ...] = ("git",)
 # ---------------------------------------------------------------------------
 # Nombres canonicos de rutas y ficheros dentro de un proyecto NORMA
 # ---------------------------------------------------------------------------
