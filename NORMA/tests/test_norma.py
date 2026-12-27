@@ -204,15 +204,24 @@ class TestLicenciaYEstructura(unittest.TestCase):
 
 
 class TestMCP(unittest.TestCase):
-    def test_tools_list_20(self):
+    def test_tools_list_26(self):
         resp = mcp._handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         nombres = [t["name"] for t in resp["result"]["tools"]]
-        self.assertEqual(len(nombres), 20)
+        self.assertEqual(len(nombres), 26)
         self.assertIn("auditar_codigo", nombres)
         self.assertIn("auditar_arquitectura", nombres)
         self.assertIn("tokens", nombres)
         self.assertIn("adoptar", nombres)
         self.assertIn("roadmap_sync", nombres)
+        for cap in (
+            "norma_inspeccionar",
+            "norma_ejecutar",
+            "norma_auditar",
+            "norma_documentar",
+            "norma_proyecto",
+            "norma_resultados",
+        ):
+            self.assertIn(cap, nombres)
         self.assertNotIn("renombrar", nombres)
 
     def test_tools_call_tokens_invalido(self):

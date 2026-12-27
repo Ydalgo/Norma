@@ -230,14 +230,6 @@ def _archivos(repo: Path, proyecto: str) -> dict:
     }
 
 
-def _leer_config(root: Path) -> dict:
-    return leer_config(root)
-
-
-def _guardar_config(root: Path, datos: dict) -> Path:
-    return guardar_config(root, datos)
-
-
 def _error(identificador: str, referencia: str, detalle: str) -> dict:
     return build_result(
         tipo=TIPO,
@@ -261,7 +253,7 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
     if not root.is_dir():
         return _error("EST-001", str(root), "repositorio no encontrado")
 
-    config = _leer_config(root)
+    config = leer_config(root)
     proyecto = config.get("proyecto") or root.name
 
     archivos = _archivos(root, proyecto)
@@ -283,7 +275,7 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
     config["estructura"].update(
         {"nivel": "basica", "aplicada": date.today().isoformat()}
     )
-    _guardar_config(root, config)
+    guardar_config(root, config)
 
     total = len(archivos) + 1
     return build_result(

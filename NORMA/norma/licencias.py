@@ -252,14 +252,6 @@ de software no conceden derechos de marca.
 """
 
 
-def _leer_config(root: Path) -> dict:
-    return leer_config(root)
-
-
-def _guardar_config(root: Path, datos: dict) -> Path:
-    return guardar_config(root, datos)
-
-
 def _error(identificador: str, referencia: str, detalle: str) -> dict:
     return build_result(
         tipo=TIPO,
@@ -280,7 +272,7 @@ def _error(identificador: str, referencia: str, detalle: str) -> dict:
 
 def listar_presets(repo: str = ".") -> dict:
     root = Path(repo).resolve()
-    config = _leer_config(root) if root.is_dir() else {}
+    config = leer_config(root) if root.is_dir() else {}
     actual = (config.get("licencia") or {}).get("preset", "")
     evidencia = {
         "presets": {k: v["descripcion"] for k, v in PRESETS.items()},
@@ -309,7 +301,7 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
     if not root.is_dir():
         return _error("LIC-002", str(root), "repositorio no encontrado")
 
-    config = _leer_config(root)
+    config = leer_config(root)
     licencia_cfg = config.get("licencia") or {}
     proyecto = config.get("proyecto") or "proyecto"
     autor = licencia_cfg.get("autor") or config.get("autor") or "Autor del proyecto"
@@ -381,7 +373,7 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
     )
     if url:
         config["licencia"]["repositorio_url"] = url
-    _guardar_config(root, config)
+    guardar_config(root, config)
 
     total = len(archivos) + 1
     return build_result(
