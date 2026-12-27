@@ -21,10 +21,16 @@ _NODOS_BLOQUE = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.With, as
 
 def _profundidad_nodo(nodo: ast.AST, actual: int = 0) -> int:
     max_prof = actual
+    orelse_elif = (
+        isinstance(nodo, ast.If)
+        and len(nodo.orelse) == 1
+        and isinstance(nodo.orelse[0], ast.If)
+    )
     for hijo in ast.iter_child_nodes(nodo):
         if isinstance(hijo, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
-        siguiente = actual + 1 if isinstance(hijo, _NODOS_BLOQUE) else actual
+        es_elif = orelse_elif and hijo is nodo.orelse[0]
+        siguiente = actual if es_elif else (actual + 1 if isinstance(hijo, _NODOS_BLOQUE) else actual)
         max_prof = max(max_prof, _profundidad_nodo(hijo, siguiente))
     return max_prof
 

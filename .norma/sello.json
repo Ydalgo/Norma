@@ -1,32 +1,32 @@
 {
   "schema": "sello/v1",
-  "generado_en": "2026-12-27T19:54:59.015884+00:00",
+  "generado_en": "2026-12-27T20:01:29.072689+00:00",
   "herramienta": {
     "nombre": "norma",
-    "version": "1.1.5"
+    "version": "1.1.6"
   },
   "licencia": "EUPL-1.2 OR AGPL-3.0-only",
   "procedencia": {
     "es_git": true,
-    "commit": "f1aafc30d678bf899718a0ddb58b161febc34407",
+    "commit": "14290b0a4aea1b0e06a5309bfd69b8f281e62d79",
     "rama": "main",
     "arbol_limpio": false
   },
   "sbom": {
     "aplica": true,
-    "ok": false,
+    "ok": true,
     "fallo": false,
-    "incidencias": 1
+    "incidencias": 0
   },
   "atestacion": {
-    "ultimo_run_id": "790c894b11fc49a1bca51425ecc0101d",
+    "ultimo_run_id": "a33918263d94472db06038b27cde22ea",
     "ultimo_run_tipo": "roadmap_sync",
     "ultimo_run_estado": "ok",
     "sbom_ruta": "sbom.spdx.json",
-    "sbom_sha256": "d97609e0c7452205688a5cb86bb4e9d6f92c65589ded7ceb82f57ef5e52de2d5"
+    "sbom_sha256": "4967d50f4c25a4e9fcddb2cab9ef322e0066393a3d76787fdc5024f1484239b8"
   },
   "total_artefactos": 377,
-  "digest_raiz": "641f7e2c3e047c2fdefec9594a8eba2658996185b955dc45da60c30939abe1eb",
+  "digest_raiz": "0fb1a5fefc7d1f5f2f2aee011abfcf4f59fd5f11a763dfe7b4762af81b0a1eef",
   "artefactos": [
     {
       "ruta": ".editorconfig",
@@ -270,8 +270,8 @@
     },
     {
       "ruta": "NORMA/norma/analyzers/arquitectura/calidad_estructural.py",
-      "sha256": "121c8ed25b309b8f30d07376935043bcada04ad156e7721ffe83a436d8e94f77",
-      "bytes": 4058
+      "sha256": "a0805c0eb5c237287d113429474a07848f72eab5a1b0d2a44e2e589b32e21c5b",
+      "bytes": 4280
     },
     {
       "ruta": "NORMA/norma/analyzers/arquitectura/config.py",
@@ -550,8 +550,8 @@
     },
     {
       "ruta": "NORMA/norma/core/sbom.py",
-      "sha256": "576e8af26d1abc76caa70790919a788989f72b3d33b2a6a04418f7c3edeb63e7",
-      "bytes": 22202
+      "sha256": "4882d28558ed40044aa9be3059d1baefbb13daf0dac940b777d80abc793ba023",
+      "bytes": 22170
     },
     {
       "ruta": "NORMA/norma/core/sbom_base.py",
@@ -595,7 +595,7 @@
     },
     {
       "ruta": "NORMA/norma/dependencias.py",
-      "sha256": "5534c4333926b78221a482c68373e013b290bf23b6d68c24b66291018a3d1d71",
+      "sha256": "678ab9bdbabc352213c98d8cd5a41eafdea384aae195a24d28cfc060107e440a",
       "bytes": 23701
     },
     {
@@ -1045,7 +1045,7 @@
     },
     {
       "ruta": "NORMA/pyproject.toml",
-      "sha256": "3856ffe8b942434829de0c9e8e72122effc3ed79a2256ee828be6a0dc53365c7",
+      "sha256": "820b9c8f9db07a64f4b3319c2b1deedbd3de643ca1ce24cc3d8abe8a93f158e2",
       "bytes": 1523
     },
     {
@@ -1145,8 +1145,8 @@
     },
     {
       "ruta": "NORMA/tests/test_calidad_estructural.py",
-      "sha256": "1473c2a05e74ecada15703b8508a14c004fa2693e82190b37a7ae492ca2dc98c",
-      "bytes": 1538
+      "sha256": "3b6765e3508483685606c6b867035911c428cd2e092cf4cb91d8c27056650b7d",
+      "bytes": 2040
     },
     {
       "ruta": "NORMA/tests/test_catalog.py",
@@ -1875,7 +1875,7 @@
     },
     {
       "ruta": "sbom.spdx.json",
-      "sha256": "d97609e0c7452205688a5cb86bb4e9d6f92c65589ded7ceb82f57ef5e52de2d5",
+      "sha256": "4967d50f4c25a4e9fcddb2cab9ef322e0066393a3d76787fdc5024f1484239b8",
       "bytes": 8535
     },
     {

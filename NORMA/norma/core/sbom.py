@@ -539,10 +539,8 @@ def evaluar_suministro(
                         fallo = True
                     incidencias.extend(res_vulns["incidencias"])
     sin_resolver = sorted({
-        f"{e['nombre']}"
-        for e in _fusionar(desc)
-        if e["estado"] == "declarada" and not e["pines"]
-        and e["alcance"] in ("runtime", "desarrollo")
+        f"{e['nombre']}" for e in _fusionar(desc)
+        if e["estado"] == "declarada" and not e["pines"] and e["alcance"] == "runtime"
     })
     if sin_resolver and existe_sbom:
         lista = sin_resolver[:10]

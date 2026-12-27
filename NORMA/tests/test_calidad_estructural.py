@@ -32,6 +32,19 @@ class TestCalidadEstructural(unittest.TestCase):
         self.assertEqual(res[0]["funcion"], "f")
         self.assertGreaterEqual(res[0]["profundidad"], 5)
 
+    def test_cadena_elif_no_cuenta_como_anidamiento_profundo(self):
+        cadena = [
+            "def mapear(x):",
+            "    if x == 1: return 'a'",
+            "    elif x == 2: return 'b'",
+            "    elif x == 3: return 'c'",
+            "    elif x == 4: return 'd'",
+            "    elif x == 5: return 'e'",
+            "    elif x == 6: return 'f'",
+            "    return 'z'",
+        ]
+        self.assertEqual(detectar_anidamiento_profundo({"e.py": cadena}, limite=4), [])
+
     def test_detecta_fan_out_alto(self):
         imports = [f"from .m{i} import x{i}" for i in range(14)]
         res = detectar_fan_out_alto({"hub.py": imports, "ok.py": imports[:3]}, limite=12)
