@@ -4,5 +4,19 @@
     "NORMA/.venv/**",
     "NORMA/.pytest_cache/**",
     "NORMA/__pycache__/**"
-  ]
+  ],
+  "arquitectura": {
+    "aceptadas": [
+      {
+        "regla": "ARQ-006",
+        "referencia": "NORMA/norma/domain/__init__.py",
+        "motivo": "Reexportaciones legitimas de la fachada de paquete domain"
+      },
+      {
+        "regla": "ARQ-012",
+        "referencia": "NORMA/norma/storage/backup.py:68",
+        "motivo": "Contrato publico BackupManifest.to_dict()/from_dict()"
+      }
+    ]
+  }
 }

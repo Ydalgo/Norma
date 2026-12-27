@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ..core.git import run_git as _run_git
 from ..core.output import build_result
+from ..core.output_detalle import build_error
 
 TIPO = "estado"
 
@@ -24,21 +25,7 @@ def estado(repo: str = ".") -> dict:
     root = Path(repo).resolve()
     status = _run_git(root, ["status", "--porcelain"])
     if status.returncode != 0:
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen=_resumen(0, fallidos=1),
-            incidencias=[
-                {
-                    "identificador": "GIT-001",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": "git",
-                    "detalle": "no se pudo leer el estado git",
-                }
-            ],
-            evidencia="git status",
-        )
+        return build_error(TIPO, "GIT-001", "git", "no se pudo leer el estado git", evidencia="git status")
 
     rama = "desconocida"
     revision = _run_git(root, ["rev-parse", "--abbrev-ref", "HEAD"])

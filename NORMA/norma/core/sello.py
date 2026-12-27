@@ -39,6 +39,7 @@ from ..dependencias import (
 )
 from .git import run_git
 from .output import build_result
+from .output_detalle import build_error
 from .runs import _leer_runs_jsonl
 from .sbom import evaluar_suministro, ruta_sbom_defecto
 from .walker import listar_archivos
@@ -156,21 +157,7 @@ def generar_sello(
     """Genera un manifiesto `sello/v1` y lo guarda en JSON."""
     root = Path(repo).resolve()
     if not root.is_dir():
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-            incidencias=[
-                {
-                    "identificador": "SEL-001",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": str(root),
-                    "detalle": "repositorio no encontrado",
-                }
-            ],
-            evidencia={"accion": "atestar"},
-        )
+        return build_error(TIPO, "SEL-001", str(root), "repositorio no encontrado", evidencia={"accion": "atestar"})
 
     destino = _resolver_ruta_sello(root, salida)
     artefactos = _inventariar_artefactos(root, ruta_excluir=destino)

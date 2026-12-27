@@ -15,6 +15,7 @@ from pathlib import Path
 
 from ..contexto import _coincide, _nivel_sugerido
 from .output import build_result
+from .output_detalle import build_error
 
 TIPO = "preflight"
 
@@ -210,21 +211,7 @@ def generar_preflight(
     """Emite un contrato previo corto y cerrado (`norma/v1`, tipo `preflight`)."""
     root = Path(repo).resolve()
     if not root.is_dir():
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-            incidencias=[
-                {
-                    "identificador": "PRE-001",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": str(repo),
-                    "detalle": "repositorio no encontrado",
-                }
-            ],
-            evidencia={"reglas": [], "checks": []},
-        )
+        return build_error(TIPO, "PRE-001", str(repo), "repositorio no encontrado", evidencia={"reglas": [], "checks": []})
 
     if _es_trivial(tarea, archivos):
         return build_result(

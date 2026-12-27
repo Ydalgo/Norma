@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .core.git import run_git as _run_git
 from .core.output import build_result
+from .core.output_detalle import build_error
 
 TIPO = "comparacion"
 
@@ -30,38 +31,14 @@ def comparar(repo: str = ".", base: str = "HEAD", head: str = "HEAD") -> dict:
     base_str = str(base or "").strip()
     head_str = str(head or "").strip()
     if not _ref_valida(base_str) or not _ref_valida(head_str):
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen=_resumen(0, fallidos=1),
-            incidencias=[
-                {
-                    "identificador": "GIT-002",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": "git",
-                    "detalle": "referencia git invalida: no puede estar vacia ni empezar por '-'",
-                }
-            ],
+        return build_error(
+            TIPO, "GIT-002", "git",
+            "referencia git invalida: no puede estar vacia ni empezar por '-'",
             evidencia="git diff (referencia rechazada)",
         )
     diff = _run_git(root, ["diff", "--name-status", base_str, head_str, "--"])
     if diff.returncode != 0:
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen=_resumen(0, fallidos=1),
-            incidencias=[
-                {
-                    "identificador": "GIT-001",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": "git",
-                    "detalle": "no se pudo comparar los cambios con git",
-                }
-            ],
-            evidencia=f"git diff {base} {head}",
-        )
+        return build_error(TIPO, "GIT-001", "git", "no se pudo comparar los cambios con git", evidencia=f"git diff {base} {head}")
 
     lineas = [linea for linea in diff.stdout.splitlines() if linea.strip()]
     cambios = []

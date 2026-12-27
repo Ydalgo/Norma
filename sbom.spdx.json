@@ -3,11 +3,11 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "sbom-norma",
-  "documentNamespace": "https://spdx.org/spdxdocs/norma-1.1.3",
+  "documentNamespace": "https://spdx.org/spdxdocs/norma-1.1.4",
   "creationInfo": {
-    "created": "2026-12-27T19:36:12Z",
+    "created": "2026-12-27T19:48:00Z",
     "creators": [
-      "Tool: norma-sbom 1.1.3"
+      "Tool: norma-sbom 1.1.4"
     ]
   },
   "comment": "SBOM generado por norma-sbom. Alcance: dependencias declaradas en manifiestos del arbol (runtime, desarrollo y construccion). Estados: declarada (solo manifiesto), resuelta (version fijada en lockfile), verificada (fichero local analizado con SHA-256). Campo temporal unico: creationInfo.created. Resumen: 10 paquetes (10 declaradas, 0 resueltas, 0 verificadas).",
@@ -24,7 +24,7 @@
       "licenseDeclared": "EUPL-1.2 OR AGPL-3.0-only",
       "licenseConcluded": "EUPL-1.2 OR AGPL-3.0-only",
       "comment": "Paquete raiz del arbol analizado (manifiesto: NORMA/pyproject.toml)",
-      "versionInfo": "1.1.3"
+      "versionInfo": "1.1.4"
     },
     {
       "name": "norma",
@@ -184,7 +184,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "value": "3ceea273507a72fd9e997bb312dd934d5387377a153b8019d0f4b369c93227ad"
+          "value": "fa3bad38f096e18db51b3070617e8320517166ffe3cc58254e448a4f9d78cc96"
         }
       ]
     }
