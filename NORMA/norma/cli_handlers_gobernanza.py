@@ -331,5 +331,21 @@ def despachar_gobernanza(args, repo: str, compact: bool, pretty: bool, _salida):
                 pretty=pretty,
             )
 
-    return None
+    if args.comando == "doc-tecnico":
+        sub = getattr(args, "sub", None)
+        if sub != "generar":
+            return _ayuda_subcomando("doc-tecnico")
+        from .core.doc_tecnico import escribir_doc_tecnico_local
+
+        salida_rel = getattr(args, "salida", "docs/DOCUMENTO_TECNICO_LOCAL.md")
+        ruta_gen = escribir_doc_tecnico_local(repo, destino=salida_rel)
+        resultado = build_result(
+            tipo="documentacion",
+            estado="ok",
+            resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
+            incidencias=[],
+            evidencia={"accion": "doc_tecnico_generar", "archivo": str(ruta_gen)},
+        )
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
     return None

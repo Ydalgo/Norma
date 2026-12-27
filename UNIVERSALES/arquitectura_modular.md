@@ -12,6 +12,12 @@ de diseño: la prioridad es aplicar los patrones idiomáticos de cohesión y
 separación de responsabilidades de cada lenguaje definidos en `TECNOLOGIAS/`
 y recogidos en [ADR-0005](../docs/DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md).
 
+**Control bidireccional (anti-sobre-fragmentación):** tampoco es válido
+dividir código cohesivo en micro-archivos pasamanos sin contrato propio solo
+para cumplir un límite de líneas. Si un módulo nuevo no encapsula una
+responsabilidad, dominio, contrato o borde de E/S identificable, debe
+consolidarse en su módulo cohesivo natural.
+
 ## Umbrales por defecto
 
 Configurables por proyecto en `.norma/config.json` bajo la clave `"arquitectura"`:

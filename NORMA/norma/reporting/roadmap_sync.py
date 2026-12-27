@@ -124,8 +124,24 @@ def load_roadmap_from_db(project_root: Path, conn: Optional[sqlite3.Connection] 
         own_conn = True
 
     try:
-        # Asegurar fases en BD
-        phases = ensure_phases_in_db(conn)
+        # Si existe .norma/roadmap.json, propagar sus altas/bajas a SQLite antes de leer.
+        from norma.core.roadmap_fuente import reconstruir_fases_si_existe_json
+
+        if reconstruir_fases_si_existe_json(project_root, conn) is not None:
+            cursor = conn.execute(
+                "SELECT id, name, display_order, description FROM roadmap_phases ORDER BY display_order"
+            )
+            phases = [
+                PhaseInfo(
+                    id=row["id"],
+                    name=row["name"],
+                    display_order=row["display_order"],
+                    description=row["description"] or "",
+                )
+                for row in cursor.fetchall()
+            ]
+        else:
+            phases = ensure_phases_in_db(conn)
 
         repo = SQLiteTaskRepository(conn)
 
@@ -418,6 +434,17 @@ def sync_changelog_md(project_root: Path, changelog_path: Optional[Path] = None,
     generated = generate_changelog_from_tasks(all_tasks)
 
     if not generated:
+        if not changelog_path.exists():
+            return False
+        current = changelog_path.read_text(encoding="utf-8")
+        pattern = re.compile(
+            r"\n*" + re.escape(CHANGELOG_AUTO_START) + r".*?" + re.escape(CHANGELOG_AUTO_END) + r"\n*",
+            re.DOTALL,
+        )
+        cleaned = pattern.sub("\n\n", current)
+        if cleaned != current:
+            changelog_path.write_text(cleaned, encoding="utf-8")
+            return True
         return False
 
     if changelog_path.exists():
@@ -545,14 +572,22 @@ def check_sync(project_root: Path, conn: Optional[sqlite3.Connection] = None) ->
     if changelog_path.exists():
         current = changelog_path.read_text(encoding="utf-8")
         generated = generate_changelog_from_tasks(all_tasks)
+        start_pos = current.find(CHANGELOG_AUTO_START)
+        end_pos = current.find(CHANGELOG_AUTO_END)
         if generated:
-            marker = "<!-- NORMA:CHANGELOG:AUTO -->"
-            auto_pattern = re.compile(re.escape(marker) + r".*?(?=\n## |\Z)", re.DOTALL)
-            match = auto_pattern.search(current)
-            if match:
-                changelog_ok = match.group(0).startswith(marker + "\n" + generated)
+            expected_block = f"{CHANGELOG_AUTO_START}\n{generated}\n{CHANGELOG_AUTO_END}"
+            if start_pos >= 0 and end_pos >= 0 and end_pos > start_pos:
+                actual_block = current[start_pos : end_pos + len(CHANGELOG_AUTO_END)]
+                changelog_ok = actual_block == expected_block
             else:
-                changelog_ok = False
+                # Compatibilidad con marcador antiguo de bloque único.
+                old_marker = "<!-- NORMA:CHANGELOG:AUTO -->"
+                auto_pattern = re.compile(re.escape(old_marker) + r".*?(?=\n## |\Z)", re.DOTALL)
+                match = auto_pattern.search(current)
+                changelog_ok = bool(match and match.group(0).startswith(old_marker + "\n" + generated))
+        elif start_pos >= 0 or end_pos >= 0:
+            # No hay releases generadas pero queda bloque automático obsoleto.
+            changelog_ok = False
 
     return roadmap_ok, changelog_ok
 

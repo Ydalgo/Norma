@@ -102,7 +102,24 @@ def ejecutar_bateria(bateria: str, repo: str = ".") -> dict:
     root = Path(repo).resolve()
     comandos_cfg, timeout_cfg = _comandos_de_bateria(root, nombre)
 
-    if not checks and comandos_cfg is None:
+    if comandos_cfg is not None and not isinstance(comandos_cfg, list):
+        return build_result(
+            tipo="pruebas",
+            estado="error",
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+            incidencias=[
+                {
+                    "identificador": "BAT-011",
+                    "tipo": "error",
+                    "severidad": "error",
+                    "referencia": bateria,
+                    "detalle": "configuracion invalida: 'comandos' debe ser una lista",
+                }
+            ],
+            evidencia="bateria",
+        )
+
+    if not checks and not comandos_cfg:
         detalle = (
             "bateria registrada pero aun no implementada"
             if nombre in BATERIAS

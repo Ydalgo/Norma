@@ -313,3 +313,34 @@ def sugerir_extraccion(rel: str, lineas: int, funciones: list[dict]) -> str:
         nombres = ", ".join(f"{f['funcion']} ({f['lineas']}L)" for f in top)
         return f"Extraer responsabilidades [{nombres}] de {rel} hacia servicios/, comun/ o submodulos."
     return f"Dividir {rel} ({lineas} lineas) en modulos cohesivos por responsabilidad."
+
+
+def detectar_sobrefragmentacion(
+    archivos_lineas: dict[str, list[str]],
+    min_lineas_utiles: int = 20,
+) -> list[dict]:
+    """Detecta posibles micro-archivos pasamanos (excluyendo `__init__.py`).
+
+    Senal informativa de revision para evitar particiones artificiales por
+    numero de lineas sin contrato ni responsabilidad propia.
+    """
+    hallazgos: list[dict] = []
+    for rel, lineas in sorted(archivos_lineas.items()):
+        nombre = Path(rel).name
+        if nombre in ("__init__.py", "__main__.py"):
+            continue
+        utiles = [ln.strip() for ln in lineas if ln.strip() and not _RE_BLOQUE_VACIO.match(ln)]
+        if len(utiles) == 0 or len(utiles) >= min_lineas_utiles:
+            continue
+        no_import = [ln for ln in utiles if not ln.startswith(("import ", "from "))]
+        if len(no_import) <= 5:
+            hallazgos.append({
+                "archivo": rel,
+                "lineas_utiles": len(utiles),
+                "lineas_no_import": len(no_import),
+                "motivo": (
+                    f"posible sobre-fragmentacion ({len(utiles)} lineas utiles, "
+                    f"{len(no_import)} fuera de imports); revisar si aporta contrato propio"
+                ),
+            })
+    return hallazgos

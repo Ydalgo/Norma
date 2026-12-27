@@ -151,9 +151,21 @@ def _ejecutar_tool(name: str, args: dict) -> dict:
     )
 
 
-def _llamar_tool(rid, params: dict) -> dict:
+def _error_jsonrpc(rid, code: int, message: str) -> dict:
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": message}}
+
+
+def _llamar_tool(rid, params) -> dict:
+    if not isinstance(params, dict):
+        return _error_jsonrpc(rid, -32602, "Invalid params: expected object")
     name = params.get("name")
-    args = params.get("arguments") or {}
+    if not isinstance(name, str) or not name.strip():
+        return _error_jsonrpc(rid, -32602, "Invalid params: 'name' must be a non-empty string")
+    args = params.get("arguments")
+    if args is None:
+        args = {}
+    elif not isinstance(args, dict):
+        return _error_jsonrpc(rid, -32602, "Invalid params: 'arguments' must be an object")
     try:
         resultado = compactar(_ejecutar_tool(name, args))
         repo_arg = args.get("repo") if isinstance(args.get("repo"), str) else None
@@ -168,6 +180,7 @@ def _llamar_tool(rid, params: dict) -> dict:
                 else 0,
             )
     except Exception as exc:  # noqa: BLE001 - el servidor no debe caerse
+        sys.stderr.write(f"[norma-mcp] error interno en tool '{name}': {exc}\n")
         resultado = build_result(
             tipo="error",
             estado="error",
@@ -178,7 +191,7 @@ def _llamar_tool(rid, params: dict) -> dict:
                     "tipo": "error",
                     "severidad": "error",
                     "referencia": str(name),
-                    "detalle": f"error interno: {exc}",
+                    "detalle": "error interno al ejecutar la herramienta; consulta stderr",
                 }
             ],
             evidencia="mcp",
@@ -213,7 +226,7 @@ def _handle(request: dict) -> dict:
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}}
     if method == "tools/call":
-        return _llamar_tool(rid, request.get("params") or {})
+        return _llamar_tool(rid, request.get("params"))
     if method == "ping":
         return {"jsonrpc": "2.0", "id": rid, "result": {}}
     return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Method not found: {method}"}}
@@ -236,7 +249,11 @@ def run_server() -> int:
             break
         if "id" not in mensaje or "method" not in mensaje:
             continue
-        respuesta = _handle(mensaje)
+        try:
+            respuesta = _handle(mensaje)
+        except Exception as exc:  # noqa: BLE001 - no derribar el transporte stdio
+            sys.stderr.write(f"[norma-mcp] error no controlado en peticion: {exc}\n")
+            respuesta = _error_jsonrpc(mensaje.get("id"), -32603, "Internal error")
         if respuesta is not None:
             sys.stdout.write(json.dumps(respuesta) + "\n")
             sys.stdout.flush()

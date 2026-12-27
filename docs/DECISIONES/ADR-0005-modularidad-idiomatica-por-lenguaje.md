@@ -64,8 +64,12 @@
 
 ## Consecuencias
 
-- Las refactorizaciones se guían por límites de dominio y convenciones del
-  lenguaje, no por recortar líneas arbitrariamente.
+- **Las refactorizaciones se guían por límites de dominio y convenciones del
+  lenguaje**, no por recortar líneas arbitrariamente.
+- **También se considera antipatrón la sobre-fragmentación artificial:**
+  dividir un módulo cohesivo en micro-archivos pasamanos (que solo reenvían
+  llamadas o carecen de contrato/responsabilidad propia) empeora la
+  navegabilidad, multiplica saltos entre archivos y oculta el flujo real.
 - Los umbrales de ADR-0002 y `UNIVERSALES/arquitectura_modular.md` siguen
   vigentes como señales tempranas de deuda técnica.
 - Cualquier nueva comprobación estática por lenguaje deberá implementarse

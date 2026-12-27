@@ -10,7 +10,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -19,7 +18,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -28,7 +26,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -37,7 +34,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -46,7 +42,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -55,7 +50,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -64,7 +58,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -104,7 +97,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -113,7 +105,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -122,7 +113,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}},
-            "required": ["repo"],
         },
     },
     {
@@ -131,7 +121,6 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {"repo": {"type": "string", "default": "."}, "base": {"type": "string", "default": "HEAD"}, "head": {"type": "string", "default": "HEAD"}},
-            "required": ["repo"],
         },
     },
     {
@@ -179,7 +168,6 @@ TOOLS = [
                 "repo": {"type": "string", "default": "."},
                 "operacion": {"type": "string", "enum": ["contexto", "cambios", "verificacion"], "default": "contexto"},
             },
-            "required": ["repo"],
         },
     },
     {
@@ -192,7 +180,6 @@ TOOLS = [
                 "dry_run": {"type": "boolean", "default": True},
                 "force": {"type": "boolean", "default": False},
             },
-            "required": ["repo"],
         },
     },
     {
@@ -204,7 +191,6 @@ TOOLS = [
                 "repo": {"type": "string", "default": "."},
                 "check_only": {"type": "boolean", "default": False},
             },
-            "required": ["repo"],
         },
     },
 ]

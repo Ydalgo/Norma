@@ -107,6 +107,10 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - **`P1-6` · Ejecución opt-in de verificadores `DEV-TOOL`:** evolucionar `core/herramientas_dev.py` de detección pasiva a ejecución configurable (`verificar.dev_tools` / `--dev-tools`), traduciendo las salidas de `ruff`, `mypy`, `eslint`, `tsc`, `clippy`, `stylelint`, `shellcheck` y `sqlfluff` al esquema canónico `norma/v1`.
 - **`P1-7` · Especializar baterías de pruebas (`runners/baterias.py`) y 5 dimensiones:** diferenciar `RAPIDAS`, `CAMBIOS`, `CODIGO`, `REGRESION` y `FUNCIONALES` (hoy alias idénticos de `verificar`), incluir `auditar_codigo`, `roadmap_sync`, `sello` y SBOM offline en `COMPLETAS`/`PUBLICACION`, y cubrir las 5 dimensiones de [UNIVERSALES/pruebas.md](../UNIVERSALES/pruebas.md) (incluida ejecución real web/Linux o `NO_VERIFICABLE` explícito).
 
+- **`P1-8` · Hallazgos restantes de la auditoría externa (`NOR-005`, `NOR-007`, `NOR-008`, `NOR-009`):**
+  - *Cerrados en esta tanda:* `NOR-001` (baterías vacías/tipo inválido en `baterias.py`), `NOR-002` (marcadores y limpieza de bloque obsoleto en `roadmap_sync.py`), `NOR-006` (validación estricta JSON-RPC en `mcp/server.py`) y `NOR-013` (contradicción `default`/`required` en `mcp/tools.py`).
+  - *Pendientes:* `NOR-005` (rollback real/irreversibilidad explícita y versión en `persistence/migrations.py`), `NOR-007` (bloqueo entre procesos para `jobs/inbox.jsonl` en `core/jobs.py`), `NOR-008` (aislamiento transaccional real en `persistence/connection.py`) y `NOR-009` (captura acotada de `stdout`/`stderr` en `core/comandos.py` y `core/jobs.py`).
+
 ### 4.3 Convergencia arquitectónica v1 ↔ v2 y paridad de contratos (P1/P2)
 
 - **`P2-1` · Puente explícito entre runtime v1 y paquetes v2 (cerrado como decisión en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** clasificados todos los paquetes v2 (conectar por fases `catalog`/`evaluation`/`reporting`/`persistence`/`storage`, mantener `retrieval` como librería opcional, consolidar `updater/` bajo `core/actualizador_normativo.py` y diferir `msda/` hasta completar migración de BD).
@@ -118,6 +122,11 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - **`P2-5` · Modularización idiomática (`DEV-LANG-PY`) y reducción de complejidad restante (en curso):**
   - *Hecho:* `auditar_seguridad()` (`security.py`, CC `~50 → ~22`, sin doble lectura de disco), `verificar.py` (`_encontrar_repo_root`, `_verificar_roadmap_sync`) y `auditar_arquitectura()` (`_evaluar_tamano_archivo`, `_evaluar_funciones_archivo`, sin `FUNCION EXTENSA`); además de los refactors previos de `cli.py`, `mcp/server.py`, `catalog/loader.py`, `actualizador.py` y `ecosistema.py`.
   - *Pendiente:* reorganizar los 23 archivos sueltos de la raíz de `norma/` y descomponer `persistence/repositories.py` (1.186 L), `persistence/connection.py` (961 L, `_create_schema` 302/201 L), `domain/contracts.py` (758 L), `evaluation/engine.py` (707 L), `domain/entities.py` (702 L), `dependencias.py` (667 L), `retrieval/hybrid.py` (589 L), `updater/service.py` (571 L), `reporting/roadmap_sync.py` (564 L), `msda/validacion.py` (563 L), `core/sbom.py` (553 L), `storage/backup.py` (552 L), `storage/migration.py` (544 L), `actualizador.py` (532 L), `core/actualizador_normativo.py` (518 L), `cli_parsers.py` (474 L), `cli_handlers_gobernanza.py` (387 L) y `core/sello.py` (CC ~24).
+
+- **`P2-6` · Propagación documental determinista desde fuente única (JSON + Python; SQLite solo como caché local):**
+  - En lugar de triggers SQL frágiles, usar **fuente declarativa JSON versionable + generadores Python deterministas** (legible en `git diff`, portable y offline) y SQLite únicamente como índice local regenerable.
+  - *Hecho:* generador automático `NORMA/norma/core/doc_tecnico.py` + comando CLI `norma doc-tecnico generar` (propaga altas/bajas de módulos, normas, ADRs, comandos CLI, herramientas MCP y `DEV-TOOL` en `docs/DOCUMENTO_TECNICO_LOCAL.md`); y `NORMA/norma/core/roadmap_fuente.py` conectado a `roadmap_sync.py` para propagar altas/bajas de fases desde `.norma/roadmap.json` hacia `.norma/project.db`.
+  - *Pendiente:* crear y versionar `.norma/roadmap.json` propio de NORMA, ampliar la propagación JSON → SQLite a `roadmap_tasks` y exponer `doc_tecnico` en MCP.
 
 ### 4.4 Seguridad avanzada, cadena de suministro y cumplimiento normativo (P2)
 

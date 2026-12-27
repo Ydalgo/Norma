@@ -471,4 +471,16 @@ def construir_parser() -> argparse.ArgumentParser:
     parser_norm_adapt.add_argument("--id", required=True, dest="fuente_id")
     parser_norm_adapt.add_argument("--hash", default=None, dest="hash_valor")
 
+    parser_doctec = subparsers.add_parser(
+        "doc-tecnico", help="Genera el documento tecnico completo local oculto de GitHub"
+    )
+    sub_doctec = parser_doctec.add_subparsers(dest="sub")
+    parser_doctec_gen = sub_doctec.add_parser(
+        "generar", help="Regenera docs/DOCUMENTO_TECNICO_LOCAL.md desde el repo real"
+    )
+    _add_repo(parser_doctec_gen)
+    parser_doctec_gen.add_argument(
+        "--salida", default="docs/DOCUMENTO_TECNICO_LOCAL.md", help="ruta relativa de salida"
+    )
+
     return parser
