@@ -184,7 +184,7 @@ def _exclusiones_sbom(root: Path, base: list) -> list:
 
 
 def _excepciones_cripto(root: Path) -> list:
-    """Lista auditable de excepciones cripto: {ruta, algoritmo, motivo}."""
+    """Lista auditable de excepciones cripto con ciclo de vida (`NOR-014`)."""
     seguridad = _config(root).get("seguridad") or {}
     raw = seguridad.get("excepciones_cripto") if isinstance(seguridad, dict) else None
     if not isinstance(raw, list):
@@ -197,16 +197,40 @@ def _excepciones_cripto(root: Path) -> list:
         algoritmo = str(item.get("algoritmo") or "").strip().lower()
         motivo = str(item.get("motivo") or "").strip()
         if ruta and algoritmo and motivo:
-            resultado.append({"ruta": ruta, "algoritmo": algoritmo, "motivo": motivo})
+            entrada = {"ruta": ruta, "algoritmo": algoritmo, "motivo": motivo}
+            for campo in ("responsable", "aprobado_en", "caduca_en", "referencia"):
+                val = item.get(campo)
+                if isinstance(val, str) and val.strip():
+                    entrada[campo] = val.strip()
+            resultado.append(entrada)
     return resultado
 
 
-def _excepcion_cripto_aplicable(rel: str, hallazgo: str, excepciones: list):
+def _excepcion_vigente(exc: dict, hoy=None) -> tuple[bool, str]:
+    """Comprueba si una excepcion cripto sigue vigente segun `caduca_en` (ISO YYYY-MM-DD)."""
+    from datetime import date
+
+    caduca = exc.get("caduca_en")
+    if not caduca:
+        return True, "vigente_sin_caducidad"
+    try:
+        fecha_cad = date.fromisoformat(caduca)
+    except ValueError:
+        return False, "fecha_invalida"
+    referencia = hoy if hoy is not None else date.today()
+    if fecha_cad < referencia:
+        return False, "caducada"
+    return True, "vigente"
+
+
+def _excepcion_cripto_aplicable(rel: str, hallazgo: str, excepciones: list, hoy=None):
     rel_norm = rel.replace("\\", "/").lstrip("./")
     hallazgo_bajo = hallazgo.lower()
     for exc in excepciones:
         if rel_norm == exc["ruta"] and exc["algoritmo"] in hallazgo_bajo:
-            return exc
+            vigente, _ = _excepcion_vigente(exc, hoy=hoy)
+            if vigente:
+                return exc
     return None
 
 
