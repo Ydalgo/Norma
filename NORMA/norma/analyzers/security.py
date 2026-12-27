@@ -64,8 +64,21 @@ _PATRONES_SECRETOS = [
 ]
 
 _PATRONES_CRYPTO_DEBIL = [
+    # Python
     re.compile(r"hashlib\s*\.\s*(md5|sha1)\s*\(", re.IGNORECASE),
     re.compile(r"ssl\.PROTOCOL_TLSv1(?:_1)?\b"),
+    # JavaScript / TypeScript (Node crypto)
+    re.compile(r"""createHash\s*\(\s*['"](?:md5|sha1)['"]\s*\)""", re.IGNORECASE),
+    # Java
+    re.compile(r"""MessageDigest\s*\.\s*getInstance\s*\(\s*['"](?:MD5|SHA-?1)['"]\s*\)""", re.IGNORECASE),
+    # Go
+    re.compile(r"\b(?:md5|sha1)\s*\.\s*(?:New|Sum)\s*\("),
+    # Rust
+    re.compile(r"\b(?:Md5|Sha1)::new\s*\("),
+    # C# (.NET)
+    re.compile(r"\b(?:MD5|SHA1)\s*\.\s*(?:Create|HashData)\s*\("),
+    # PHP
+    re.compile(r"\b(?:md5|sha1)\s*\(\s*\$", re.IGNORECASE),
 ]
 
 _PATRON_HTTP_PLANO = re.compile(r"http://(?!localhost\b|127\.0\.0\.1\b)")

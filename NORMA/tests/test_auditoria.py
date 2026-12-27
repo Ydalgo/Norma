@@ -644,15 +644,13 @@ class TestVerificarReal(unittest.TestCase):
         with _repo_tmp() as tmp:
             r = ejecutar_bateria("COMPLETAS", tmp)
             self.assertEqual(r["tipo"], "pruebas")
-            # verificar (0 + 1 arquitectura) + documentacion (23 obligatorios, 1 superado, 22 fallidos, 0 afirmaciones)
-            # + seguridad (6 verificados: 4 originales + ia_security + ia_security_doc)
-            # Total: 1 + 23 + 6 = 30 verificados, 22 fallidos
-            self.assertEqual(r["resumen"]["verificados"], 30)
+            # verificar (0 + 1 arquitectura) + documentacion (23) + seguridad (6) + codigo (1) = 31 verificados
+            self.assertEqual(r["resumen"]["verificados"], 31)
             self.assertEqual(r["resumen"]["fallidos"], 22)
             evidencia = r["evidencia"]
             self.assertEqual(
                 [c["check"] for c in evidencia["checks"]],
-                ["verificar", "auditar_documentacion", "auditar_seguridad"],
+                ["verificar", "auditar_documentacion", "auditar_seguridad", "auditar_codigo"],
             )
 
     def test_bateria_integracion_no_implementada(self):
@@ -702,11 +700,11 @@ class TestBateriasPorConfiguracion(unittest.TestCase):
             )
             r = ejecutar_bateria("COMPLETAS", tmp)
             self.assertEqual(r["tipo"], "pruebas")
-            # 30 de los checks (1 arq + 23 doc + 6 seg) + 1 comando + 1 cambio (config.json).
-            self.assertEqual(r["resumen"]["verificados"], 32)
+            # 31 de los checks (1 arq + 23 doc + 6 seg + 1 cod) + 1 comando + 1 cambio (config.json).
+            self.assertEqual(r["resumen"]["verificados"], 33)
             self.assertEqual(r["resumen"]["fallidos"], 22)
             evidencia = r["evidencia"]
-            self.assertEqual(len(evidencia["checks"]), 3)
+            self.assertEqual(len(evidencia["checks"]), 4)
             self.assertEqual(len(evidencia["comandos"]), 1)
 
 

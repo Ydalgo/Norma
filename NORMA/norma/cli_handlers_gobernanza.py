@@ -348,4 +348,15 @@ def despachar_gobernanza(args, repo: str, compact: bool, pretty: bool, _salida):
         )
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
+    if args.comando == "preflight":
+        from .core.preflight import generar_preflight
+
+        resultado = generar_preflight(
+            repo,
+            tarea=getattr(args, "tarea", "") or "",
+            archivos=getattr(args, "archivos", None),
+            max_reglas=int(getattr(args, "max_reglas", 8)),
+        )
+        return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
+
     return None

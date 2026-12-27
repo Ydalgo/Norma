@@ -45,6 +45,7 @@ TIPOS_CANONICOS = frozenset(
         "preferencias",
         "puerto",
         "sello",
+        "preflight",
     }
 )
 

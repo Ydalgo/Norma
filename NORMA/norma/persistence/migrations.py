@@ -12,7 +12,32 @@ from datetime import datetime, timezone
 from norma.dependencias import PROJECT_VERSION_DEFECTO
 
 
-PERSISTENCE_SCHEMA_VERSION = 2
+PERSISTENCE_SCHEMA_VERSION = 3
+
+
+def _columnas_tabla(conn: sqlite3.Connection, tabla: str) -> set[str]:
+    return {str(row[1]) for row in conn.execute(f"PRAGMA table_info({tabla})").fetchall()}
+
+
+def _migrar_proyecto_v2(conn: sqlite3.Connection) -> None:
+    cols = _columnas_tabla(conn, "roadmap_tasks")
+    for col in ("phase_id", "milestone_id", "release_version"):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE roadmap_tasks ADD COLUMN {col} TEXT")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS roadmap_phases (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            display_order INTEGER NOT NULL,
+            description TEXT
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_phase ON roadmap_tasks(phase_id)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_milestone ON roadmap_tasks(milestone_id)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_release ON roadmap_tasks(release_version)")
+    conn.commit()
 
 
 @dataclass
@@ -148,34 +173,10 @@ PROJECT_MIGRATIONS: list[Migration] = [
     Migration(
         version=2,
         description="Roadmap fases y releases: phase_id, milestone_id, release_version en roadmap_tasks; tabla roadmap_phases",
-        up=lambda conn: (
-            # Añade columnas a roadmap_tasks
-            conn.execute("ALTER TABLE roadmap_tasks ADD COLUMN phase_id TEXT"),
-            conn.execute("ALTER TABLE roadmap_tasks ADD COLUMN milestone_id TEXT"),
-            conn.execute("ALTER TABLE roadmap_tasks ADD COLUMN release_version TEXT"),
-            # Crea tabla roadmap_phases
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS roadmap_phases (
-                    id TEXT PRIMARY KEY,
-                    name TEXT NOT NULL,
-                    display_order INTEGER NOT NULL,
-                    description TEXT
-                )
-            """),
-            # Índices para consultas frecuentes
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_phase ON roadmap_tasks(phase_id)"),
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_milestone ON roadmap_tasks(milestone_id)"),
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_release ON roadmap_tasks(release_version)"),
-            conn.commit()
-        ),
-        down=lambda conn: (
-            conn.execute("DROP INDEX IF EXISTS idx_tasks_release"),
-            conn.execute("DROP INDEX IF EXISTS idx_tasks_milestone"),
-            conn.execute("DROP INDEX IF EXISTS idx_tasks_phase"),
-            conn.execute("DROP TABLE IF EXISTS roadmap_phases"),
-            # SQLite no soporta DROP COLUMN directamente; se ignora en down
-            conn.commit()
-        ),
+        up=_migrar_proyecto_v2,
+        # SQLite no soporta DROP COLUMN de forma portable sin reconstruir la tabla;
+        # se declara irreversible para no mentir sobre el estado del esquema.
+        down=None,
     ),
     Migration(
         version=3,
@@ -186,10 +187,7 @@ PROJECT_MIGRATIONS: list[Migration] = [
             conn.execute(f"ALTER TABLE project ADD COLUMN version TEXT NOT NULL DEFAULT '{PROJECT_VERSION_DEFECTO}'") if 'version' not in columns else None,
             conn.commit()
         ),
-        down=lambda conn: (
-            # SQLite no soporta DROP COLUMN directamente; se ignora en down
-            conn.commit()
-        ),
+        down=None,
     ),
 ]
 

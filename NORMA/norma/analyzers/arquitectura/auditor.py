@@ -20,6 +20,7 @@ from .config import (
 from .metricas import (
     detectar_bloques_duplicados,
     detectar_ciclos_imports,
+    detectar_funciones_fusionables,
     evaluar_cohesion_entrypoint,
     extraer_funciones,
     leer_lineas,
@@ -222,6 +223,15 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             f"modulo nuevo sin test asociado; {item['sugerencia']}",
         ))
 
+    funciones_fusionables = detectar_funciones_fusionables(archivos_lineas)
+    for item in funciones_fusionables:
+        incidencias.append(_incidencia(
+            "ARQ-012",
+            f"{item['archivo']}:{item['linea']}",
+            item["sugerencia"],
+            severidad="advertencia",
+        ))
+
     fallidos = sum(1 for i in incidencias if i["severidad"] == "error")
     advertencias = sum(1 for i in incidencias if i["severidad"] == "advertencia")
     verificados = max(1, len(archivos_lineas))
@@ -263,6 +273,7 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             "imports_circulares": ciclos,
             "cohesion_entrypoints": cohesion_hallazgos,
             "modulos_sin_test": modulos_sin_test,
+            "funciones_fusionables": funciones_fusionables,
             "boy_scout_pendientes": boy_scout,
             "sugerencias": sugerencias[:10],
         },

@@ -9,7 +9,55 @@ en incidencias deterministas. El modelo no interpreta salidas.
 """
 
 import subprocess
+import threading
 import time
+
+MAX_SALIDA_BYTES = 64 * 1024  # 64 KiB por stream para acotar consumo de RAM
+
+
+def _leer_stream_acotado(stream, destino: dict, max_bytes: int) -> None:
+    """Lee un stream conservando solo los ultimos `max_bytes` bytes."""
+    buffer = bytearray()
+    truncado = False
+    while True:
+        trozo = stream.read(4096)
+        if not trozo:
+            break
+        buffer.extend(trozo)
+        if len(buffer) > max_bytes:
+            exceso = len(buffer) - max_bytes
+            del buffer[:exceso]
+            truncado = True
+    destino["texto"] = buffer.decode("utf-8", errors="replace")
+    destino["truncado"] = truncado
+
+
+def _ejecutar_acotado(cmd, root, timeout, max_bytes: int = MAX_SALIDA_BYTES):
+    """Ejecuta `cmd` sin shell acotando stdout/stderr en memoria."""
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(root),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        shell=False,
+    )
+    out_info = {"texto": "", "truncado": False}
+    err_info = {"texto": "", "truncado": False}
+    h_out = threading.Thread(target=_leer_stream_acotado, args=(proc.stdout, out_info, max_bytes), daemon=True)
+    h_err = threading.Thread(target=_leer_stream_acotado, args=(proc.stderr, err_info, max_bytes), daemon=True)
+    h_out.start()
+    h_err.start()
+    try:
+        rc = proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        h_out.join(timeout=1.0)
+        h_err.join(timeout=1.0)
+        raise
+    h_out.join(timeout=2.0)
+    h_err.join(timeout=2.0)
+    return rc, out_info, err_info
 
 
 def limite_timeout(valor) -> int:
@@ -20,7 +68,7 @@ def limite_timeout(valor) -> int:
 
 
 def ejecutar_comandos(comandos, root, timeout, codigos, tipo_incidencia):
-    """Ejecuta `comandos` en `root` sin shell.
+    """Ejecuta `comandos` en `root` sin shell con captura acotada de salida.
 
     Devuelve (ejecutados, incidencias, fallos, superados). `codigos` mapea
     clase de fallo a identificador: invalido/timeout/noejecutable/fallo.
@@ -63,30 +111,25 @@ def ejecutar_comandos(comandos, root, timeout, codigos, tipo_incidencia):
         referencia = " ".join(cmd)[:120]
         t0 = time.monotonic()
         try:
-            proc = subprocess.run(
-                cmd,
-                cwd=str(root),
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                check=False,
-            )
+            rc, out_info, err_info = _ejecutar_acotado(cmd, root, timeout)
             duracion = int((time.monotonic() - t0) * 1000)
             ejecutados.append(
                 {
                     "comando": cmd,
-                    "exit": proc.returncode,
+                    "exit": rc,
                     "timeout": False,
                     "duracion_ms": duracion,
-                    "stdout": (proc.stdout or "")[-500:],
-                    "stderr": (proc.stderr or "")[-500:],
+                    "stdout": out_info["texto"][-500:],
+                    "stderr": err_info["texto"][-500:],
+                    "stdout_truncado": out_info["truncado"],
+                    "stderr_truncado": err_info["truncado"],
                 }
             )
-            if proc.returncode == 0:
+            if rc == 0:
                 superados += 1
             else:
                 fallos += 1
-                _inc(codigos["fallo"], referencia, f"comando fallo con exit {proc.returncode}")
+                _inc(codigos["fallo"], referencia, f"comando fallo con exit {rc}")
         except subprocess.TimeoutExpired:
             duracion = int((time.monotonic() - t0) * 1000)
             fallos += 1

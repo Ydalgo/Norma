@@ -17,6 +17,7 @@ configurados se reportan como registradas pero no implementadas.
 from pathlib import Path
 
 from ..analyzers.documentation import auditar_documentacion
+from ..analyzers.duplicacion import auditar_codigo
 from ..analyzers.security import auditar_seguridad
 from ..core.comandos import ejecutar_comandos, limite_timeout
 from ..core.config import leer_config
@@ -49,20 +50,22 @@ _CHECKS = {
     "FUNCIONALES": ["verificar"],
     "SEGURIDAD": ["auditar_seguridad"],
     "DOCUMENTACION": ["auditar_documentacion"],
-    "COMPLETAS": ["verificar", "auditar_documentacion", "auditar_seguridad"],
-    "PUBLICACION": ["verificar", "auditar_documentacion", "auditar_seguridad"],
+    "COMPLETAS": ["verificar", "auditar_documentacion", "auditar_seguridad", "auditar_codigo"],
+    "PUBLICACION": ["verificar", "auditar_documentacion", "auditar_seguridad", "auditar_codigo"],
 }
 
 _EJECUTORES = {
     "verificar": verificar,
     "auditar_seguridad": auditar_seguridad,
     "auditar_documentacion": auditar_documentacion,
+    "auditar_codigo": auditar_codigo,
 }
 
 _TIPO_UNICO = {
     "verificar": "cambios",
     "auditar_seguridad": "seguridad",
     "auditar_documentacion": "documentacion",
+    "auditar_codigo": "codigo",
 }
 
 _CODIGOS_BAT = {

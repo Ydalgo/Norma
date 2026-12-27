@@ -483,4 +483,14 @@ def construir_parser() -> argparse.ArgumentParser:
         "--salida", default="docs/DOCUMENTO_TECNICO_LOCAL.md", help="ruta relativa de salida"
     )
 
+    parser_preflight = subparsers.add_parser(
+        "preflight", help="Emite contrato previo corto de reglas aplicables antes de programar"
+    )
+    _add_repo(parser_preflight)
+    parser_preflight.add_argument("--tarea", default="", help="descripcion breve de la tarea")
+    parser_preflight.add_argument(
+        "--archivos", nargs="*", default=None, help="rutas previstas a crear o modificar"
+    )
+    parser_preflight.add_argument("--max-reglas", type=int, default=8, dest="max_reglas")
+
     return parser

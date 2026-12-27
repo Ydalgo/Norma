@@ -327,7 +327,7 @@ INSERT INTO jurisdiccion (codigo, nombre, tipo, organismo_emisor, url_oficial, a
 
 -- Verificadores base (registrados en código, replicados aquí para referencia)
 INSERT INTO verificador (id, nombre, descripcion, modulo, funcion, version_requerida, parametros_schema_json, categorias_proyecto_json, requisitos_previos_json, nivel_riesgo, capacidades_json, timeout_maximo_seg, version_minima_motor, estado) VALUES
-('CTRL_IA_001', 'Seguridad IA - Prompt Injection', 'Detecta patrones de prompt injection, model extraction, data poisoning, tool abuse', 'norma.analyzers.security', 'auditar_ia_security', '2.0.0', '{}', '[]', '{}', 'alto', '["fs_read"]', 120, '2.0.0', 'activo'),
+('CTRL_IA_001', 'Seguridad IA - Prompt Injection', 'Detecta patrones de prompt injection, model extraction, data poisoning, tool abuse', 'norma.analyzers.security', 'auditar_ia_security', '2.0.0', '{}', '[]', '{}', 'alto', '["fs_read"]', 120, '2.0.0', 'activo'), -- norma: ignore-ai-pattern
 ('CTRL_SEC_001', 'Auditoría Seguridad General', 'Auditoría completa: secretos, cripto débil, HTTP plano, PQC, SBOM, workflows', 'norma.analyzers.security', 'auditar_seguridad', '1.0.0', '{}', '[]', '{}', 'medio', '["fs_read"]', 300, '1.0.0', 'activo'),
 ('CTRL_DOC_001', 'Auditoría Documental', 'Verifica documentos obligatorios, enlaces, afirmaciones PQC/certificación, equidad', 'norma.analyzers.documentation', 'auditar_documentacion', '1.0.0', '{}', '[]', '{}', 'bajo', '["fs_read"]', 120, '1.0.0', 'activo'),
 ('CTRL_COD_001', 'Auditoría Código - Duplicación', 'Detecta duplicación de constantes sin fuente única de verdad', 'norma.analyzers.duplicacion', 'auditar_codigo', '1.0.0', '{}', '[]', '{}', 'medio', '["fs_read"]', 120, '1.0.0', 'activo'),

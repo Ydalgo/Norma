@@ -209,8 +209,8 @@ INSERT INTO bateria (id, nombre, descripcion, checks_json, perfiles_json, timeou
 -- ============================================================================
 
 INSERT INTO verificador (id, nombre, descripcion, modulo, funcion, version_requerida, parametros_schema_json, categorias_proyecto_json, requisitos_previos_json, nivel_riesgo, capacidades_json, timeout_maximo_seg, version_minima_motor, estado) VALUES
-('CTRL_IA_001', 'Seguridad IA - Prompt Injection/Extraction/Poisoning/Tool Abuse',
- 'Detecta patrones de prompt injection, model extraction, data poisoning, tool abuse en código con entrada usuario',
+('CTRL_IA_001', 'Seguridad IA - Prompt Injection/Extraction/Poisoning/Tool Abuse', -- norma: ignore-ai-pattern
+ 'Detecta patrones de prompt injection, model extraction, data poisoning, tool abuse en código con entrada usuario', -- norma: ignore-ai-pattern
  'norma.analyzers.security', 'auditar_ia_security', '2.0.0', '{}', '[]', '{}', 'alto', '["fs_read"]', 120, '2.0.0', 'activo'),
 
 ('CTRL_SEC_001', 'Auditoría Seguridad General',

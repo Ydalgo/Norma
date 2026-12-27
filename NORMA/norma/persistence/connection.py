@@ -153,26 +153,30 @@ class DatabaseConnection:
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
-        """Gestor de contexto para transacciones explícitas."""
-        conn = self.connect()
-        try:
-            yield conn
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
+        """Gestor de contexto para transacciones explícitas serializadas con RLock."""
+        with self._lock:
+            conn = self.connect()
+            try:
+                yield conn
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
 
     def execute(self, sql: str, params: tuple = ()) -> sqlite3.Cursor:
-        """Ejecuta una sentencia individual."""
-        return self.connect().execute(sql, params)
+        """Ejecuta una sentencia individual serializada con RLock."""
+        with self._lock:
+            return self.connect().execute(sql, params)
 
     def executemany(self, sql: str, params_list: list[tuple]) -> sqlite3.Cursor:
-        """Ejecuta varias sentencias."""
-        return self.connect().executemany(sql, params_list)
+        """Ejecuta varias sentencias serializadas con RLock."""
+        with self._lock:
+            return self.connect().executemany(sql, params_list)
 
     def executescript(self, script: str) -> sqlite3.Cursor:
-        """Ejecuta un script."""
-        return self.connect().executescript(script)
+        """Ejecuta un script serializado con RLock."""
+        with self._lock:
+            return self.connect().executescript(script)
 
 
 # =============================================================================

@@ -97,8 +97,8 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
   - *Hecho:* añadido `norma --modo vibecoding roadmap sync --check-only --repo .` en `.github/workflows/verificar.yml`.
   - *Pendiente:* generar `.norma/baseline_arquitectura.json`, configurar `verificar.comandos`, activar `norma verificar`/`norma auditar arquitectura`/`mypy` en CI, extender DCO a `push` en `main` y eliminar el `grep` de secretos duplicado.
 - **`P1-2` · Cerrar puntos ciegos de `auditar seguridad` (`analyzers/security.py`, en curso):**
-  - *Hecho:* ampliados `_EXT_TEXTO` y `_EXT_CODIGO` a todos los lenguajes de `NORMA-DEV` (`.js`, `.ts`, `.jsx`, `.tsx`, `.mjs`, `.cjs`, `.go`, `.rs`, `.java`, `.cs`, `.php`, `.c`, `.h`, `.cpp`, `.hpp`, `.sql`, `.html`, `.htm`, `.css`, `.env`).
-  - *Pendiente:* ampliar `_PATRONES_CRYPTO_DEBIL` a JS/Node, Java, Go, Rust, C# y PHP y sustituir exclusiones anchas de `.norma/config.json` por marcas por línea.
+  - *Hecho:* ampliados `_EXT_TEXTO`, `_EXT_CODIGO` y `_PATRONES_CRYPTO_DEBIL` (`NOR-010`) a Python, JS/TS, Java, Go, Rust, C# y PHP.
+  - *Pendiente:* sustituir exclusiones anchas de `.norma/config.json` por marcas por línea.
 - **`P1-3` · Gobernanza técnica de excepciones de seguridad:** exigir motivo, responsable y fecha de caducidad/reevaluación en `# norma: ignore-*` y `.norma/config.json`, definir controles críticos no excepcionables y bloquear en código la auto-aprobación por agentes.
 - **`P1-4` · Corregir y ampliar `auditar codigo` (`analyzers/duplicacion.py`, en curso):** conectadas `_exclusiones()` y `_excluido()` dentro de `auditar_codigo()` (respetando `seguridad.excluir`). Pendiente: extender el análisis de fuentes únicas de verdad a otros lenguajes de `NORMA-DEV`.
 - **`P1-5` · Unificar el motor de arquitectura (`check_ficheros_grandes.py` + `analyzers/arquitectura/`, en curso):**
@@ -107,9 +107,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - **`P1-6` · Ejecución opt-in de verificadores `DEV-TOOL`:** evolucionar `core/herramientas_dev.py` de detección pasiva a ejecución configurable (`verificar.dev_tools` / `--dev-tools`), traduciendo las salidas de `ruff`, `mypy`, `eslint`, `tsc`, `clippy`, `stylelint`, `shellcheck` y `sqlfluff` al esquema canónico `norma/v1`.
 - **`P1-7` · Especializar baterías de pruebas (`runners/baterias.py`) y 5 dimensiones:** diferenciar `RAPIDAS`, `CAMBIOS`, `CODIGO`, `REGRESION` y `FUNCIONALES` (hoy alias idénticos de `verificar`), incluir `auditar_codigo`, `roadmap_sync`, `sello` y SBOM offline en `COMPLETAS`/`PUBLICACION`, y cubrir las 5 dimensiones de [UNIVERSALES/pruebas.md](../UNIVERSALES/pruebas.md) (incluida ejecución real web/Linux o `NO_VERIFICABLE` explícito).
 
-- **`P1-8` · Hallazgos restantes de la auditoría externa (`NOR-005`, `NOR-007`, `NOR-008`, `NOR-009`):**
-  - *Cerrados en esta tanda:* `NOR-001` (baterías vacías/tipo inválido en `baterias.py`), `NOR-002` (marcadores y limpieza de bloque obsoleto en `roadmap_sync.py`), `NOR-006` (validación estricta JSON-RPC en `mcp/server.py`) y `NOR-013` (contradicción `default`/`required` en `mcp/tools.py`).
-  - *Pendientes:* `NOR-005` (rollback real/irreversibilidad explícita y versión en `persistence/migrations.py`), `NOR-007` (bloqueo entre procesos para `jobs/inbox.jsonl` en `core/jobs.py`), `NOR-008` (aislamiento transaccional real en `persistence/connection.py`) y `NOR-009` (captura acotada de `stdout`/`stderr` en `core/comandos.py` y `core/jobs.py`).
+- **`P1-8` · Hallazgos de la auditoría externa (cerrados):** `NOR-001` (baterías vacías/tipo inválido), `NOR-002` (marcadores y limpieza de bloque obsoleto en `roadmap_sync.py`), `NOR-005` (`PERSISTENCE_SCHEMA_VERSION = 3`, migración 2 idempotente e irreversibilidad explícita), `NOR-006` (validación estricta JSON-RPC en `mcp/server.py`), `NOR-007` (lock portable `_inbox_lock` en `core/jobs.py`), `NOR-008` (`transaction`/`execute`/`executemany`/`executescript` serializados con `RLock`), `NOR-009` (captura acotada `_ejecutar_acotado` de 64 KiB con indicador `truncado`) y `NOR-013` (contradicción `default`/`required` en `mcp/tools.py`).
 
 ### 4.3 Convergencia arquitectónica v1 ↔ v2 y paridad de contratos (P1/P2)
 
@@ -143,7 +141,9 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
   - *Hecho:* `leer_config()` en `core/config.py` usa caché invalidada por `(mtime_ns, size)` y `guardar_config()` la invalida al escribir.
   - *Pendiente:* reutilizar conexiones SQLite en modo WAL dentro de un mismo comando.
 - **`P3-4` · Detección completa de tecnologías en `contexto.py` (cerrado):** reconoce `tsconfig.json`, `composer.json`, `CMakeLists.txt`, `Makefile`, `*.csproj`/`*.sln` y manifiestos en subdirectorios de primer nivel (incluyendo `NORMA/pyproject.toml` en el propio repo NORMA).
-- **`P3-5` · Carga selectiva granular de normas (`NORMA-DEV`) y compactación:** permitir consultar secciones específicas (`LANG-001`..`LANG-014`) sin cargar la ficha entera, mejorar la compactación `vibecoding` de `auditar arquitectura` y añadir fichas `DEV-FWK` (React, FastAPI, Django, etc.) bajo demanda.
+- **`P3-5` · Carga selectiva granular de normas (`NORMA-DEV`), `preflight` y compactación (en curso):**
+  - *Hecho:* implementado `norma preflight` (`core/preflight.py`) — contrato previo *shift-left* compacto (0–8 reglas verificables con ID, sin reescribir el prompt humano y con retorno vacío `[]` en tareas triviales).
+  - *Pendiente:* exponer `preflight` en MCP, permitir consultar secciones específicas (`LANG-001`..`LANG-014`) y añadir fichas `DEV-FWK` (React, FastAPI, Django) bajo demanda.
 - **`P3-6` · Optimización de la suite de pruebas:** reducir el tiempo total de `NORMA/tests/` (~98 s en Windows) sustituyendo invocaciones redundantes de subprocesos CLI/`git` por llamadas en proceso en pruebas unitarias, preservando los *smoke tests* de integración real.
 
 ## 5. Documentos relacionados

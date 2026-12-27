@@ -13,6 +13,8 @@ Almacenamiento bajo `directorio_datos_usuario() / "jobs"` (respeta
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import json
 import os
 import subprocess
@@ -100,8 +102,38 @@ def actualizar_job(job_id: str, **campos: Any) -> Optional[dict[str, Any]]:
     return actual
 
 
+@contextmanager
+def _inbox_lock(inbox: Path, timeout_s: float = 5.0):
+    """Bloqueo cooperativo entre procesos usando fichero atomico (Windows/Linux)."""
+    import time
+
+    lock_path = inbox.with_suffix(inbox.suffix + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + timeout_s
+    fd = None
+    while fd is None:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                lock_path.unlink()
+            except OSError:
+                pass
+
+
 def registrar_aviso_inbox(job: dict[str, Any]) -> None:
-    """Añade una notificacion correlacionada al inbox append-only."""
+    """Añade una notificacion correlacionada al inbox append-only con bloqueo."""
     inbox = ruta_inbox()
     inbox.parent.mkdir(parents=True, exist_ok=True)
     aviso = {
@@ -112,14 +144,15 @@ def registrar_aviso_inbox(job: dict[str, Any]) -> None:
         "timestamp": ahora_utc_iso(),
         "comando": job.get("comando"),
     }
-    with inbox.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(aviso, ensure_ascii=False) + "\n")
-    try:
-        lineas = inbox.read_text(encoding="utf-8", errors="ignore").splitlines()
-        if len(lineas) > MAX_INBOX_ITEMS:
-            inbox.write_text("\n".join(lineas[-MAX_INBOX_ITEMS:]) + "\n", encoding="utf-8")
-    except OSError:
-        pass
+    with _inbox_lock(inbox):
+        with inbox.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(aviso, ensure_ascii=False) + "\n")
+        try:
+            lineas = inbox.read_text(encoding="utf-8", errors="ignore").splitlines()
+            if len(lineas) > MAX_INBOX_ITEMS:
+                inbox.write_text("\n".join(lineas[-MAX_INBOX_ITEMS:]) + "\n", encoding="utf-8")
+        except OSError:
+            pass
 
 
 def listar_jobs(limite: int = 20) -> list[dict[str, Any]]:
@@ -153,21 +186,22 @@ def leer_inbox(*, limpiar: bool = False) -> list[dict[str, Any]]:
     if not es_archivo_seguro(inbox):
         return []
     avisos: list[dict[str, Any]] = []
-    try:
-        for linea in inbox.read_text(encoding="utf-8", errors="replace").splitlines():
-            linea = linea.strip()
-            if not linea:
-                continue
-            try:
-                obj = json.loads(linea)
-            except ValueError:
-                continue
-            if isinstance(obj, dict):
-                avisos.append(obj)
-        if limpiar:
-            inbox.write_text("", encoding="utf-8")
-    except OSError:
-        return []
+    with _inbox_lock(inbox):
+        try:
+            for linea in inbox.read_text(encoding="utf-8", errors="replace").splitlines():
+                linea = linea.strip()
+                if not linea:
+                    continue
+                try:
+                    obj = json.loads(linea)
+                except ValueError:
+                    continue
+                if isinstance(obj, dict):
+                    avisos.append(obj)
+            if limpiar:
+                inbox.write_text("", encoding="utf-8")
+        except OSError:
+            return []
     return avisos
 
 
