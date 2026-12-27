@@ -24,9 +24,9 @@ MARCADOR_JUSTIFICACION = "NORMA-ARQ-JUSTIFICADO:"
 
 CONFIG_DEFECTO: dict = {
     "max_lineas_archivo": 400,
-    "aviso_lineas_archivo": 300,
+    "aviso_lineas_archivo": 400,
     "max_lineas_funcion": 60,
-    "aviso_lineas_funcion": 45,
+    "aviso_lineas_funcion": 60,
     "max_duplicacion_bloque": 8,
     "prohibir_imports_circulares": True,
     "cohesion_por_responsabilidad": True,

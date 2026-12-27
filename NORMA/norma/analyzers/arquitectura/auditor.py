@@ -11,6 +11,7 @@ from pathlib import Path
 from ...core.output import build_result
 from ...core.walker import listar_archivos, normalizar_rel
 from .aceptadas import separar_aceptadas
+from .calidad_estructural import evaluar_estructurales
 from .config import (EXTENSIONES_CODIGO, cargar_config_arquitectura, debe_omitir_archivo, es_archivo_test, leer_baseline, leer_duplicados_baseline)
 from .metricas import (
     detectar_bloques_duplicados,
@@ -257,6 +258,7 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             severidad="advertencia",
         ))
 
+    incidencias.extend(evaluar_estructurales(archivos_lineas))
     incidencias, aceptadas = separar_aceptadas(incidencias, baseline_map, cfg)
     fallidos = sum(1 for i in incidencias if i["severidad"] == "error")
     advertencias = sum(1 for i in incidencias if i["severidad"] == "advertencia")
