@@ -56,6 +56,16 @@ class TestPublicarNorma(unittest.TestCase):
         self.assertEqual(res["modalidad"], "base")
         self.assertEqual([p["id"] for p in res["pasos"]], ["doc_tecnico"])
 
+    def test_sbom_usa_script_local_si_existe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts_dir = Path(tmp) / "scripts"
+            scripts_dir.mkdir()
+            (scripts_dir / "sbom.py").write_text("# sbom\n", encoding="utf-8")
+            (Path(tmp) / "sbom.spdx.json").write_text("{}", encoding="utf-8")
+            res = _MOD.ejecutar_pipeline(Path(tmp), "Prueba", dry_run=True)
+        paso_sbom = next(p for p in res["pasos"] if p["id"] == "sbom_generar")
+        self.assertTrue(any(str(a).endswith("sbom.py") for a in paso_sbom["cmd"]))
+
     def test_detiene_en_primer_fallo(self):
         fallo = SimpleNamespace(returncode=1, stdout="", stderr="fallo versionar")
         with patch.object(_MOD.subprocess, "run", return_value=fallo) as mock_run:

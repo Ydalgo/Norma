@@ -49,6 +49,14 @@ def tiene_fuente_version(raiz: Path) -> bool:
     return any((raiz / rel).is_file() for rel in _FUENTES_VERSION)
 
 
+def _cmd_sbom(raiz: Path) -> list[str]:
+    """Usa `scripts/sbom.py` local si existe para reflejar la versión recién actualizada."""
+    script_sbom = raiz / "scripts" / "sbom.py"
+    if script_sbom.is_file():
+        return [sys.executable, str(script_sbom), "generar", "--repo", str(raiz)]
+    return ["norma", "sbom", "generar", "--repo", str(raiz)]
+
+
 def construir_pasos(
     raiz: Path,
     mensaje: str,
@@ -67,7 +75,7 @@ def construir_pasos(
         pasos.append(("versionar", ["norma", "versionar", nivel, "--repo", str(raiz)]))
 
     if (raiz / "sbom.spdx.json").is_file() or (raiz / "SBOM.spdx.json").is_file():
-        pasos.append(("sbom_generar", ["norma", "sbom", "generar", "--repo", str(raiz)]))
+        pasos.append(("sbom_generar", _cmd_sbom(raiz)))
 
     if not sin_sync and ((raiz / "docs" / "ROADMAP.md").is_file() or (raiz / "CHANGELOG.md").is_file()):
         pasos.append(("roadmap_sync", ["norma", "roadmap", "sync", "--repo", str(raiz)]))
