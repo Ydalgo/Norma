@@ -193,4 +193,115 @@ TOOLS = [
             },
         },
     },
+    # Capacidades consolidadas (ADR-0007 Fase 3)
+    {
+        "name": "norma_inspeccionar",
+        "description": "Inspecciona el repo: contexto, cambios, estado, preflight o comparar.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string",
+                    "enum": ["contexto", "cambios", "estado", "preflight", "comparar"],
+                    "default": "preflight",
+                },
+                "repo": {"type": "string", "default": "."},
+                "tarea": {"type": "string", "default": ""},
+                "archivos": {"type": "array", "items": {"type": "string"}},
+                "base": {"type": "string", "default": "HEAD"},
+                "head": {"type": "string", "default": "HEAD"},
+                "detalle": {"type": "string", "enum": ["minimo", "resumen", "completo"], "default": "resumen"},
+            },
+        },
+    },
+    {
+        "name": "norma_ejecutar",
+        "description": "Ejecuta un flujo determinista DAG (rapido, cambios, entrega, publicacion).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "flujo": {
+                    "type": "string",
+                    "enum": ["rapido", "cambios", "entrega", "publicacion"],
+                    "default": "cambios",
+                },
+                "repo": {"type": "string", "default": "."},
+                "detalle": {"type": "string", "enum": ["minimo", "resumen", "completo"], "default": "minimo"},
+            },
+        },
+    },
+    {
+        "name": "norma_auditar",
+        "description": "Ejecuta auditoría de documentacion, seguridad, codigo o arquitectura (incluye ARQ-012).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "area": {
+                    "type": "string",
+                    "enum": ["documentacion", "seguridad", "codigo", "arquitectura"],
+                    "default": "arquitectura",
+                },
+                "repo": {"type": "string", "default": "."},
+                "detalle": {"type": "string", "enum": ["minimo", "resumen", "completo"], "default": "resumen"},
+            },
+        },
+    },
+    {
+        "name": "norma_documentar",
+        "description": "Gestiona documentación: documentar, generar_documento, doc_tecnico o roadmap_sync.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string",
+                    "enum": ["documentar", "generar_documento", "doc_tecnico", "roadmap_sync"],
+                    "default": "doc_tecnico",
+                },
+                "repo": {"type": "string", "default": "."},
+                "tipo": {"type": "string", "default": ""},
+                "destino": {"type": "string", "default": "docs/"},
+                "contexto": {"type": "string", "default": ""},
+                "check_only": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "norma_proyecto",
+        "description": "Configura o adopta un proyecto: adoptar, estructura, licencia o personalizar.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string",
+                    "enum": ["adoptar", "estructura", "licencia", "personalizar"],
+                    "default": "adoptar",
+                },
+                "repo": {"type": "string", "default": "."},
+                "dry_run": {"type": "boolean", "default": True},
+                "force": {"type": "boolean", "default": False},
+                "preset": {"type": "string", "default": "dual-eupl-agpl-only"},
+                "proyecto": {"type": "string", "default": "proyecto"},
+                "config": {"type": "object", "default": {}},
+            },
+        },
+    },
+    {
+        "name": "norma_resultados",
+        "description": "Consulta runs almacenados o métricas de tokens bajo demanda.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string",
+                    "enum": ["listar", "consultar", "tokens"],
+                    "default": "listar",
+                },
+                "repo": {"type": "string", "default": "."},
+                "run_id": {"type": "string", "default": ""},
+                "incidencia": {"type": "string", "default": ""},
+                "limit": {"type": "integer", "default": 20},
+                "operacion": {"type": "string", "enum": ["contexto", "cambios", "verificacion"], "default": "contexto"},
+            },
+        },
+    },
 ]

@@ -22,8 +22,11 @@ from ..analyzers.estado import estado
 from ..analyzers.security import auditar_seguridad
 from ..comparar import comparar
 from ..contexto import generar_contexto
-from ..core.output import build_result, compactar
-from ..core.runs import registrar_run
+from ..core.doc_tecnico import escribir_doc_tecnico_local
+from ..core.flujos import ejecutar_flujo
+from ..core.output import DETALLES_VALIDOS, aplicar_detalle, build_result, compactar
+from ..core.preflight import generar_preflight
+from ..core.runs import consultar_run, listar_runs, registrar_run
 from ..documentar import documentar
 from ..estructura import aplicar_estructura
 from ..generadores.documento import generar_documento
@@ -106,6 +109,117 @@ def _tool_roadmap_sync(args: dict) -> dict:
     )
 
 
+def _error_accion(referencia: str, detalle: str) -> dict:
+    return build_result(
+        tipo="error",
+        estado="error",
+        resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+        incidencias=[
+            {
+                "identificador": "MCP-003",
+                "tipo": "error",
+                "severidad": "error",
+                "referencia": referencia,
+                "detalle": detalle,
+            }
+        ],
+        evidencia=referencia,
+    )
+
+
+def _con_detalle(resultado: dict, args: dict, defecto: str = "resumen") -> dict:
+    det = args.get("detalle", defecto)
+    if det not in DETALLES_VALIDOS:
+        det = defecto
+    return aplicar_detalle(resultado, det)
+
+
+def _cap_inspeccionar(args: dict) -> dict:
+    accion = args.get("accion", "preflight")
+    repo = args.get("repo", ".")
+    if accion == "contexto":
+        res = generar_contexto(repo)
+    elif accion == "cambios":
+        res = analyze(repo)
+    elif accion == "estado":
+        res = estado(repo)
+    elif accion == "preflight":
+        res = generar_preflight(repo, tarea=str(args.get("tarea") or ""), archivos=args.get("archivos"))
+    elif accion == "comparar":
+        res = comparar(repo, args.get("base", "HEAD"), args.get("head", "HEAD"))
+    else:
+        return _error_accion("norma_inspeccionar", f"accion no soportada: {accion}")
+    return _con_detalle(res, args, "resumen")
+
+
+def _cap_ejecutar(args: dict) -> dict:
+    res = ejecutar_flujo(args.get("repo", "."), flujo=str(args.get("flujo", "cambios")))
+    return _con_detalle(res, args, "minimo")
+
+
+def _cap_auditar(args: dict) -> dict:
+    area = args.get("area", "arquitectura")
+    repo = args.get("repo", ".")
+    mapa = {
+        "documentacion": auditar_documentacion,
+        "seguridad": auditar_seguridad,
+        "codigo": auditar_codigo,
+        "arquitectura": auditar_arquitectura,
+    }
+    fn = mapa.get(area)
+    if fn is None:
+        return _error_accion("norma_auditar", f"area no soportada: {area}")
+    return _con_detalle(fn(repo), args, "resumen")
+
+
+def _cap_documentar(args: dict) -> dict:
+    accion = args.get("accion", "doc_tecnico")
+    repo = args.get("repo", ".")
+    if accion == "documentar":
+        return documentar(repo)
+    if accion == "generar_documento":
+        return generar_documento(args.get("tipo", ""), args.get("destino", "docs/"), args.get("contexto", ""))
+    if accion == "doc_tecnico":
+        ruta = escribir_doc_tecnico_local(repo)
+        return build_result(
+            tipo="documentacion",
+            estado="ok",
+            resumen={"verificados": 1, "superados": 1, "fallidos": 0, "advertencias": 0},
+            incidencias=[],
+            evidencia={"accion": "doc_tecnico_generar", "archivo": str(ruta)},
+        )
+    if accion == "roadmap_sync":
+        return _tool_roadmap_sync(args)
+    return _error_accion("norma_documentar", f"accion no soportada: {accion}")
+
+
+def _cap_proyecto(args: dict) -> dict:
+    accion = args.get("accion", "adoptar")
+    repo = args.get("repo", ".")
+    if accion == "adoptar":
+        return adoptar(repo, dry_run=bool(args.get("dry_run", True)), force=bool(args.get("force", False)))
+    if accion == "estructura":
+        return aplicar_estructura(repo, force=bool(args.get("force", False)))
+    if accion == "licencia":
+        return aplicar_licencia(args.get("preset", PRESET_POR_DEFECTO), repo, force=bool(args.get("force", False)))
+    if accion == "personalizar":
+        return personalizar(args.get("proyecto", "proyecto"), repo, args.get("config") or {})
+    return _error_accion("norma_proyecto", f"accion no soportada: {accion}")
+
+
+def _cap_resultados(args: dict) -> dict:
+    accion = args.get("accion", "listar")
+    repo = args.get("repo", ".")
+    if accion == "listar":
+        return listar_runs(repo, limit=int(args.get("limit", 20)))
+    if accion == "consultar":
+        inc = str(args.get("incidencia") or "").strip() or None
+        return consultar_run(repo, str(args.get("run_id") or ""), incidencia_id=inc)
+    if accion == "tokens":
+        return medir_tokens(repo, args.get("operacion", "contexto"))
+    return _error_accion("norma_resultados", f"accion no soportada: {accion}")
+
+
 _TOOL_HANDLERS: dict[str, Callable[[dict], dict]] = {
     "cambios": lambda args: analyze(args.get("repo", ".")),
     "contexto": lambda args: generar_contexto(args.get("repo", ".")),
@@ -127,6 +241,13 @@ _TOOL_HANDLERS: dict[str, Callable[[dict], dict]] = {
     "tokens": lambda args: medir_tokens(args.get("repo", "."), args.get("operacion", "contexto")),
     "adoptar": lambda args: adoptar(args.get("repo", "."), dry_run=bool(args.get("dry_run", True)), force=bool(args.get("force", False))),
     "roadmap_sync": _tool_roadmap_sync,
+    # Capacidades consolidadas (ADR-0007 Fase 3)
+    "norma_inspeccionar": _cap_inspeccionar,
+    "norma_ejecutar": _cap_ejecutar,
+    "norma_auditar": _cap_auditar,
+    "norma_documentar": _cap_documentar,
+    "norma_proyecto": _cap_proyecto,
+    "norma_resultados": _cap_resultados,
 }
 
 
