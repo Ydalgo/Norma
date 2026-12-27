@@ -32,12 +32,12 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [ ] *Sin tareas asignadas*
 
 ### Fase 2 - Funciones de normas
->Funciones de normas: esquema v1, 19 acciones CLI, 17 herramientas MCP, API formal, personalizacion, adoptar
+>Funciones de normas: esquema v1, acciones CLI, herramientas MCP, API formal, personalizacion, adoptar
 
 - [ ] *Sin tareas asignadas*
 
 ### Fase 2.1 - Coherencia y pruebas
->Coherencia y pruebas: seccion Reglas, recuentos sincronizados, tokens en MCP, suite 27 tests en CI
+>Coherencia y pruebas: seccion Reglas, recuentos sincronizados, tokens en MCP, suite de tests en CI
 
 - [ ] *Sin tareas asignadas*
 
@@ -47,12 +47,12 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [ ] *Sin tareas asignadas*
 
 ### Fase 4 - Consolidacion
->Consolidacion: baterias genericas, verificar real, SBOM/SEC-SUP, controles v2, fragmentacion niveles, auditoria seguridad, renombrar, limite ficheros, NORMA-SEC-001
+>Consolidacion: baterias genericas, verificar real, SBOM/SEC-SUP, controles v2, fragmentacion, auditoria seguridad, NORMA-SEC-001, ADR-0005/0006
 
 - [ ] *Sin tareas asignadas*
 
 ### Fase 4.1 - Automatizacion roadmap/CHANGELOG
->Automatizacion determinista roadmap/CHANGELOG desde BD: fases<->tareas, tasks COMPLETED->releases, vistas activos/completados, event log, CLI/MCP sync, check en verificar
+>Automatizacion determinista roadmap/CHANGELOG, preflight, motor de flujos DAG (ADR-0007), detalle adaptativo y pipeline unico
 
 - [ ] *Sin tareas asignadas*
 

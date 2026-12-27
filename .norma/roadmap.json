@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "fases": [
+    {
+      "id": "F0",
+      "nombre": "Fase 0 - Fundacion",
+      "orden": 0,
+      "descripcion": "Fundacion del proyecto: AGENTS.md, INDICE.md, niveles UNIVERSALES/TECNOLOGIAS/PROCEDIMIENTOS/VERIFICACION"
+    },
+    {
+      "id": "F1",
+      "nombre": "Fase 1 - Contenido semilla",
+      "orden": 1,
+      "descripcion": "Contenido semilla: normas universales, tecnologias, procedimientos, criterios de verificacion"
+    },
+    {
+      "id": "F2",
+      "nombre": "Fase 2 - Funciones de normas",
+      "orden": 2,
+      "descripcion": "Funciones de normas: esquema v1, acciones CLI, herramientas MCP, API formal, personalizacion, adoptar"
+    },
+    {
+      "id": "F2.1",
+      "nombre": "Fase 2.1 - Coherencia y pruebas",
+      "orden": 3,
+      "descripcion": "Coherencia y pruebas: seccion Reglas, recuentos sincronizados, tokens en MCP, suite de tests en CI"
+    },
+    {
+      "id": "F3",
+      "nombre": "Fase 3 - Adopcion",
+      "orden": 4,
+      "descripcion": "Adopcion: repositorio publico, DCO, PQC, licencia/estructura, adoptar, primer proyecto real (GTM)"
+    },
+    {
+      "id": "F4",
+      "nombre": "Fase 4 - Consolidacion",
+      "orden": 5,
+      "descripcion": "Consolidacion: baterias genericas, verificar real, SBOM/SEC-SUP, controles v2, fragmentacion, auditoria seguridad, NORMA-SEC-001, ADR-0005/0006"
+    },
+    {
+      "id": "F4.1",
+      "nombre": "Fase 4.1 - Automatizacion roadmap/CHANGELOG",
+      "orden": 6,
+      "descripcion": "Automatizacion determinista roadmap/CHANGELOG, preflight, motor de flujos DAG (ADR-0007), detalle adaptativo y pipeline unico"
+    }
+  ]
+}
