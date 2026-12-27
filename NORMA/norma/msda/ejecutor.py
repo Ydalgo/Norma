@@ -7,14 +7,13 @@ from __future__ import annotations
 import json
 import sqlite3
 import importlib
-import hashlib
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 from uuid import UUID
 
-from .modelos import AccionRegla, TipoAccion, EstadoSincronizacion
+from .modelos import uuid7
 
 # Registro de verificadores autorizados (allowlist)
 VERIFICADORES_AUTORIZADOS = {
@@ -87,8 +86,8 @@ class ActionExecutor:
         tipo = accion.get("tipo_accion")
         params = accion.get("parametros", {})
         condicion = accion.get("condicion", {})
-        reversible = accion.get("reversible", True)
-        accion_compensatoria = accion.get("accion_compensatoria", {})
+        accion.get("reversible", True)
+        accion.get("accion_compensatoria", {})
         requiere_aprobacion = accion.get("requiere_aprobacion", False)
         
         # Evaluar condición si existe
@@ -221,7 +220,7 @@ class ActionExecutor:
         
         with self._transaccion("automatizacion") as conn:
             for proyecto_id in proyectos_ids:
-                tarea_id = uuid7()
+                uuid7()
                 conn.execute("""
                     INSERT INTO tarea_pendiente (id, tipo, prioridad, payload_json, regla_id, evento_id, max_intentos, fecha_programada)
                     VALUES (?, 'notificar_responsable', 5, ?, NULL, NULL, 3, datetime('now'))
@@ -236,7 +235,7 @@ class ActionExecutor:
     
     def _crear_tarea_revision(self, params: Dict, ctx: Dict) -> Tuple[bool, str, Dict]:
         """Crea tarea de revisión manual."""
-        tarea_id = uuid7()
+        uuid7()
         
         with self._transaccion("automatizacion") as conn:
             conn.execute("""
@@ -276,8 +275,8 @@ class ActionExecutor:
         
         with self._transaccion("conocimiento") as conn:
             if dominios:
-                placeholders = ",".join("?" * len(dominios))
-                conn.execute(f"""
+                ",".join("?" * len(dominios))
+                conn.execute("""
                     UPDATE metadatos_indexacion SET valor = datetime('now') 
                     WHERE clave IN ('ultima_indexacion', 'version_catalogo_indexado')
                 """)
@@ -355,7 +354,7 @@ class ActionExecutor:
     
     def _crear_incidencia(self, params: Dict, ctx: Dict) -> Tuple[bool, str, Dict]:
         """Crea incidencia de seguridad."""
-        incidencia_id = uuid7()
+        uuid7()
         
         with self._transaccion("seguridad") as conn:
             conn.execute("""

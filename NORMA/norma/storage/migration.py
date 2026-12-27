@@ -8,16 +8,14 @@ import hashlib
 import json
 import shutil
 import sqlite3
-import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Callable
+from typing import Dict, List, Optional, Callable
 from enum import Enum
 import threading
 
-from .paths import DatabaseConfig, ensure_directory, get_disk_space
-from .disk_space import check_disk_space, require_disk_space
+from .paths import DatabaseConfig
 from norma.dependencias import (
     CONFIG_FILE_NAME,
     PROJECT_DB_FILE_NAME,

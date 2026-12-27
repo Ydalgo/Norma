@@ -104,8 +104,16 @@ _PATRONES_TOOL_ABUSE = re.compile(
 _EXT_TEXTO = (
     ".md", ".py", ".toml", ".json", ".yaml", ".yml",
     ".txt", ".sh", ".ps1", ".cfg", ".ini",
+    ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx",
+    ".go", ".rs", ".java", ".cs", ".php",
+    ".c", ".h", ".cpp", ".hpp", ".sql",
+    ".html", ".htm", ".css", ".env",
 )
-_EXT_CODIGO = (".py", ".sh", ".ps1", ".js", ".ts")
+_EXT_CODIGO = (
+    ".py", ".sh", ".ps1", ".js", ".jsx", ".mjs", ".cjs",
+    ".ts", ".tsx", ".go", ".rs", ".java", ".cs", ".php",
+    ".c", ".h", ".cpp", ".hpp",
+)
 _EXT_CONFIG = (".yaml", ".yml", ".toml", ".json", ".cfg", ".ini", ".xml")
 
 
@@ -349,11 +357,153 @@ def _linea_permite_fixture(lineas: list, num_linea: int, categoria: str = "gener
     return False
 
 
+def _escanear_secretos_archivo(
+    rel: str,
+    contenido: str,
+    lineas: list[str],
+    sufijo: str,
+    incidencias: list[dict],
+    omitidos_por_fixture: list[dict],
+    checks_fallados: set[str],
+) -> None:
+    for nombre_patron, patron, es_formato in _PATRONES_SECRETOS:
+        for coincidencia in patron.finditer(contenido):
+            linea = contenido.count("\n", 0, coincidencia.start()) + 1
+            if _linea_permite_fixture(lineas, linea, "secretos"):
+                omitidos_por_fixture.append(
+                    {"referencia": rel, "linea": linea, "regla": nombre_patron}
+                )
+                continue
+            es_error = es_formato or sufijo != ".md"
+            if es_error:
+                checks_fallados.add("secretos")
+            incidencias.append(
+                {
+                    "identificador": f"SEC-{len(incidencias) + 1:03d}",
+                    "tipo": TIPO,
+                    "severidad": "error" if es_error else "advertencia",
+                    "referencia": rel,
+                    "detalle": f"se detecto un secreto ({nombre_patron}) en la linea {linea}; valor redactado",
+                }
+            )
+
+
+def _escanear_cripto_y_http_archivo(
+    rel: str,
+    contenido: str,
+    lineas: list[str],
+    sufijo: str,
+    excepciones_cripto: list,
+    incidencias: list[dict],
+    omitidos_por_fixture: list[dict],
+    checks_fallados: set[str],
+) -> None:
+    if sufijo in _EXT_CODIGO:
+        for patron in _PATRONES_CRYPTO_DEBIL:
+            for coincidencia in patron.finditer(contenido):
+                linea = contenido.count("\n", 0, coincidencia.start()) + 1
+                if _linea_permite_fixture(lineas, linea):
+                    omitidos_por_fixture.append(
+                        {"referencia": rel, "linea": linea, "regla": "cripto_debil"}
+                    )
+                    continue
+                exc_cripto = _excepcion_cripto_aplicable(
+                    rel, coincidencia.group(0), excepciones_cripto
+                )
+                if exc_cripto is not None:
+                    omitidos_por_fixture.append(
+                        {
+                            "referencia": rel,
+                            "linea": linea,
+                            "regla": "cripto_debil",
+                            "algoritmo": exc_cripto["algoritmo"],
+                            "motivo": exc_cripto["motivo"],
+                        }
+                    )
+                    continue
+                checks_fallados.add("cripto_debil")
+                incidencias.append(
+                    {
+                        "identificador": f"SEC-{len(incidencias) + 1:03d}",
+                        "tipo": TIPO,
+                        "severidad": "advertencia",
+                        "referencia": rel,
+                        "detalle": f"criptografia clasica debil (pre-postcuantica): {coincidencia.group(0)[:60]}",
+                    }
+                )
+
+    if sufijo in _EXT_CONFIG:
+        for coincidencia in _PATRON_HTTP_PLANO.finditer(contenido):
+            linea = contenido.count("\n", 0, coincidencia.start()) + 1
+            if _linea_permite_fixture(lineas, linea):
+                omitidos_por_fixture.append(
+                    {"referencia": rel, "linea": linea, "regla": "http_plano"}
+                )
+                continue
+            checks_fallados.add("http_plano")
+            incidencias.append(
+                {
+                    "identificador": f"SEC-{len(incidencias) + 1:03d}",
+                    "tipo": TIPO,
+                    "severidad": "advertencia",
+                    "referencia": rel,
+                    "detalle": f"URL http:// sin TLS (transmision no cifrada): {coincidencia.group(0)[:60]}",
+                }
+            )
+
+
+def _escanear_amenazas_ia_archivo(
+    rel: str,
+    contenido: str,
+    lineas: list[str],
+    sufijo: str,
+    modo_estricto: bool,
+    omitidos_por_fixture: list[dict],
+) -> list[tuple[str, str, int]]:
+    if sufijo == ".md" and not modo_estricto:
+        return []
+    hallazgos: list[tuple[str, str, int]] = []
+    for tipo_ia, patron_ia, solo_codigo in (
+        ("prompt_injection", _PATRONES_IA_INJECTION, False),
+        ("model_extraction", _PATRONES_MODEL_EXTRACTION, False),
+        ("data_poisoning", _PATRONES_DATA_POISONING, False),
+        ("tool_abuse", _PATRONES_TOOL_ABUSE, True),
+    ):
+        if solo_codigo and sufijo not in _EXT_CODIGO:
+            continue
+        for coincidencia in patron_ia.finditer(contenido):
+            linea = contenido.count("\n", 0, coincidencia.start()) + 1
+            if _linea_permite_fixture(lineas, linea, "ia"):
+                omitidos_por_fixture.append(
+                    {"referencia": rel, "linea": linea, "regla": tipo_ia}
+                )
+                continue
+            hallazgos.append((tipo_ia, rel, linea))
+    return hallazgos
+
+
+def _construir_evidencia_seguridad(
+    suministro,
+    hay_workflows: bool,
+    omitidos_por_fixture: list[dict],
+):
+    sufijos = ""
+    if suministro is not None:
+        sufijos += ", SBOM/suministro"
+    if hay_workflows:
+        sufijos += ", workflows"
+    informe = f"auditoria de seguridad (secretos, cripto debil, http plano, PQC, IA{sufijos})"
+    if omitidos_por_fixture:
+        return {"informe": informe, "omitido_por_fixture": omitidos_por_fixture}
+    return f"informe: {informe}"
+
+
 def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
     root = Path(root).resolve()
-    incidencias = []
-    omitidos_por_fixture = []
-    checks_fallados = set()
+    incidencias: list[dict] = []
+    omitidos_por_fixture: list[dict] = []
+    checks_fallados: set[str] = set()
+    ia_fallos: list[tuple[str, str, int]] = []
     hay_workflows = False
     exclusiones = _exclusiones(root)
     exclusiones_sbom = _exclusiones_sbom(root, exclusiones)
@@ -371,80 +521,16 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
         lineas = contenido.splitlines()
         sufijo = ruta.suffix.lower()
 
-        for nombre_patron, patron, es_formato in _PATRONES_SECRETOS:
-            for coincidencia in patron.finditer(contenido):
-                linea = contenido.count("\n", 0, coincidencia.start()) + 1
-                if _linea_permite_fixture(lineas, linea, "secretos"):
-                    omitidos_por_fixture.append(
-                        {"referencia": rel, "linea": linea, "regla": nombre_patron}
-                    )
-                    continue
-                es_error = es_formato or sufijo != ".md"
-                if es_error:
-                    checks_fallados.add("secretos")
-                incidencias.append(
-                    {
-                        "identificador": f"SEC-{len(incidencias) + 1:03d}",
-                        "tipo": TIPO,
-                        "severidad": "error" if es_error else "advertencia",
-                        "referencia": rel,
-                        "detalle": f"se detecto un secreto ({nombre_patron}) en la linea {linea}; valor redactado",
-                    }
-                )
-
-        if sufijo in _EXT_CODIGO:
-            for patron in _PATRONES_CRYPTO_DEBIL:
-                for coincidencia in patron.finditer(contenido):
-                    linea = contenido.count("\n", 0, coincidencia.start()) + 1
-                    if _linea_permite_fixture(lineas, linea):
-                        omitidos_por_fixture.append(
-                            {"referencia": rel, "linea": linea, "regla": "cripto_debil"}
-                        )
-                        continue
-                    exc_cripto = _excepcion_cripto_aplicable(
-                        rel, coincidencia.group(0), excepciones_cripto
-                    )
-                    if exc_cripto is not None:
-                        omitidos_por_fixture.append(
-                            {
-                                "referencia": rel,
-                                "linea": linea,
-                                "regla": "cripto_debil",
-                                "algoritmo": exc_cripto["algoritmo"],
-                                "motivo": exc_cripto["motivo"],
-                            }
-                        )
-                        continue
-                    checks_fallados.add("cripto_debil")
-                    incidencias.append(
-                        {
-                            "identificador": f"SEC-{len(incidencias) + 1:03d}",
-                            "tipo": TIPO,
-                            "severidad": "advertencia",
-                            "referencia": rel,
-                            "detalle": f"criptografia clasica debil (pre-postcuantica): {coincidencia.group(0)[:60]}",
-                        }
-                    )
-
-        if sufijo in _EXT_CONFIG:
-            for coincidencia in _PATRON_HTTP_PLANO.finditer(contenido):
-                linea = contenido.count("\n", 0, coincidencia.start()) + 1
-                if _linea_permite_fixture(lineas, linea):
-                    omitidos_por_fixture.append(
-                        {"referencia": rel, "linea": linea, "regla": "http_plano"}
-                    )
-                    continue
-                checks_fallados.add("http_plano")
-                incidencias.append(
-                    {
-                        "identificador": f"SEC-{len(incidencias) + 1:03d}",
-                        "tipo": TIPO,
-                        "severidad": "advertencia",
-                        "referencia": rel,
-                        "detalle": f"URL http:// sin TLS (transmision no cifrada): {coincidencia.group(0)[:60]}",
-                    }
-                )
-
+        _escanear_secretos_archivo(
+            rel, contenido, lineas, sufijo, incidencias, omitidos_por_fixture, checks_fallados
+        )
+        _escanear_cripto_y_http_archivo(
+            rel, contenido, lineas, sufijo, excepciones_cripto,
+            incidencias, omitidos_por_fixture, checks_fallados,
+        )
+        ia_fallos.extend(
+            _escanear_amenazas_ia_archivo(rel, contenido, lineas, sufijo, modo_estricto, omitidos_por_fixture)
+        )
         if _RE_WORKFLOW.search(rel):
             hay_workflows = True
             for detalle in _problemas_workflow(contenido):
@@ -475,36 +561,6 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
             }
         )
 
-    # IA Security (SEC-AI-001): prompt injection, model extraction, data poisoning, tool abuse
-    ia_fallos = []
-    for ruta in archivos_texto:
-        sufijo = ruta.suffix.lower()
-        if sufijo == ".md" and not modo_estricto:
-            # No aplicar reglas de codigo/amenazas IA a prosa documental salvo modo estricto.
-            continue
-        rel = ruta.relative_to(root).as_posix()
-        try:
-            contenido = ruta.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            continue
-        lineas = contenido.splitlines()
-        for tipo_ia, patron_ia, solo_codigo in (
-            ("prompt_injection", _PATRONES_IA_INJECTION, False),
-            ("model_extraction", _PATRONES_MODEL_EXTRACTION, False),
-            ("data_poisoning", _PATRONES_DATA_POISONING, False),
-            ("tool_abuse", _PATRONES_TOOL_ABUSE, True),
-        ):
-            if solo_codigo and sufijo not in _EXT_CODIGO:
-                continue
-            for coincidencia in patron_ia.finditer(contenido):
-                linea = contenido.count("\n", 0, coincidencia.start()) + 1
-                if _linea_permite_fixture(lineas, linea, "ia"):
-                    omitidos_por_fixture.append(
-                        {"referencia": rel, "linea": linea, "regla": tipo_ia}
-                    )
-                    continue
-                ia_fallos.append((tipo_ia, rel, linea))
-
     if ia_fallos:
         checks_fallados.add("ia_security")
         for tipo_ia, rel, linea in ia_fallos:
@@ -514,13 +570,10 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
                     "tipo": TIPO,
                     "severidad": "error",
                     "referencia": rel,
-                    "detalle": (
-                        f"patron de amenaza IA detectado ({tipo_ia}): "
-                        f"linea {linea}"),
+                    "detalle": f"patron de amenaza IA detectado ({tipo_ia}): linea {linea}",
                 }
             )
 
-    # IA Security documentation (model cards, threat modeling)
     if not _declara_ia_security(root):
         checks_fallados.add("ia_security_doc")
         incidencias.append(
@@ -538,10 +591,7 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
         )
 
     suministro = evaluar_suministro(
-        root,
-        exclusiones_sbom,
-        _ruta_sbom_config(root),
-        _ruta_vulns_config(root),
+        root, exclusiones_sbom, _ruta_sbom_config(root), _ruta_vulns_config(root)
     )
     suministro_es_fallo = bool(suministro and suministro.get("fallo"))
     if suministro is not None and suministro.get("incidencias"):
@@ -570,29 +620,14 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
         or "ia_security" in checks_fallados
     ) else 0
     advertencias = len(
-        checks_fallados & {"cripto_debil", "http_plano", "pqc", "workflow", "ia_security_doc"})
+        checks_fallados & {"cripto_debil", "http_plano", "pqc", "workflow", "ia_security_doc"}
+    )
     if "suministro" in checks_fallados and not suministro_es_fallo:
         advertencias += 1
 
-    total = len(incidencias)
-    if omitidos_por_fixture:
-        evidencia = {
-            "informe": "auditoria de seguridad (secretos, cripto debil, http plano, PQC, IA"
-            + (", SBOM/suministro" if suministro is not None else "")
-            + (", workflows" if hay_workflows else "")
-            + ")",
-            "omitido_por_fixture": omitidos_por_fixture,
-        }
-    else:
-        evidencia = "informe: auditoria de seguridad (secretos, cripto debil, http plano, PQC, IA"
-        if suministro is not None:
-            evidencia += ", SBOM/suministro"
-        if hay_workflows:
-            evidencia += ", workflows"
-        evidencia += ")"
     return build_result(
         tipo=TIPO,
-        estado="ok" if total == 0 else "incidencias",
+        estado="ok" if not incidencias else "incidencias",
         resumen={
             "verificados": verificados,
             "superados": superados,
@@ -600,5 +635,5 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
             "advertencias": advertencias,
         },
         incidencias=incidencias,
-        evidencia=evidencia,
+        evidencia=_construir_evidencia_seguridad(suministro, hay_workflows, omitidos_por_fixture),
     )

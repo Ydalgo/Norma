@@ -6,53 +6,36 @@
 import unittest
 import tempfile
 import shutil
-import os
 import sqlite3
 from pathlib import Path
-from datetime import datetime, timezone, timedelta
-from unittest.mock import Mock, patch, MagicMock
+from datetime import datetime, timezone
+from unittest.mock import patch
 
 from norma.storage.paths import (
     DatabaseConfig,
     PathResolver,
     StorageScope,
-    get_global_db_path,
-    get_project_db_path,
-    get_ephemeral_db_path,
-    get_backup_primary_path,
-    get_backup_secondary_path,
     validate_path,
     ensure_directory,
     get_disk_space,
 )
 from norma.storage.disk_space import (
-    DiskSpaceInfo,
     check_disk_space,
     estimate_operation_size,
-    require_disk_space,
     SpaceWarningLevel,
     format_bytes,
 )
 from norma.storage.git_local import (
-    GitLocalConfig,
     GitLocalManager,
     GitStatus,
     init_git_local,
     is_git_repo,
-    git_status,
-    git_add_commit,
 )
 from norma.storage.backup import (
     BackupManager,
     BackupConfig,
-    BackupManifest,
-    BackupResult,
     BackupType,
     BackupStatus,
-    create_backup,
-    verify_backup,
-    restore_backup,
-    list_backups,
 )
 from norma.storage.migration import (
     MigrationManager,
@@ -64,10 +47,7 @@ from norma.storage.migration import (
     MigrationStepResult,
     create_migration_plan,
     migrate_database,
-    migrate_project_data,
 )
-from norma.domain.identifiers import generate_project_id
-from norma.domain.entities import Project, ProjectProfile
 
 
 class TestPaths(unittest.TestCase):
@@ -118,7 +98,7 @@ class TestPaths(unittest.TestCase):
 
     def test_ensure_directory(self):
         new_dir = self.temp_dir / "new" / "nested" / "dir"
-        result = ensure_directory(new_dir)
+        ensure_directory(new_dir)
         self.assertTrue(new_dir.exists())
         self.assertTrue(new_dir.is_dir())
 
@@ -187,7 +167,7 @@ class TestGitLocal(unittest.TestCase):
     def test_is_git_repo(self):
         self.assertFalse(is_git_repo(self.project_root))
         # Inicializa el repositorio
-        manager = init_git_local(self.project_root)
+        init_git_local(self.project_root)
         self.assertTrue(is_git_repo(self.project_root))
 
     def test_git_init(self):

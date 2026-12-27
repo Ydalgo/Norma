@@ -7,7 +7,6 @@ from __future__ import annotations
 import sqlite3
 import json
 import uuid
-from dataclasses import asdict
 from typing import List, Dict, Optional, Any
 from datetime import datetime, timezone
 
@@ -18,11 +17,9 @@ from .models import (
     InstrumentStatus,
     Requirement,
     ApplicabilityRule,
-    ApplicabilityStatus,
     CatalogSnapshot,
 )
 from .applicability import ApplicabilityEngine, ProjectProfile
-from norma.domain.identifiers import generate_id
 
 
 class CatalogService:

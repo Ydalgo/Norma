@@ -15,9 +15,7 @@ Replica el patron del actualizador de `gt`:
 
 from __future__ import annotations
 
-import json
-import os
-import shutil
+import shutil  # noqa: F401 - mockeado por pruebas como actualizador.shutil.which
 import subprocess
 import sys
 from pathlib import Path
@@ -30,25 +28,21 @@ from datetime import datetime, timezone
 
 from . import __version__
 from .dependencias import (
-    DIR_TOOLS_DEFECTO,
+    DIR_TOOLS_DEFECTO,  # noqa: F401 - reexportado (fuente unica de verdad)
     REPOS_ECOSISTEMA,
     actualizar_config_usuario,
     ahora_utc_iso,
     auto_integraciones_desactivado,
     auto_update_desactivado,
-    directorio_datos_usuario,
     es_archivo_seguro as _es_archivo_seguro,
     es_dir_seguro as _es_dir_seguro,
     es_repo_norma,
     guardar_repo_origen,
-    home_seguro,
     leer_config_usuario,
     leer_repo_origen,
-    norma_home,
     pilares_hermanos,
     repo_url_ecosistema,
     ruta_config_usuario,
-    ruta_puntero_repo_origen,
     tools_dir_defecto,
     ttl_auto_update_s,
 )
@@ -57,7 +51,7 @@ from .actualizador_integraciones import (
     _AGENTES,
     _base_agente,
     _destino_instalacion,
-    detectar_integraciones_locales,
+    detectar_integraciones_locales,  # noqa: F401 - reexportado
     sincronizar_integraciones,
 )
 

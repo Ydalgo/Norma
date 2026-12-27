@@ -54,4 +54,15 @@ def load_initial_catalog(service: CatalogService) -> Dict[str, Any]:
     return results
 
 
-import json
+__all__ = [
+    "load_jurisdictions",
+    "load_ens_instruments",
+    "load_ai_act_instruments",
+    "load_data_protection_instruments",
+    "load_other_instruments",
+    "load_ens_requirements",
+    "load_ai_act_requirements",
+    "load_rgpd_requirements",
+    "load_applicability_rules",
+    "load_initial_catalog",
+]

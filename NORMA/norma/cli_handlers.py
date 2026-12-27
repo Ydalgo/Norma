@@ -3,22 +3,9 @@
 
 """Despacho modular de subcomandos CLI de NORMA."""
 
-import argparse
 import json
-import sys
-import time
 from pathlib import Path
 
-from . import __version__
-from .actualizador import (
-    auto_sincronizar_integraciones_si_procede,
-    ejecutar_actualizacion,
-    ejecutar_auto_update_ttl,
-    ejecutar_desinstalacion,
-    ejecutar_setup,
-    sincronizar_integraciones,
-)
-from .dependencias import guardar_repo_origen
 from .adoptar import adoptar
 from .analyzers.arquitectura import auditar_arquitectura, generar_baseline
 from .analyzers.changes import analyze
@@ -27,76 +14,27 @@ from .analyzers.documentation import auditar_documentacion
 from .analyzers.duplicacion import auditar_codigo
 from .analyzers.estado import estado
 from .analyzers.security import (
-    _exclusiones,
-    _exclusiones_sbom,
-    _ruta_sbom_config,
     auditar_seguridad,
 )
 from .comparar import comparar
 from .contexto import generar_contexto
 from .core.jobs import (
-    crear_job,
-    ejecutar_worker_job,
-    lanzar_worker_desacoplado,
     resultado_jobs_inbox,
     resultado_jobs_listar,
     resultado_jobs_ver,
 )
-from .core.metricas import generar_informe_beneficios, registrar_metrica_raw
-from .core.output import build_result, compactar, emit
-from .core.preferencias import (
-    AMBITOS_VALIDOS,
-    CLAVES_EDITABLES,
-    cargar_preferencias,
-    crear_plantilla_preferencias,
-    establecer_preferencia,
-    restablecer_preferencias,
-    ruta_preferencias,
-)
-from .core.puertos import resolver_puerto_servicio
-from .core.runs import registrar_run
-from .core.sbom import (
-    comparar as comparar_sbom,
-    generar as generar_sbom,
-    ruta_sbom_defecto,
-)
-from .core.sello import generar_sello, verificar_sello
-from .core.versionado import (
-    NIVELES_VALIDOS,
-    aplicar_version,
-    verificar_versionado,
-)
+from .core.metricas import generar_informe_beneficios
+from .core.output import build_result
 from .documentar import documentar
-from .ecosistema import diagnosticar_entorno, obtener_version_info
 from .estructura import aplicar_estructura
 from .generadores.documento import generar_documento
-from .licencias import PRESET_POR_DEFECTO, aplicar_licencia, listar_presets
+from .licencias import aplicar_licencia, listar_presets
 from .personalizar import personalizar
 from .renombrar import renombrar
 from .runners.baterias import ejecutar_bateria
 from .runners.entrega import preparar_entrega
 from .tokens import medir_tokens
 from .verificar import verificar
-from .core.actualizador_normativo import (
-    agregar_fuente,
-    comprobar_normativa,
-    establecer_activa,
-    listar_fuentes,
-    marcar_adaptada,
-)
-from .reporting.roadmap_sync import sync_all, check_sync
-
-MODOS = ("vibecoding", "governance")
-
-
-from .cli_formatos import (
-    _resultado_actualizacion,
-    _resultado_desinstalacion,
-    _resultado_integracion,
-    _resultado_setup,
-)
-from .cli_parsers import _add_repo
-
 
 from .cli_handlers_gobernanza import despachar_gobernanza
 from .cli_handlers_sistema import despachar_sistema

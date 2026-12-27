@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 """Estructura estandar de git y GitHub para proyectos que adoptan el estandar."""
 
-import json
 from datetime import date
 from pathlib import Path
 

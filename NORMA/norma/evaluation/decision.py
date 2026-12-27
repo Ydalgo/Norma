@@ -9,33 +9,23 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from typing import List, Optional
 from pathlib import Path
 
 from norma.dependencias import ruta_capa_norma
 from norma.domain.entities import (
     Decision,
     Exception_,
-    Finding,
     RiskAcceptance,
-    ComplianceState,
-    RoadmapTask,
 )
 from norma.domain.identifiers import (
     generate_decision_id,
-    generate_task_id,
     generate_id,
     ID_PREFIX_EXCEPTION,
 )
 from norma.domain.states import (
     DecisionState,
-    FindingState,
-    TaskState,
-    ComplianceState,
-    TransitionError,
-    validate_transition,
 )
-from norma.domain.relationships import RelationshipType
 
 
 class DecisionType(str, Enum):

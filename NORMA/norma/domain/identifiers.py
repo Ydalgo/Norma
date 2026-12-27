@@ -8,6 +8,8 @@ Como la biblioteca estándar de Python no dispone de UUIDv7, se codifica la marc
 Formato: {prefix}-{timestamp_hex}-{random_hex}
 """
 
+from __future__ import annotations
+
 import uuid
 import time
 import threading

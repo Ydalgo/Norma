@@ -6,13 +6,11 @@ Maneja reintentos, dead letter queue, compensaciones y recuperación ante fallos
 
 from __future__ import annotations
 import sqlite3
-import json
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from uuid import UUID
 
-from .modelos import EstadoSincronizacion
 
 
 class GestorRecuperacion:

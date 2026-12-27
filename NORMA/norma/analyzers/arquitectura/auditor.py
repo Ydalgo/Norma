@@ -16,7 +16,6 @@ from .config import (
     debe_omitir_archivo,
     es_archivo_test,
     leer_baseline,
-    ruta_baseline,
 )
 from .metricas import (
     detectar_bloques_duplicados,
@@ -61,6 +60,94 @@ def _recolectar_archivos(root: Path, cfg: dict) -> tuple[list[Path], dict[str, l
     return todos, archivos_lineas, conteo
 
 
+def _evaluar_tamano_archivo(
+    rel: str,
+    n: int,
+    funcs: list[dict],
+    cfg: dict,
+    modo: str,
+    base_entry: dict | None,
+    delta_info: dict | None,
+    incidencias: list[dict],
+    archivos_fuera: list[dict],
+    sugerencias: list[str],
+) -> None:
+    if n > cfg["max_lineas_archivo"]:
+        sug = sugerir_extraccion(rel, n, funcs)
+        if modo == "legacy" and base_entry and n <= base_entry["lineas"]:
+            estado_arch = "legacy_congelado" if n == base_entry["lineas"] else "legacy_mejora"
+        elif modo == "legacy" and base_entry and n > base_entry["lineas"]:
+            estado_arch = "empeora"
+            incidencias.append(_incidencia(
+                "ARQ-003", rel,
+                f"archivo legacy crecio sobre la baseline: {base_entry['lineas']} -> {n} lineas ({delta_info['delta_pct']:+}%)",
+            ))
+        else:
+            estado_arch = "excede"
+            incidencias.append(_incidencia(
+                "ARQ-001", rel,
+                f"archivo supera max_lineas_archivo ({n} > {cfg['max_lineas_archivo']}): {sug}",
+            ))
+        archivos_fuera.append({
+            "archivo": rel,
+            "lineas": n,
+            "limite": cfg["max_lineas_archivo"],
+            "estado": estado_arch,
+            "baseline_lineas": base_entry["lineas"] if base_entry else None,
+            "delta": delta_info["delta"] if delta_info else None,
+            "delta_pct": delta_info["delta_pct"] if delta_info else None,
+            "sugerencia": sug,
+        })
+        sugerencias.append(sug)
+    elif n > cfg["aviso_lineas_archivo"]:
+        incidencias.append(_incidencia(
+            "ARQ-002", rel,
+            f"archivo supera aviso_lineas_archivo ({n} > {cfg['aviso_lineas_archivo']})",
+            severidad="advertencia",
+        ))
+        archivos_fuera.append({
+            "archivo": rel,
+            "lineas": n,
+            "limite": cfg["aviso_lineas_archivo"],
+            "estado": "aviso",
+            "baseline_lineas": base_entry["lineas"] if base_entry else None,
+            "delta": delta_info["delta"] if delta_info else None,
+            "delta_pct": delta_info["delta_pct"] if delta_info else None,
+            "sugerencia": sugerir_extraccion(rel, n, funcs),
+        })
+
+
+def _evaluar_funciones_archivo(
+    rel: str,
+    funcs: list[dict],
+    cfg: dict,
+    modo: str,
+    base_entry: dict | None,
+    nuevos: set[str],
+    incidencias: list[dict],
+) -> None:
+    for f in funcs:
+        if f["lineas"] > cfg["max_lineas_funcion"]:
+            en_base_legacy = modo == "legacy" and base_entry is not None
+            if en_base_legacy and rel not in nuevos:
+                incidencias.append(_incidencia(
+                    "ARQ-004", f"{rel}:{f['linea']}",
+                    f"funcion legacy '{f['funcion']}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
+                    severidad="advertencia",
+                ))
+            else:
+                incidencias.append(_incidencia(
+                    "ARQ-004", f"{rel}:{f['linea']}",
+                    f"funcion '{f['funcion']}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
+                ))
+        elif f["lineas"] > cfg["aviso_lineas_funcion"]:
+            incidencias.append(_incidencia(
+                "ARQ-005", f"{rel}:{f['linea']}",
+                f"funcion '{f['funcion']}' supera aviso_lineas_funcion ({f['lineas']} > {cfg['aviso_lineas_funcion']})",
+                severidad="advertencia",
+            ))
+
+
 def auditar_arquitectura(repo: str = ".") -> dict:
     """Audita modularidad, duplicación, ciclos, cohesión, trinquete y tests."""
     root = Path(repo).resolve()
@@ -94,75 +181,11 @@ def auditar_arquitectura(repo: str = ".") -> dict:
         todas_funciones.extend(funcs)
         base_entry = baseline_map.get(rel)
         delta_info = mapa_deltas.get(rel)
-
-        # Tamaño de archivo
-        if n > cfg["max_lineas_archivo"]:
-            sug = sugerir_extraccion(rel, n, funcs)
-            if modo == "legacy" and base_entry and n <= base_entry["lineas"]:
-                estado_arch = "legacy_congelado" if n == base_entry["lineas"] else "legacy_mejora"
-            elif modo == "legacy" and base_entry and n > base_entry["lineas"]:
-                estado_arch = "empeora"
-                incidencias.append(_incidencia(
-                    "ARQ-003", rel,
-                    f"archivo legacy crecio sobre la baseline: {base_entry['lineas']} -> {n} lineas ({delta_info['delta_pct']:+}%)",
-                ))
-            else:
-                estado_arch = "excede"
-                incidencias.append(_incidencia(
-                    "ARQ-001", rel,
-                    f"archivo supera max_lineas_archivo ({n} > {cfg['max_lineas_archivo']}): {sug}",
-                ))
-            archivos_fuera.append({
-                "archivo": rel,
-                "lineas": n,
-                "limite": cfg["max_lineas_archivo"],
-                "estado": estado_arch,
-                "baseline_lineas": base_entry["lineas"] if base_entry else None,
-                "delta": delta_info["delta"] if delta_info else None,
-                "delta_pct": delta_info["delta_pct"] if delta_info else None,
-                "sugerencia": sug,
-            })
-            sugerencias.append(sug)
-        elif n > cfg["aviso_lineas_archivo"]:
-            incidencias.append(_incidencia(
-                "ARQ-002", rel,
-                f"archivo supera aviso_lineas_archivo ({n} > {cfg['aviso_lineas_archivo']})",
-                severidad="advertencia",
-            ))
-            archivos_fuera.append({
-                "archivo": rel,
-                "lineas": n,
-                "limite": cfg["aviso_lineas_archivo"],
-                "estado": "aviso",
-                "baseline_lineas": base_entry["lineas"] if base_entry else None,
-                "delta": delta_info["delta"] if delta_info else None,
-                "delta_pct": delta_info["delta_pct"] if delta_info else None,
-                "sugerencia": sugerir_extraccion(rel, n, funcs),
-            })
-
-        # Funciones largas
-        for f in funcs:
-            if f["lineas"] > cfg["max_lineas_funcion"]:
-                en_base_legacy = modo == "legacy" and base_entry is not None
-                if en_base_legacy and rel not in nuevos:
-                    incidencias.append(_incidencia(
-                        "ARQ-004", f"{rel}:{f['linea']}",
-                        f"funcion legacy '{f['funcion']}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
-                        severidad="advertencia",
-                    ))
-                else:
-                    incidencias.append(_incidencia(
-                        "ARQ-004", f"{rel}:{f['linea']}",
-                        f"funcion '{f['funcion']}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
-                    ))
-            elif f["lineas"] > cfg["aviso_lineas_funcion"]:
-                incidencias.append(_incidencia(
-                    "ARQ-005", f"{rel}:{f['linea']}",
-                    f"funcion '{f['funcion']}' supera aviso_lineas_funcion ({f['lineas']} > {cfg['aviso_lineas_funcion']})",
-                    severidad="advertencia",
-                ))
-
-        # Cohesión en entrypoints
+        _evaluar_tamano_archivo(
+            rel, n, funcs, cfg, modo, base_entry, delta_info,
+            incidencias, archivos_fuera, sugerencias,
+        )
+        _evaluar_funciones_archivo(rel, funcs, cfg, modo, base_entry, nuevos, incidencias)
         if cfg.get("cohesion_por_responsabilidad", True):
             for hall in evaluar_cohesion_entrypoint(rel, lineas, funcs, cfg):
                 cohesion_hallazgos.append(hall)

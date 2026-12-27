@@ -5,8 +5,7 @@
 
 from __future__ import annotations
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-from datetime import datetime, timezone
+from typing import Dict, List, Optional
 
 from norma.dependencias import (
     INFORME_CSS_NAME,
@@ -14,9 +13,7 @@ from norma.dependencias import (
     INFORME_JS_NAME,
     leer_activo_web,
 )
-from norma.reporting.executive import ExecutiveReport, ExecutiveReportGenerator
-from norma.reporting.roadmap import RoadmapGenerator, TaskView, OperationalSummary
-from norma.reporting.summary import SummaryGenerator
+from norma.reporting.roadmap import TaskView
 
 
 def _cargar_plantilla() -> str:

@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from typing import Dict, List, Optional
 from collections import defaultdict
 
 from norma.domain.entities import (
@@ -20,10 +20,8 @@ from norma.domain.entities import (
     Project,
     ComplianceState,
 )
-from norma.domain.states import TaskState, FindingState
-from norma.domain.relationships import DependencyGraph, build_task_dependency_graph
-from norma.domain.criticality import EffectivePriority, PriorityLevel, calculate_effective_priority, CriticalityLevel
-from norma.catalog.models import Requirement as CatalogRequirement
+from norma.domain.relationships import build_task_dependency_graph
+from norma.domain.criticality import EffectivePriority, CriticalityLevel
 from norma.evaluation.critical_controls import CriticalControlPolicy, NonExceptionableControl
 
 

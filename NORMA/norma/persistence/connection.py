@@ -12,7 +12,6 @@ Tres tipos de base de datos:
 from __future__ import annotations
 import sqlite3
 import threading
-import os
 import json
 import time
 from pathlib import Path
@@ -20,7 +19,6 @@ from contextlib import contextmanager
 from typing import Optional, Iterator, Any
 from dataclasses import dataclass
 
-from norma.core.config import leer_config, guardar_config
 from norma.dependencias import (
     EPHEMERAL_DB_FILE_NAME,
     GLOBAL_DB_FILE_NAME,

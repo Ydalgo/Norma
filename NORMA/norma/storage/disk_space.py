@@ -4,11 +4,9 @@
 """Comprobación y gestión de espacio en disco para las operaciones de NORMA."""
 
 from __future__ import annotations
-import os
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Optional
 from enum import Enum
 
 from .paths import get_disk_space, ensure_directory, DatabaseConfig

@@ -44,6 +44,7 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 | Verificacion | `verificar` | `verificar` | verificacion | Cambios + comandos configurados ejecutados por codigo (`verificar.comandos`). |
 | Documentacion | `auditar documentacion` | `auditar_documentacion` | documentacion | Integridad documental. |
 | Auditoria de codigo | `auditar codigo` | `auditar_codigo` | codigo | Duplicacion de constantes entre ficheros. |
+| Auditoria de arquitectura | `auditar arquitectura` | `auditar_arquitectura` | arquitectura | Modularidad, duplicacion, ciclos de imports, cohesion de entrypoints y pruebas de modulos nuevos. |
 | Seguridad | `auditar seguridad` | `auditar_seguridad` | seguridad | Escaneo de secretos. |
 | Diagnostico | `diagnostico` | `diagnostico` | diagnostico | Analisis de errores/logs. |
 | Pruebas | `pruebas` | `pruebas` | pruebas | Ejecucion de baterias. |
@@ -87,5 +88,5 @@ Definir el contrato formal con el que la herramienta NORMA expone operaciones a 
 
 - Envelope canonico implementado y validado.
 - CLI: comandos de nivel superior con contrato `norma/v1`.
-- MCP expone 19 herramientas (sin `renombrar`, que es exclusivo de CLI por seguridad).
+- MCP expone 20 herramientas (sin `renombrar`, que es exclusivo de CLI por seguridad).
 - Suite de pruebas en `NORMA/tests/` (unittest/pytest) ejecutada en CI.

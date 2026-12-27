@@ -8,19 +8,18 @@ from __future__ import annotations
 import json
 import hashlib
 import sqlite3
-from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
 from .modelos import uuid7
-from .eventos import EventStore, crear_evento
+from .eventos import EventStore
 from .reglas import RuleEngine, Planificador
 from .ejecutor import ActionExecutor
 from .recuperacion import GestorRecuperacion
 from .validacion import ValidadorConsistencia
-from .modelos import Evento, EstadoSincronizacion, TipoEvento
+from .modelos import Evento
 
 
 class MSDA:
@@ -137,7 +136,7 @@ class MSDA:
         hash_data = json.dumps(hash_data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         hash_evento = hashlib.sha256(hash_data.encode("utf-8")).hexdigest()
         
-        evento = Evento(
+        Evento(
             id=evento_id,
             tipo_evento="actualizacion",
             origen_base=origen_base,
@@ -232,7 +231,7 @@ class MSDA:
         
         try:
             # Planificar acciones
-            acciones = self.rule_engine.obtener_acciones(UUID(regla_id))
+            self.rule_engine.obtener_acciones(UUID(regla_id))
             
             # Ejecutar cada acción en orden
             for accion in regla.get("acciones", []):
@@ -285,7 +284,7 @@ class MSDA:
     
     def _crear_solicitud_aprobacion(self, accion: Dict, evento: Evento) -> None:
         """Crea solicitud de aprobación humana para acción que la requiere."""
-        aprobacion_id = uuid7()
+        uuid7()
         with self._conexion("automatizacion") as conn:
             conn.execute("""
                 INSERT INTO aprobacion (id, tarea_id, aprobador_id, decision, justificacion, fecha_solicitud)
@@ -326,7 +325,7 @@ class MSDA:
         Returns:
             (roadmap_changed, changelog_changed)
         """
-        from .reporting.roadmap_sync import sync_roadmap_md, sync_changelog_md, check_sync
+        from ..reporting.roadmap_sync import check_sync, sync_all
         
         if check_only:
             return check_sync(proyecto_raiz)
@@ -359,11 +358,7 @@ class MSDA:
     def procesar_tareas_pendientes(self, limite: int = 20) -> int:
         """Procesa cola de tareas pendientes (reintentos, aprobaciones, compensaciones)."""
         return self.recuperacion.procesar_tareas_pendientes(limite)
-    
-    def verificar_consistencia_global(self) -> Dict[str, Any]:
-        """Ejecuta validación completa de consistencia cross-BD."""
-        return self.validador.generar_reporte_consistencia()
-    
+
     def generar_snapshot_catalogo(self, version_semver: str, firma: str = "", origen: str = "oficial") -> Dict[str, Any]:
         """Genera snapshot firmado del catálogo normativo."""
         with self._conexion("normativa") as conn:
@@ -408,21 +403,6 @@ class MSDA:
 
 
 # Funciones de utilidad (reexportadas desde validacion.py)
-def calcular_hash_catalogo(conexion_catalogo: sqlite3.Connection) -> str:
-    from .validacion import calcular_hash_catalogo
-    return calcular_hash_catalogo(conexion_catalogo)
-
-
-def verificar_hash_catalogo(conexion_catalogo: sqlite3.Connection, hash_esperado: str) -> bool:
-    from .validacion import verificar_hash_catalogo
-    return verificar_hash_catalogo(conexion_catalogo, hash_esperado)
-
-
-def aplicar_paquete_actualizacion(db_path: Path, paquete_path: Path, certificado_path: Optional[Path] = None) -> Dict[str, Any]:
-    from .validacion import aplicar_paquete_actualizacion
-    return aplicar_paquete_actualizacion(db_path, paquete_path, certificado_path)
-
-
 def calcular_hash_catalogo(conexion_catalogo: sqlite3.Connection) -> str:
     from .validacion import calcular_hash_catalogo as _calcular
     return _calcular(conexion_catalogo)

@@ -17,7 +17,6 @@ from typing import Optional
 from norma.persistence.connection import ProjectDatabase
 from norma.persistence.repositories import SQLiteTaskRepository
 from norma.domain.entities import TaskState, RoadmapTask
-from norma.domain.identifiers import generate_task_id
 
 
 # Marcadores para preservar secciones manuales
@@ -60,10 +59,24 @@ def _get_connection(project_root: Path, conn: Optional[sqlite3.Connection] = Non
     return db.connect()
 
 
-def ensure_phases_in_db(conn: sqlite3.Connection) -> list[PhaseInfo]:
+def _inferir_project_id(conn: sqlite3.Connection) -> str:
+    """Devuelve el id del proyecto real en BD o 'PRJ-1' como fallback."""
+    try:
+        fila = conn.execute("SELECT id FROM project LIMIT 1").fetchone()
+        if fila and fila[0]:
+            return str(fila[0])
+    except sqlite3.Error:
+        pass
+    return "PRJ-1"
+
+
+def ensure_phases_in_db(
+    conn: sqlite3.Connection,
+    phases_config: Optional[list[tuple[str, str, int, str]]] = None,
+) -> list[PhaseInfo]:
     """Garantiza que las fases del roadmap existan en la BD y las devuelve."""
     # Definición canónica de fases (extraída de docs/ROADMAP.md)
-    canonical_phases = [
+    canonical_phases = phases_config or [
         ("F0", "Fase 0 - Fundacion", 0, "Fundacion del proyecto: AGENTS.md, INDICE.md, niveles UNIVERSALES/TECNOLOGIAS/PROCEDIMIENTOS/VERIFICACION"),
         ("F1", "Fase 1 - Contenido semilla", 1, "Contenido semilla: normas universales, tecnologias, procedimientos, criterios de verificacion"),
         ("F2", "Fase 2 - Funciones de normas", 2, "Funciones de normas: esquema v1, 19 acciones CLI, 17 herramientas MCP, API formal, personalizacion, adoptar"),
@@ -116,9 +129,9 @@ def load_roadmap_from_db(project_root: Path, conn: Optional[sqlite3.Connection] 
 
         repo = SQLiteTaskRepository(conn)
 
-        # Cargar todas las tareas del proyecto (project_id = 'PRJ-1' por defecto en tests)
-        # En producción, se debería inferir el project_id de la BD
-        all_tasks = repo.get_by_project("PRJ-1")
+        # Inferir project_id real desde la BD en lugar de asumir 'PRJ-1'
+        project_id = _inferir_project_id(conn)
+        all_tasks = repo.get_by_project(project_id)
         if not all_tasks:
             cursor = conn.execute("SELECT * FROM roadmap_tasks")
             import json

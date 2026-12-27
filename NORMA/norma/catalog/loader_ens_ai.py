@@ -4,18 +4,10 @@
 """Cargadores de requisitos ENS y AI Act del catalogo inicial."""
 
 from __future__ import annotations
-import json
-from typing import List, Dict, Any
-from datetime import datetime, timezone
+from typing import List
 
 from .models import (
-    Jurisdiction,
-    Instrument,
-    InstrumentType,
-    InstrumentStatus,
     Requirement,
-    ApplicabilityRule,
-    ApplicabilityStatus,
 )
 from .service import CatalogService
 from norma.domain.identifiers import (

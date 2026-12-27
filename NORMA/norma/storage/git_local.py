@@ -5,16 +5,13 @@
 
 from __future__ import annotations
 import subprocess
-import json
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Dict, Any, Optional, Tuple
-from datetime import datetime, timezone
+from typing import List, Dict, Any, Optional
 from enum import Enum
 
 from norma.dependencias import NORMA_DIR_NAME, RUNS_FILE_NAME
-from .paths import ensure_directory, validate_path
+from .paths import ensure_directory
 
 
 class GitError(Exception):

@@ -9,7 +9,7 @@ import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from uuid import UUID
 
 
@@ -190,7 +190,7 @@ class ValidadorConsistencia:
                             try:
                                 from uuid import UUID
                                 fila_dict[k] = str(UUID(bytes_le=v))
-                            except:
+                            except ValueError:
                                 fila_dict[k] = v.hex()
                     partes.append(json.dumps(fila_dict, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
             
@@ -403,7 +403,7 @@ def calcular_hash_catalogo(conexion_catalogo: sqlite3.Connection) -> str:
                     try:
                         from uuid import UUID
                         fila_dict[k] = str(UUID(bytes_le=v))
-                    except:
+                    except ValueError:
                         fila_dict[k] = v.hex()
             partes.append(json.dumps(fila_dict, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
     
@@ -461,7 +461,6 @@ def aplicar_paquete_actualizacion(db_path: Path, paquete_path: Path, certificado
     """
     import zipfile
     import tempfile
-    import shutil
     
     with tempfile.TemporaryDirectory() as tmpdir:
         # Extraer paquete
@@ -477,13 +476,13 @@ def aplicar_paquete_actualizacion(db_path: Path, paquete_path: Path, certificado
             return {"ok": False, "error": "Manifest no encontrado en paquete"}
         
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         
         if sig_path.exists():
             # Verificar firma Ed25519
-            sig = sig_path.read_bytes()
+            sig_path.read_bytes()
             if cert_path.exists():
-                cert_pem = cert_path.read_text()
+                cert_path.read_text()
                 # Verificar certificado y firma
                 pass  # Implementar verificación Ed25519
         
@@ -530,7 +529,7 @@ def aplicar_paquete_actualizacion(db_path: Path, paquete_path: Path, certificado
                 conn.execute(f"DELETE FROM {tabla} WHERE id = ?", (id_registro,))
             
             # Actualizar versión catálogo
-            cursor = conn.execute(
+            conn.execute(
                 "INSERT INTO version_catalogo (id, version_semver, fecha_publicacion, hash_catalogo, version_esquema, cambios_json, firma, origen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (str(__import__('uuid').uuid7()), manifest["version_catalogo_hasta"], datetime.utcnow().isoformat(), "PENDING_HASH", "1.0", json.dumps(manifest["cambios"], ensure_ascii=False), "", "paquete_firmado")
             )
@@ -559,5 +558,4 @@ def aplicar_paquete_actualizacion(db_path: Path, paquete_path: Path, certificado
 
 if __name__ == "__main__":
     # Test básico de validación
-    import sys
     print("Módulo validación cargado correctamente")

@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from .config import EXTENSIONES_CSS, EXTENSIONES_JS, EXTENSIONES_PYTHON
@@ -32,11 +33,19 @@ def leer_lineas(ruta: Path) -> list[str]:
         return []
 
 
+@lru_cache(maxsize=256)
+def _parse_python_ast(rel: str, contenido: str) -> ast.Module | None:
+    """Parsea un módulo Python una única vez por `(ruta, contenido)`."""
+    try:
+        return ast.parse(contenido, filename=rel)
+    except (SyntaxError, ValueError):
+        return None
+
+
 def _funciones_python(rel: str, contenido: str) -> list[dict]:
     """Extrae funciones y métodos de un módulo Python usando AST."""
-    try:
-        arbol = ast.parse(contenido, filename=rel)
-    except (SyntaxError, ValueError):
+    arbol = _parse_python_ast(rel, contenido)
+    if arbol is None:
         return []
     salida = []
     for nodo in ast.walk(arbol):
@@ -110,7 +119,9 @@ def detectar_bloques_duplicados(
         norm = [
             (idx + 1, ln.strip())
             for idx, ln in enumerate(lineas)
-            if ln.strip() and not _RE_BLOQUE_VACIO.match(ln)
+            if ln.strip()
+            and not _RE_BLOQUE_VACIO.match(ln)
+            and not ln.lstrip().startswith(("import ", "from "))
         ]
         if len(norm) < min_lineas:
             continue
@@ -154,9 +165,8 @@ def _modulo_desde_rel(rel: str) -> str:
 
 def _imports_python(rel: str, contenido: str, mapa_modulos: dict[str, str]) -> set[str]:
     """Resuelve imports internos Python hacia rutas relativas del repositorio."""
-    try:
-        arbol = ast.parse(contenido, filename=rel)
-    except (SyntaxError, ValueError):
+    arbol = _parse_python_ast(rel, contenido)
+    if arbol is None:
         return set()
     actual_mod = _modulo_desde_rel(rel)
     partes_actual = actual_mod.split(".") if actual_mod else []

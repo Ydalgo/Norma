@@ -5,15 +5,12 @@
 
 from __future__ import annotations
 import hashlib
-import json
-import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, List as TypingList
+from typing import Any, Dict, List, Optional, Tuple
 from enum import Enum
 import time
 
-from norma.persistence.connection import ProjectDatabase, GlobalDatabase, EphemeralDatabase
 
 
 class EmbeddingModel(str, Enum):
@@ -192,7 +189,7 @@ class EmbeddingRetriever:
             threshold or self.config.similarity_threshold
         )
 
-        execution_time = (time.perf_counter() - start) * 1000
+        (time.perf_counter() - start) * 1000
 
         return {
             "results": results,
@@ -218,7 +215,6 @@ class EmbeddingRetriever:
 
         # Busca entre los tipos de entidad
         all_results = []
-        types = entity_types or ["requirement", "finding", "decision", "task", "evidence", "document", "code"]
 
         for entity_type in entity_types:
             try:

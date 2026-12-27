@@ -6,41 +6,33 @@
 import unittest
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from unittest.mock import Mock
 
 from norma.domain.entities import (
     Project,
     ProjectProfile,
     Finding,
     Decision,
-    Exception_,
     RoadmapTask,
-    Evidence,
     Assessment,
-    AssessmentItem,
-    ComplianceState,
 )
 from norma.catalog.models import Requirement as CatalogRequirement
 from norma.domain.identifiers import (
     generate_finding_id,
     generate_decision_id,
     generate_task_id,
-    generate_evidence_id,
     generate_project_id,
     generate_assessment_id,
-    generate_requirement_id,
 )
 from norma.domain.states import (
     ComplianceState,
     DecisionState,
     TaskState,
-    FindingState,
 )
-from norma.reporting.roadmap import RoadmapGenerator, OperationalSummary
+from norma.reporting.roadmap import RoadmapGenerator
 from norma.reporting.summary import SummaryGenerator
 from norma.reporting.executive import ExecutiveReportGenerator, ExecutiveReport
-from norma.reporting.html import HTMLReportGenerator, generate_html_report
-from norma.evaluation.critical_controls import CriticalControlPolicy, NonExceptionableControl
+from norma.reporting.html import HTMLReportGenerator
+from norma.evaluation.critical_controls import CriticalControlPolicy
 
 
 class TestOperationalSummary(unittest.TestCase):

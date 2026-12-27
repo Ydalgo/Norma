@@ -23,6 +23,22 @@ class TestCliHandlersModulos(unittest.TestCase):
         args = SimpleNamespace(comando="contexto", modo="vibecoding")
         self.assertIsNone(despachar_gobernanza(args, ".", False, False, lambda *a, **kw: 0))
 
+    def test_gobernanza_subcomandos_sin_accion_devuelven_2_sin_error(self):
+        import contextlib
+        import io
+
+        for comando, accion in (
+            ("preferencias", "desconocida"),
+            ("sello", "desconocida"),
+            ("sbom", None),
+        ):
+            args = SimpleNamespace(comando=comando, accion=accion, modo="vibecoding")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = despachar_gobernanza(args, ".", False, False, lambda *a, **kw: 0)
+            self.assertEqual(code, 2, f"Esperado 2 en {comando}")
+            self.assertIn("usage:", buf.getvalue().lower())
+
 
 if __name__ == "__main__":
     unittest.main()

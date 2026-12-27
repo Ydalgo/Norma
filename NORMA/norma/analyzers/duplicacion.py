@@ -105,12 +105,15 @@ def _constantes(ruta: Path) -> dict:
 
 def auditar_codigo(root: str = ".") -> dict:
     root = Path(root).resolve()
+    patrones_excluir = _exclusiones(root)
     definiciones: dict = {}
     analizados = 0
     for ruta in listar_archivos(root, extensiones=".py"):
         if "plantillas" in ruta.parts:
             continue  # copias autonomas por diseno (se distribuyen tal cual)
         rel = ruta.relative_to(root).as_posix()
+        if patrones_excluir and _excluido(rel, patrones_excluir):
+            continue
         constantes = _constantes(ruta)
         if constantes:
             analizados += 1

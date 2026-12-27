@@ -1,0 +1,10 @@
+# Configuracion canonica de Ruff para NORMA (compatible con requires-python >= 3.9)
+target-version = "py39"
+line-length = 120
+
+[lint]
+select = ["E", "F"]
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+"NORMA/norma/**/__init__.py" = ["F401"]

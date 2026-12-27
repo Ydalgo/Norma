@@ -7,19 +7,15 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
-import sqlite3
 import tarfile
-import tempfile
-import os
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Callable
+from typing import Dict, List, Optional, Any
 from enum import Enum
 import threading
 
-from .paths import DatabaseConfig, ensure_directory, get_disk_space
-from .disk_space import check_disk_space, require_disk_space, DiskSpaceInfo, SpaceWarningLevel
+from .paths import ensure_directory, get_disk_space
 from norma.dependencias import directorio_backups_defecto
 
 
@@ -265,7 +261,7 @@ class BackupManager:
 
     def _create_archive(self, source_paths: List[Path], dest_path: Path) -> None:
         """Crea un archivo tar comprimido."""
-        with tarfile.open(dest_path, f"w:gz", compresslevel=6) as tar:
+        with tarfile.open(dest_path, "w:gz", compresslevel=6) as tar:
             for src in source_paths:
                 src = Path(src)
                 if src.is_file():
@@ -505,7 +501,7 @@ class BackupManager:
             secondary_space = get_disk_space(self.config.secondary_dir)
             if secondary_space.get("free", 0) < required:
                 raise RuntimeError(
-                    f"Espacio insuficiente en el directorio de copias secundario"
+                    "Espacio insuficiente en el directorio de copias secundario"
                 )
 
 

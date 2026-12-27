@@ -5,9 +5,9 @@
 
 from __future__ import annotations
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 from pathlib import Path
 
 from norma.domain.entities import (
@@ -18,10 +18,9 @@ from norma.domain.entities import (
     Exception_,
     RoadmapTask,
     Requirement,
-    Evidence,
 )
 from norma.domain.states import ComplianceState, DecisionState, TaskState
-from norma.reporting.roadmap import RoadmapGenerator, OperationalSummary
+from norma.reporting.roadmap import RoadmapGenerator
 from norma.reporting.summary import SummaryGenerator
 from norma.evaluation.critical_controls import CriticalControlPolicy, NonExceptionableControl
 
@@ -121,7 +120,7 @@ class ExecutiveReportGenerator:
 
     def generate(self, generated_by: str = "NORMA Engine") -> ExecutiveReport:
         """Genera el informe ejecutivo completo."""
-        operational_summary = self.roadmap_generator.generate_operational_summary()
+        self.roadmap_generator.generate_operational_summary()
         detailed_roadmap = self.roadmap_generator.generate_detailed_roadmap()
 
         return ExecutiveReport(

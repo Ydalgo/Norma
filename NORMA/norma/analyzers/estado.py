@@ -3,7 +3,6 @@
 
 """Analizador de estado del repositorio para DevTools."""
 
-import json
 from pathlib import Path
 
 from ..core.git import run_git as _run_git

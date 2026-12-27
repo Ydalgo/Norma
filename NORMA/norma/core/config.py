@@ -11,16 +11,31 @@ from pathlib import Path
 from ..dependencias import CONFIG_FILE_NAME, es_archivo_seguro, ruta_capa_norma, ruta_config
 
 
+_CACHE_CONFIG: dict[str, tuple[int, int, dict]] = {}
+
+
+def _clave_config(ruta: Path) -> str:
+    return str(ruta.resolve())
+
+
 def leer_config(root) -> dict:
-    """Lee `.norma/config.json`; devuelve {} si falta, es inválido o no es un objeto."""
+    """Lee `.norma/config.json` con caché invalidada por `(mtime_ns, size)`."""
     ruta = ruta_config(root)
     if not es_archivo_seguro(ruta):
         return {}
     try:
+        st = ruta.stat()
+        clave = _clave_config(ruta)
+        prev = _CACHE_CONFIG.get(clave)
+        if prev is not None and prev[0] == st.st_mtime_ns and prev[1] == st.st_size:
+            return prev[2]
         datos = json.loads(ruta.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return {}
-    return datos if isinstance(datos, dict) else {}
+    if not isinstance(datos, dict):
+        return {}
+    _CACHE_CONFIG[clave] = (st.st_mtime_ns, st.st_size, datos)
+    return datos
 
 
 def guardar_config(root, datos: dict) -> Path:
@@ -29,6 +44,7 @@ def guardar_config(root, datos: dict) -> Path:
     capa.mkdir(parents=True, exist_ok=True)
     ruta = capa / CONFIG_FILE_NAME
     ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
+    _CACHE_CONFIG.pop(_clave_config(ruta), None)
     return ruta
 
 

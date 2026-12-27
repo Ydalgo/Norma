@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: EUPL-1.2 OR AGPL-3.0-only
 """Gestion de licencias del proyecto: presets y aplicacion al repositorio."""
 
-import json
 from datetime import date
 from pathlib import Path
 

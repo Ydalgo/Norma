@@ -6,15 +6,12 @@
 from __future__ import annotations
 import sqlite3
 import json
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, List as TypingList
-from collections import defaultdict, deque
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
+from collections import deque
 from enum import Enum
 
-from norma.domain.entities import Requirement, Finding, Evidence
-from norma.domain.relationships import RelationshipType, DependencyGraph
-from norma.persistence.connection import ProjectDatabase, GlobalDatabase
+from norma.domain.relationships import DependencyGraph
 
 
 class GraphTraversalMode(str, Enum):
@@ -80,7 +77,7 @@ class GraphRetriever:
         scope: str = "project"
     ) -> DependencyGraph:
         """Construye el DependencyGraph desde la base de datos."""
-        conn = self._get_connection(scope)
+        self._get_connection(scope)
         
         graph = DependencyGraph()
         
@@ -266,8 +263,6 @@ class GraphRetriever:
         upstream = graph.get_all_dependencies(node_id)
         
         # Clasifica por criticidad
-        critical_downstream = []
-        high_downstream = []
         
         for dep in downstream:
             # Haría falta comprobar la criticidad en los datos del nodo

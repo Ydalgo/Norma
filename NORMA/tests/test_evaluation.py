@@ -9,18 +9,15 @@ import shutil
 import sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from norma.persistence.connection import GlobalDatabase, close_all_databases
 from norma.catalog.service import CatalogService
 from norma.catalog.loader import load_initial_catalog
-from norma.catalog.applicability import ApplicabilityEngine, ProjectProfile as CatalogProjectProfile
 from norma.evaluation.engine import (
-    EvaluationEngine,
     EvaluationContext,
     VerificationMethod,
     VerificationMethodType,
-    VerificationResult,
     AutomatedVerificationExecutor,
     ManualVerificationExecutor,
 )
@@ -29,23 +26,17 @@ from norma.evaluation.evidence import (
     EvidenceValidator,
     AutomatedEvidence,
     ManualEvidence,
-    EvidenceType,
-    EvidenceMetadata,
 )
 from norma.evaluation.decision import (
     DecisionManager,
     ExceptionManager,
     RiskAcceptanceManager,
-    DecisionProposal,
     DecisionType,
-    DecisionPriority,
 )
 from norma.evaluation.reevaluation import (
     ReevaluationManager,
     TriggerType,
     TriggerPriority,
-    ReevaluationTrigger,
-    ReevaluationResult,
     create_default_triggers,
 )
 from norma.evaluation.critical_controls import (
@@ -53,32 +44,19 @@ from norma.evaluation.critical_controls import (
     CriticalControlRule,
     ControlCategory,
     PolicyAction,
-    CriticalControlViolation,
     NonExceptionableControl,
     create_default_critical_controls,
 )
 from norma.domain.entities import (
     Finding,
-    Decision,
-    Exception_,
-    RiskAcceptance,
-    RoadmapTask,
     Evidence,
-    Project,
-    ProjectProfile,
-    ComplianceState,
 )
 from norma.domain.identifiers import (
     generate_finding_id,
-    generate_decision_id,
-    generate_task_id,
     generate_evidence_id,
-    generate_requirement_id,
 )
 from norma.domain.states import (
-    FindingState,
     DecisionState,
-    TaskState,
     EvidenceState,
 )
 
@@ -560,7 +538,7 @@ class TestExceptionManager(unittest.TestCase):
 
     def test_check_expirations(self):
         # Crea una excepción vencida
-        expired = self.manager.create_exception(
+        self.manager.create_exception(
             requirement_id="REQ-001",
             finding_id="FND-001",
             decision_id="DEC-001",

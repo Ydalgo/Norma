@@ -11,8 +11,10 @@ Separación estricta:
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
-from datetime import datetime, timezone
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    from .relationships import DependencyGraph
 
 
 class CriticalityLevel(str, Enum):
@@ -221,6 +223,8 @@ def propagate_priority(
     relevant = all_upstream | set(task_ids) | all_downstream
 
     # Orden topológico para propagación correcta
+    from .relationships import CycleDetectedError
+
     try:
         topo_order = graph.topological_sort(list(relevant))
     except CycleDetectedError:
@@ -233,7 +237,7 @@ def propagate_priority(
     for tid in topo_order:
         crit = criticality_map.get(tid, CriticalityLevel.MEDIA)
         deadline = deadline_map.get(tid)
-        base = base_priorities.get(tid, crit.weight)
+        base_priorities.get(tid, crit.weight)
 
         # Contar cuántas tareas críticas bloquea esta
         blocks_critical = 0

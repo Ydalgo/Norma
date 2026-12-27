@@ -5,53 +5,40 @@
 
 from __future__ import annotations
 import hashlib
-import json
 import subprocess
-import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Tuple
 from abc import ABC, abstractmethod
 
 from norma.domain.entities import (
-    Requirement,
     Finding,
     Decision,
-    Exception_,
     RoadmapTask,
     Evidence,
     Assessment,
-    AssessmentItem,
     Project,
     ProjectProfile,
     ComplianceState,
-    CriticalityLevel,
 )
 from norma.domain.states import (
-    FindingState,
-    DecisionState,
     TaskState,
     EvidenceState,
 )
 from norma.domain.identifiers import (
     generate_finding_id,
-    generate_decision_id,
     generate_task_id,
     generate_evidence_id,
     generate_assessment_id,
 )
-from norma.domain.relationships import RelationshipType
 from norma.catalog.models import Requirement as CatalogRequirement
 from norma.catalog.applicability import ApplicabilityEngine, ProjectProfile as CatalogProjectProfile
 from norma.catalog.service import CatalogService
 from norma.evaluation.evidence_requirements import (
-    get_required_evidence_types,
-    get_all_evidence_requirements,
     validate_evidence_completeness,
     get_minimum_evidence_count,
-    EvidenceType,
 )
 
 
@@ -450,7 +437,7 @@ class EvaluationEngine:
         assessment.total_controles = len(applicable_requirements)
 
         # Crea el contexto de evaluación
-        profile_catalog = self._to_catalog_profile(project.perfil)
+        self._to_catalog_profile(project.perfil)
         context = EvaluationContext(
             project=project,
             profile=project.perfil,

@@ -36,11 +36,10 @@ from ..verificar import verificar
 from ..reporting.roadmap_sync import sync_all, check_sync
 
 from ..dependencias import APP_SLUG, APP_VERSION
+from .tools import TOOLS
 
 SERVER_INFO = {"name": APP_SLUG, "version": APP_VERSION}
 PROTOCOL_VERSION = "2024-11-05"
-
-from .tools import TOOLS
 
 def _tool_licencia(args: dict) -> dict:
     if args.get("accion", "listar") == "aplicar":

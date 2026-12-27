@@ -3,6 +3,8 @@
 
 """Definiciones de estados y validación de transiciones para las entidades del dominio."""
 
+from __future__ import annotations
+
 from enum import Enum
 from typing import Final
 from dataclasses import dataclass

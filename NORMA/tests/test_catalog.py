@@ -24,7 +24,6 @@ from norma.catalog.models import (
     ApplicabilityStatus,
 )
 from norma.catalog.applicability import ApplicabilityEngine, ProjectProfile
-from norma.domain.identifiers import generate_id
 
 
 class TestCatalogModels(unittest.TestCase):
@@ -485,7 +484,7 @@ class TestCatalogLoader(unittest.TestCase):
         self.assertGreater(len(ens_applicable), 0)
 
         # Debe haber requisitos del AI Act aplicables (proveedor de IA de alto riesgo en la UE)
-        ai_applicable = [r for r in results
+        [r for r in results
                         if r.status == ApplicabilityStatus.APPLICABLE
                         and any(req.instrument_id == "REG-2024-1689"
                                 for req in self.service.list_requirements()

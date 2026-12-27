@@ -9,7 +9,7 @@ Fase 3.2: Validación completa con evidencias.
 from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
-from typing import List, Optional, Dict, Set
+from typing import Dict, List, Tuple
 
 
 class CriticalityLevel(str, Enum):
@@ -217,6 +217,3 @@ def validate_evidence_content(evidence_type: EvidenceType, evidence_data: dict) 
         errors.append(f"{evidence_type.value}: falta entry_count en parametros")
 
     return len(errors) == 0, errors
-
-
-from typing import Tuple

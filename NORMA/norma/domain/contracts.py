@@ -7,43 +7,29 @@ Independientes de CLI, MCP, UI. Implementaciones en capa de persistencia/servici
 """
 
 from __future__ import annotations
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, field
-from typing import Optional, Protocol, Generic, TypeVar
+from typing import Optional, Protocol, TypeVar
 from datetime import datetime, timezone
 
 from .entities import (
     Requirement,
     Finding,
     Decision,
-    Exception_,
     RoadmapTask,
     Evidence,
     Project,
     ProjectProfile,
     Assessment,
     AssessmentItem,
-)
-from .identifiers import (
-    ID_PREFIX_REQUIREMENT,
-    ID_PREFIX_FINDING,
-    ID_PREFIX_DECISION,
-    ID_PREFIX_EXCEPTION,
-    ID_PREFIX_TASK,
-    ID_PREFIX_EVIDENCE,
-    ID_PREFIX_PROJECT,
-    ID_PREFIX_ASSESSMENT,
+    Run,
 )
 from .states import (
     ComplianceState,
     RequirementState,
-    FindingState,
-    DecisionState,
     TaskState,
-    EvidenceState,
 )
-from .relationships import DependencyGraph, Relationship, RelationshipType
-from .criticality import CriticalityLevel, EffectivePriority
+from .relationships import DependencyGraph
 
 
 # =============================================================================

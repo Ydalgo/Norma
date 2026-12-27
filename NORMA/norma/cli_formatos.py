@@ -8,8 +8,8 @@ from .core.output import build_result
 def _resultado_actualizacion(info: dict) -> dict:
     """Convierte la salida del actualizador al contrato comun norma/v1."""
     incidencias = []
-    faltantes = list(info.get("pilares_faltantes") or [])
-    pendientes = list(info.get("integraciones_pendientes") or [])
+    list(info.get("pilares_faltantes") or [])
+    list(info.get("integraciones_pendientes") or [])
     errores = 0
     for nombre, datos in (info.get("pilares") or {}).items():
         if not datos.get("ok", True):

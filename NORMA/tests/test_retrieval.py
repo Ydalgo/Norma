@@ -7,28 +7,22 @@ import unittest
 import tempfile
 import shutil
 from pathlib import Path
-from datetime import datetime, timezone
 
 from norma.persistence.connection import GlobalDatabase, ProjectDatabase, close_all_databases
 from norma.catalog.service import CatalogService
 from norma.catalog.loader import load_initial_catalog
-from norma.retrieval.sql_retrieval import SQLRetriever, SQLRetrieverConfig, QueryType
+from norma.retrieval.sql_retrieval import SQLRetriever, SQLRetrieverConfig
 from norma.retrieval.fts_retrieval import FTSRetriever, FTSRetrieverConfig
 from norma.retrieval.graph_retrieval import GraphRetriever, GraphRetrieverConfig
 from norma.retrieval.ast_retrieval import ASTRetriever, ASTRetrieverConfig
 from norma.retrieval.hybrid import HybridRetriever, HybridRetrieverConfig, RetrievalMode
-from norma.catalog.loader import load_initial_catalog
-from norma.domain.entities import Project, ProjectProfile, Finding, Requirement, Evidence, Decision
+from norma.domain.entities import Project, ProjectProfile
 from norma.domain.identifiers import (
     generate_finding_id,
-    generate_decision_id,
     generate_task_id,
-    generate_evidence_id,
     generate_project_id,
-    generate_assessment_id,
     generate_requirement_id,
 )
-from norma.domain.states import ComplianceState, DecisionState, TaskState
 
 
 class TestSQLRetrieval(unittest.TestCase):

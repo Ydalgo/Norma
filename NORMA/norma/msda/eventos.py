@@ -358,7 +358,6 @@ def crear_evento(
     metadata: Dict[str, Any] = None
 ) -> "Evento":
     """Factory para crear eventos con hash encadenado automático."""
-    import hashlib
     
     evento_id = uuid7()
     fecha = datetime.utcnow()

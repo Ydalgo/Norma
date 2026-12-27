@@ -3,7 +3,6 @@
 
 """Analizador de cambios basico para DevTools."""
 
-import json
 
 from ..core.git import run_git as _run_git
 from ..core.output import build_result

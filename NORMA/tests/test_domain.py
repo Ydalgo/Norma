@@ -4,7 +4,6 @@
 """Pruebas de los modelos de dominio."""
 
 import unittest
-from datetime import datetime, timezone, timedelta
 
 from norma.domain.identifiers import (
     generate_id,
@@ -61,7 +60,6 @@ from norma.domain.criticality import (
     CriticalityLevel,
     PriorityLevel,
     IntrinsicCriticality,
-    EffectivePriority,
     calculate_effective_priority,
     propagate_priority,
 )

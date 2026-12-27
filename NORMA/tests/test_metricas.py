@@ -17,7 +17,7 @@ from unittest import mock
 from norma.core import metricas
 from norma.core.output import build_result
 
-RAIZ = Path(__file__).resolve().parents[1]
+from . import RAIZ
 
 
 class TestMetricasRawYBeneficios(unittest.TestCase):

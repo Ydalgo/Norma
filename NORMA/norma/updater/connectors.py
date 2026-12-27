@@ -5,15 +5,11 @@
 
 from __future__ import annotations
 import hashlib
-import json
-import re
 import time
-import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
-from urllib.parse import urljoin, urlparse
 import urllib.request
 import urllib.error
 
@@ -21,10 +17,6 @@ from .models import (
     UpdateSource,
     SourceType,
     UpdateCheckResult,
-    InstrumentChange,
-    RequirementChange,
-    ChangeType,
-    ChangeSeverity,
 )
 
 

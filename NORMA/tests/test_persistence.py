@@ -14,13 +14,9 @@ from norma.persistence.connection import (
     ProjectDatabase,
     EphemeralDatabase,
     DatabaseConfig,
-    get_global_db,
-    get_project_db,
-    get_ephemeral_db,
     close_all_databases,
 )
 from norma.persistence.migrations import (
-    MigrationManager,
     run_migrations,
     get_migration_status,
 )
@@ -36,7 +32,6 @@ from norma.persistence.repositories import (
     SQLiteKnowledgeRepository,
 )
 from norma.persistence.factories import (
-    SQLiteRepositoryFactory,
     create_global_factory,
     create_project_factory,
     create_full_factory,
@@ -50,7 +45,6 @@ from norma.domain.entities import (
     Requirement,
     Finding,
     Decision,
-    Exception_,
     RoadmapTask,
     Evidence,
     Assessment,
@@ -59,21 +53,15 @@ from norma.domain.entities import (
 from norma.domain.identifiers import (
     generate_requirement_id,
     generate_finding_id,
-    generate_decision_id,
-    generate_task_id,
-    generate_evidence_id,
     generate_project_id,
     generate_assessment_id,
 )
 from norma.domain.states import (
     ComplianceState,
     RequirementState,
-    FindingState,
     DecisionState,
-    TaskState,
     EvidenceState,
 )
-from norma.domain.relationships import RelationshipType
 
 
 class TestDatabaseConnection(unittest.TestCase):
@@ -280,7 +268,7 @@ class TestEphemeralDatabase(unittest.TestCase):
         db = EphemeralDatabase(self.temp_dir / "ephemeral2.db", default_ttl_seconds=3600)
         db.initialize()
 
-        emb_id = db.store_embedding(
+        db.store_embedding(
             source_type="requirement",
             source_id="REQ-123",
             model_name="test-model",

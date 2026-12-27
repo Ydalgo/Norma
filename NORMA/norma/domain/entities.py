@@ -39,7 +39,6 @@ from .states import (
     EvidenceState,
     validate_transition,
     TransitionError,
-    StateTransition,
 )
 
 
@@ -139,9 +138,12 @@ class Project:
             return self
         major, minor, patch = map(int, parts)
         if tipo == "major":
-            major += 1; minor = 0; patch = 0
+            major += 1
+            minor = 0
+            patch = 0
         elif tipo == "minor":
-            minor += 1; patch = 0
+            minor += 1
+            patch = 0
         elif tipo == "patch":
             patch += 1
         return replace(self, version=f"{major}.{minor}.{patch}", actualizado_en=_now_iso())

@@ -7,18 +7,15 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
-import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, BinaryIO, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Tuple
 import mimetypes
 
 from norma.dependencias import ruta_capa_norma
 from norma.domain.entities import Evidence, EvidenceState, Finding
 from norma.domain.identifiers import generate_evidence_id
-from norma.evaluation.engine import EvaluationContext, VerificationMethod, VerificationMethodType
 
 
 class EvidenceType(str, Enum):

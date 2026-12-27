@@ -9,18 +9,10 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional, Callable
+from typing import Dict, List, Optional
 from pathlib import Path
 
 from norma.dependencias import ruta_capa_norma
-from norma.domain.entities import (
-    Finding,
-    Decision,
-    Exception_,
-    Assessment,
-)
-from norma.domain.identifiers import generate_finding_id
-from norma.domain.states import ComplianceState, FindingState
 from norma.catalog.service import CatalogService
 
 

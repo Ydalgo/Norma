@@ -5,10 +5,8 @@
 
 from __future__ import annotations
 import difflib
-import json
 from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Set
-from datetime import datetime, timezone
+from typing import List, Dict, Any, Optional
 
 from .models import (
     InstrumentChange,
@@ -107,14 +105,14 @@ def diff_instruments(old: Dict[str, Any], new: Dict[str, Any]) -> List[Instrumen
         "publication_date", "entry_into_force_date",
         "application_date", "repeal_date"
     ]
-    for field in date_fields:
-        if old.get(field) != new.get(field):
+    for field_name in date_fields:
+        if old.get(field_name) != new.get(field_name):
             changes.append(InstrumentChange(
                 instrument_id=new.get("id", ""),
                 change_type=ChangeType.DATE_CHANGE,
                 severity=ChangeSeverity.MEDIUM,
-                description=f"{field} cambiado de {old.get(field)} a {new.get(field)}",
-                affected_articles=[field],
+                description=f"{field_name} cambiado de {old.get(field_name)} a {new.get(field_name)}",
+                affected_articles=[field_name],
             ))
 
     # Comprueba los cambios de contenido (si hay texto completo disponible)
@@ -208,14 +206,14 @@ def _diff_single_requirement(old: Dict[str, Any], new: Dict[str, Any]) -> List[R
         "required_evidence": ("evidence", ChangeType.MODIFIED_REQUIREMENT),
     }
 
-    for field, (change_subtype, change_type) in field_mapping.items():
-        old_val = old.get(field)
-        new_val = new.get(field)
+    for field_name, (_change_subtype, change_type) in field_mapping.items():
+        old_val = old.get(field_name)
+        new_val = new.get(field_name)
         if old_val != new_val:
             # Determina la severidad
-            if field == "criticality":
+            if field_name == "criticality":
                 severity = _criticality_change_severity(old_val, new_val)
-            elif field in ("implementation_status", "automatic_verifier"):
+            elif field_name in ("implementation_status", "automatic_verifier"):
                 severity = ChangeSeverity.HIGH
             else:
                 severity = ChangeSeverity.MEDIUM
@@ -225,13 +223,13 @@ def _diff_single_requirement(old: Dict[str, Any], new: Dict[str, Any]) -> List[R
                 instrument_id=new.get("instrument_id", ""),
                 change_type=change_type,
                 severity=severity,
-                description=f"{field} cambiado",
+                description=f"{field_name} cambiado",
                 previous_text=str(old_val) if old_val else None,
                 new_text=str(new_val) if new_val else None,
-                previous_criticality=old.get("criticality") if field == "criticality" else None,
-                new_criticality=new.get("criticality") if field == "criticality" else None,
-                previous_verifier=old.get("automatic_verifier") if field in ("automatic_verifier", "requires_human_review", "requires_specialist") else None,
-                new_verifier=new.get("automatic_verifier") if field in ("automatic_verifier", "requires_human_review", "requires_specialist") else None,
+                previous_criticality=old.get("criticality") if field_name == "criticality" else None,
+                new_criticality=new.get("criticality") if field_name == "criticality" else None,
+                previous_verifier=old.get("automatic_verifier") if field_name in ("automatic_verifier", "requires_human_review", "requires_specialist") else None,
+                new_verifier=new.get("automatic_verifier") if field_name in ("automatic_verifier", "requires_human_review", "requires_specialist") else None,
             ))
 
     return changes

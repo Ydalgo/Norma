@@ -13,7 +13,9 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from uuid import UUID, uuid7
+from uuid import UUID
+
+from .modelos import Evento, uuid7
 
 
 class TransactionalOutbox:

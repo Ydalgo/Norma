@@ -5,12 +5,9 @@
 
 from __future__ import annotations
 import ast
-import tokenize
-import io
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, List as TypingList
+from typing import Any, Dict, List, Optional, Set, Tuple
 from enum import Enum
 from collections import defaultdict
 
@@ -319,7 +316,7 @@ class ASTVisitor(ast.NodeVisitor):
 
     def visit_Module(self, node):
         # Docstring del módulo
-        docstring = ast.get_docstring(node)
+        ast.get_docstring(node)
         self.generic_visit(node)
 
     def visit_ClassDef(self, node):

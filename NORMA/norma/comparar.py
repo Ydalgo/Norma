@@ -63,7 +63,7 @@ def comparar(repo: str = ".", base: str = "HEAD", head: str = "HEAD") -> dict:
             evidencia=f"git diff {base} {head}",
         )
 
-    lineas = [l for l in diff.stdout.splitlines() if l.strip()]
+    lineas = [linea for linea in diff.stdout.splitlines() if linea.strip()]
     cambios = []
     fallidos = 0
     advertencias = 0

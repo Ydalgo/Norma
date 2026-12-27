@@ -7,8 +7,7 @@ from __future__ import annotations
 import sqlite3
 import json
 import uuid
-from typing import Optional, List, Dict, Any
-from dataclasses import asdict
+from typing import Optional, List, Any
 from datetime import datetime, timezone
 
 from norma.dependencias import PROJECT_VERSION_DEFECTO
@@ -18,7 +17,6 @@ from norma.domain.entities import (
     Requirement,
     Finding,
     Decision,
-    Exception_,
     RoadmapTask,
     Evidence,
     Assessment,
@@ -36,14 +34,6 @@ from norma.domain.identifiers import (
     generate_evidence_id,
     generate_project_id,
     generate_assessment_id,
-    ID_PREFIX_REQUIREMENT,
-    ID_PREFIX_FINDING,
-    ID_PREFIX_DECISION,
-    ID_PREFIX_EXCEPTION,
-    ID_PREFIX_TASK,
-    ID_PREFIX_EVIDENCE,
-    ID_PREFIX_PROJECT,
-    ID_PREFIX_ASSESSMENT,
 )
 from norma.domain.states import (
     ComplianceState,
@@ -63,10 +53,8 @@ from norma.domain.contracts import (
     AssessmentRepository,
     PaginatedResult,
     NotFoundError,
-    ConflictError,
     ValidationError,
 )
-from norma.domain.relationships import Relationship, RelationshipType
 
 
 # =============================================================================
@@ -531,7 +519,7 @@ class SQLiteFindingRepository(SQLiteBaseRepository, FindingRepository):
         return [self._row_to_finding(r) for r in rows]
 
     def save(self, finding: Finding) -> Finding:
-        now = _now_iso()
+        _now_iso()
         if not finding.id:
             finding.id = generate_finding_id()
 
@@ -626,7 +614,7 @@ class SQLiteDecisionRepository(SQLiteBaseRepository, DecisionRepository):
             decision.id = generate_decision_id()
 
         existing = self.get_by_id(decision.id)
-        now = _now_iso()
+        _now_iso()
 
         if existing:
             self._execute("""
@@ -1012,7 +1000,7 @@ class SQLiteAssessmentRepository(SQLiteBaseRepository, AssessmentRepository):
 
         existing = self.get_by_id(assessment.id)
         profile_json = _json_dumps(assessment.perfil_aplicado.to_dict())
-        now = _now_iso()
+        _now_iso()
 
         if existing:
             self._execute("""

@@ -62,6 +62,9 @@ jobs:
       - name: Auditar codigo
         run: norma --modo vibecoding auditar codigo --repo .
 
+      - name: Comprobar sincronizacion roadmap/CHANGELOG
+        run: norma --modo vibecoding roadmap sync --check-only --repo .
+
       # SEC-SUP: genera el SBOM en memoria y lo compara con el versionado;
       # nunca lo reescribe (una deriva es un fallo, no una regeneracion).
       - name: Comprobar SBOM

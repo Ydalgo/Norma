@@ -71,11 +71,15 @@ def _evaluar_migraciones(migraciones: dict[str, dict[str, Any]]) -> tuple[list[d
     for nombre in ("project", "global"):
         estado_mig = migraciones.get(nombre, {})
         if estado_mig.get("error"):
+            err_txt = str(estado_mig["error"]).lower()
+            es_bloqueo_global = nombre == "global" and (
+                "unable to open database file" in err_txt or "readonly" in err_txt
+            )
             incidencias.append(
                 {
                     "identificador": "ECO-003",
                     "tipo": "doctor",
-                    "severidad": "error",
+                    "severidad": "advertencia" if es_bloqueo_global else "error",
                     "referencia": estado_mig.get("db", nombre),
                     "detalle": f"no se pudo inspeccionar la base de datos: {estado_mig['error']}",
                 }

@@ -19,13 +19,11 @@ from norma.catalog.loader import load_initial_catalog
 from norma.updater.models import (
     UpdateSource,
     SourceType,
-    UpdateCheckResult,
     UpdatePackage,
     InstrumentChange,
     RequirementChange,
     ChangeType,
     ChangeSeverity,
-    UpdateReview,
     ScheduleFrequency,
     ScheduledJob,
 )
@@ -46,7 +44,7 @@ from norma.updater.diff import (
     generate_change_summary,
 )
 from norma.updater.service import UpdaterService, create_default_sources
-from norma.updater.scheduler import UpdateScheduler, ScheduleFrequency, ScheduledJob, create_default_scheduler
+from norma.updater.scheduler import UpdateScheduler, create_default_scheduler
 
 
 class TestUpdaterModels(unittest.TestCase):

@@ -9,12 +9,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from pathlib import Path
 
-from norma.domain.entities import Requirement, Finding, ComplianceState
-from norma.domain.identifiers import generate_finding_id
-from norma.domain.states import FindingState
 
 
 class ControlCategory(str, Enum):

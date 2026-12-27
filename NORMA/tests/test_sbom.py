@@ -372,7 +372,9 @@ class TestDogfooding(unittest.TestCase):
         documento = json.loads((raiz / "sbom.spdx.json").read_text(encoding="utf-8"))
         raiz_pkg = _paquete(documento, "norma")
         self.assertIsNotNone(raiz_pkg)
-        self.assertEqual(raiz_pkg.get("versionInfo"), "0.1.0")
+        from norma import __version__
+
+        self.assertEqual(raiz_pkg.get("versionInfo"), __version__)
         for paquete in documento["packages"]:
             if paquete["name"] == "norma":
                 continue

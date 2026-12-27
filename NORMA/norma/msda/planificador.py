@@ -6,8 +6,7 @@ Calcula orden de ejecución respetando dependencias y prioridades.
 
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Any, Dict, List, Set
-from uuid import UUID
+from typing import Any, Dict, List
 import json
 
 
@@ -63,11 +62,10 @@ class Planificador:
             regla = next(r for r in reglas_activadas if str(r["id"]) == nid)
             
             # Obtener acciones ordenadas
-            from .reglas import RuleEngine
-            rule_engine = self.rule_engine if hasattr(self, 'rule_engine') else None
+            self.rule_engine if hasattr(self, 'rule_engine') else None
             # Para obtener acciones, necesitamos acceso a la BD
             # Por ahora asumimos que las acciones ya vienen en la regla
-            acciones = regla.get("acciones", [])
+            regla.get("acciones", [])
             
             resultado.append(PlanEjecucion(
                 regla_id=nid,
@@ -105,7 +103,7 @@ class Planificador:
             return []
         
         # Construir grafo de dependencias
-        ids = {str(r["id"]) for r in reglas}
+        {str(r["id"]) for r in reglas}
         grafo = {}
         for r in reglas:
             rid = str(r["id"])
@@ -219,7 +217,7 @@ def calcular_orden_topologico(
                         return True
                 elif destino in en_pila:
                     # Ciclo detectado
-                    idx = camino.index(destino)
+                    camino.index(destino)
                     return True
             
             en_pila.remove(nodo)

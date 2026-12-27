@@ -107,9 +107,9 @@ class ProjectProfile:
         """Comprueba qué campos obligatorios faltan en el perfil."""
         missing = []
         profile_dict = self.to_dict()
-        for field in required_fields:
-            if field not in profile_dict or not profile_dict[field]:
-                missing.append(field)
+        for field_name in required_fields:
+            if field_name not in profile_dict or not profile_dict[field_name]:
+                missing.append(field_name)
         return missing
 
 

@@ -3,7 +3,6 @@
 
 """Generador de contexto del proyecto para DevTools."""
 
-import json
 import re
 import unicodedata
 from pathlib import Path
@@ -17,6 +16,7 @@ TIPO = "contexto"
 
 
 _SUBCARPETAS_MANIFIESTO = ("", "configuracion", "config", "conf", "packaging")
+_IGNORAR_SUBDIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv"}
 
 
 def _buscar_manifiestos(root: Path, nombre: str) -> list:
@@ -25,6 +25,12 @@ def _buscar_manifiestos(root: Path, nombre: str) -> list:
         ruta = (root / sub / nombre) if sub else (root / nombre)
         if ruta.is_file():
             encontrados.append(ruta)
+    if root.is_dir():
+        for hijo in sorted(root.iterdir()):
+            if hijo.is_dir() and hijo.name not in _IGNORAR_SUBDIRS and hijo.name not in _SUBCARPETAS_MANIFIESTO:
+                ruta = hijo / nombre
+                if ruta.is_file():
+                    encontrados.append(ruta)
     return encontrados
 
 
@@ -33,15 +39,22 @@ def _tecnologias(root: Path):
     nombres = {
         "pyproject.toml": "python",
         "requirements.txt": "python",
+        "tsconfig.json": "typescript",
         "package.json": "javascript",
         "Cargo.toml": "rust",
         "go.mod": "go",
         "pom.xml": "java",
         "build.gradle": "java",
+        "composer.json": "php",
+        "CMakeLists.txt": "cpp",
+        "Makefile": "c",
     }
     for nombre, tecnologia in nombres.items():
         if _buscar_manifiestos(root, nombre) and tecnologia not in encontradas:
             encontradas.append(tecnologia)
+    if root.is_dir() and "csharp" not in encontradas:
+        if any(root.glob("*.csproj")) or any(root.glob("*.sln")):
+            encontradas.append("csharp")
     if (root / "Dockerfile").exists() and "docker" not in encontradas:
         encontradas.append("docker")
     return encontradas
@@ -89,7 +102,7 @@ def _comandos(root: Path):
             for nombre in datos.get("project", {}).get("scripts", {}).keys():
                 if nombre not in scripts:
                     scripts.append(nombre)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        except (ImportError, OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
 
     tests_dir = root / "tests"
@@ -111,8 +124,8 @@ def _comandos(root: Path):
 def _git(root: Path):
     estado = _ejecutar(root, ["status", "--porcelain", "--untracked-files=all"])
     ramo = _ejecutar(root, ["branch", "--show-current"])
-    lineas = [l for l in (estado.stdout or "").splitlines() if l.strip()]
-    archivos = [l[3:].strip().strip('"') for l in lineas if len(l) > 3]
+    lineas = [linea for linea in (estado.stdout or "").splitlines() if linea.strip()]
+    archivos = [linea[3:].strip().strip('"') for linea in lineas if len(linea) > 3]
     return {
         "ramo": (ramo.stdout or "desconocido").strip(),
         "cambios": len(lineas),

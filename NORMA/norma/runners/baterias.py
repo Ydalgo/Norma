@@ -14,7 +14,6 @@ del proyecto sin código especial por batería. Sin checks ni comandos
 configurados se reportan como registradas pero no implementadas.
 """
 
-import json
 from pathlib import Path
 
 from ..analyzers.documentation import auditar_documentacion

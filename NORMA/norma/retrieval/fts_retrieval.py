@@ -6,11 +6,8 @@
 from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Dict, List, Optional, List as TypingList
+from typing import Any, Dict, List, Optional
 
-from norma.domain.entities import Requirement, Finding, Evidence
-from norma.persistence.connection import ProjectDatabase, GlobalDatabase
 
 
 @dataclass
@@ -350,7 +347,7 @@ class FTSRetriever:
 
                 cursor = conn.execute(f"SELECT COUNT(*) as c FROM {fts_name}")
                 counts[fts_name] = cursor.fetchone()["c"]
-            except sqlite3.OperationalError as e:
+            except sqlite3.OperationalError:
                 counts[fts_name] = -1
 
         return counts

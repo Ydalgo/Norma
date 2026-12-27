@@ -16,7 +16,7 @@ from unittest import mock
 
 from norma.core import jobs
 
-RAIZ = Path(__file__).resolve().parents[1]
+from . import RAIZ
 
 
 class TestJobsAsincronos(unittest.TestCase):

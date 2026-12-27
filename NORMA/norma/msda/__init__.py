@@ -19,12 +19,12 @@ from .modelos import (
 )
 
 from .motor import MSDA
-from .eventos import EventStore, TransactionalOutbox, crear_evento
+from .eventos import EventStore, crear_evento
+from .outbox import TransactionalOutbox
 from .reglas import RuleEngine, Planificador
 from .ejecutor import ActionExecutor
 from .recuperacion import GestorRecuperacion
 from .validacion import ValidadorConsistencia
-from .outbox import EventStore, TransactionalOutbox, crear_evento
 
 __all__ = [
     # Modelos

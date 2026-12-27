@@ -5,17 +5,15 @@
 
 from __future__ import annotations
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, List as TypingList
+from typing import Any, Dict, List, Optional
 from enum import Enum
 
-from norma.retrieval.sql_retrieval import SQLRetriever, SQLRetrieverConfig, RetrievalResult, QueryType
+from norma.retrieval.sql_retrieval import SQLRetriever, SQLRetrieverConfig
 from norma.retrieval.fts_retrieval import FTSRetriever, FTSRetrieverConfig
 from norma.retrieval.graph_retrieval import GraphRetriever, GraphRetrieverConfig
 from norma.retrieval.ast_retrieval import ASTRetriever, ASTRetrieverConfig
-from norma.retrieval.embedding_retrieval import EmbeddingRetriever, EmbeddingRetrieverConfig
-from norma.persistence.connection import ProjectDatabase, GlobalDatabase, EphemeralDatabase
 
 
 class RetrievalMode(str, Enum):
@@ -179,7 +177,7 @@ class HybridRetriever:
         Devuelve:
             HybridResult con los resultados combinados y ordenados
         """
-        start = time.perf_counter()
+        time.perf_counter()
         mode = self._get_mode(mode)
         limit = limit or self.config.max_results
         
@@ -244,7 +242,7 @@ class HybridRetriever:
         kwargs: Dict
     ) -> HybridResult:
         """Recuperación solo FTS."""
-        start = time.perf_counter()
+        time.perf_counter()
         
         result = self.fts.search(query, scope, entity_types, limit)
         
@@ -397,7 +395,7 @@ class HybridRetriever:
         
         # 3. Grafo (relaciones)
         graph_start = time.perf_counter()
-        graph = self.graph.build_dependency_graph("", "project")
+        self.graph.build_dependency_graph("", "project")
         breakdown["graph"] = {"count": 0, "time_ms": (time.perf_counter() - graph_start) * 1000}
         
         # Desduplica y combina

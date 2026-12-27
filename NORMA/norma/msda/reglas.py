@@ -9,11 +9,10 @@ import json
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional
 from uuid import UUID
 import jsonlogic
 
-from .modelos import ReglaAutomatizacion, AccionRegla, TipoAccion
 
 
 @dataclass

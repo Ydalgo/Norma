@@ -6,8 +6,11 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 from collections import defaultdict, deque
+
+if TYPE_CHECKING:
+    from .entities import RoadmapTask
 
 
 class CycleDetectedError(ValueError):
@@ -361,7 +364,6 @@ class DependencyGraph:
 
 def build_task_dependency_graph(tasks: list["RoadmapTask"], check_cycles: bool = True) -> DependencyGraph:
     """Construye grafo de dependencias desde lista de tareas."""
-    from .entities import RoadmapTask
 
     graph = DependencyGraph()
     for task in tasks:

@@ -8,7 +8,6 @@ import json
 import uuid
 import sqlite3
 import threading
-from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import List, Dict, Optional, Any
 
@@ -25,9 +24,6 @@ from .models import (
 )
 from .connectors import ConnectorRegistry
 from .diff import (
-    diff_instruments,
-    diff_requirements,
-    classify_changes,
     generate_change_summary,
 )
 from norma.catalog.service import CatalogService
@@ -274,7 +270,7 @@ class UpdaterService:
         if not source:
             return None
 
-        connector = ConnectorRegistry.create_connector(source)
+        ConnectorRegistry.create_connector(source)
 
         # Obtendría los instrumentos actuales de la fuente
         # Esta es una versión simplificada; la implementación real:

@@ -19,9 +19,9 @@ from unittest import mock
 from norma import actualizador, dependencias, tokens as modulo_tokens
 from norma import __version__
 from norma.core.output import SCHEMA, build_result, compactar, emit
-from norma.ecosistema import diagnosticar_entorno, obtener_version_info
+from norma.ecosistema import diagnosticar_entorno
 
-RAIZ = Path(__file__).resolve().parents[1]
+from . import RAIZ
 
 
 def _ejecutar_cli(args: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProcess:

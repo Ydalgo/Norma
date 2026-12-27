@@ -4,14 +4,12 @@
 """Configuración y resolución de rutas para la capa de almacenamiento de NORMA."""
 
 from __future__ import annotations
-import os
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Dict, Any
 from enum import Enum
 
-from norma.core.config import leer_config
 from norma.dependencias import (
     EPHEMERAL_DB_FILE_NAME,
     GLOBAL_DB_FILE_NAME,

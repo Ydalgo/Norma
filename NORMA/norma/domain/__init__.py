@@ -46,7 +46,6 @@ from .entities import (
     AssessmentItem,
     RiskAcceptance,
     Run,
-    CriticalityLevel,
 )
 
 from .relationships import (

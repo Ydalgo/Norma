@@ -61,7 +61,7 @@ python -m pytest tests/test_norma.py -v
 python -m pytest tests/test_auditoria.py -v
 ```
 
-La suite de referencia documentada contiene 178 pruebas. Esta cifra es orientativa y debe contrastarse con el resultado real de la ejecución.
+La suite de referencia documentada contiene 481 pruebas (verificable con `pytest`). Esta cifra es orientativa y debe contrastarse con el resultado real de la ejecución.
 
 ### 3.3. Verificaciones previas a la entrega
 
@@ -85,7 +85,7 @@ Las verificaciones deben seleccionarse según el alcance y el impacto de los cam
 - **Modos de ejecución:**
   - `vibecoding`: salida compactada, orientada a agentes y consumo reducido de contexto.
   - `governance`: salida completa, orientada a supervisión y gobernanza.
-- **Servidor MCP:** transporte estándar por entrada/salida (`stdio`). La implementación actual expone 19 herramientas. Ejecución mediante:
+- **Servidor MCP:** transporte estándar por entrada/salida (`stdio`). La implementación actual expone 20 herramientas. Ejecución mediante:
 
 ```bash
 python -m norma.mcp.server

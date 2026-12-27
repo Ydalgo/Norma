@@ -9,7 +9,6 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
-import json
 import os
 import time
 import struct
@@ -386,7 +385,3 @@ class IncidenciaAutomatizacion:
             "resuelto_por": str(self.resuelto_por) if self.resuelto_por else None,
             "resolucion": self.resolucion,
         }
-
-
-# Import al final para evitar circularidad
-from dataclasses import field

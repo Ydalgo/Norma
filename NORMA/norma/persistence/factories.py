@@ -15,6 +15,7 @@ from norma.domain.contracts import (
     EvidenceRepository,
     ProjectRepository,
     AssessmentRepository,
+    RunRepository,
     DomainServiceFactory,
     CatalogService,
     ProjectService,
@@ -23,7 +24,6 @@ from norma.domain.contracts import (
     ComplianceEngine,
 )
 from .connection import (
-    DatabaseConnection,
     GlobalDatabase,
     ProjectDatabase,
     EphemeralDatabase,
@@ -37,6 +37,7 @@ from .repositories import (
     SQLiteEvidenceRepository,
     SQLiteProjectRepository,
     SQLiteAssessmentRepository,
+    SQLiteRunRepository,
     SQLiteCatalogRepository,
     SQLiteKnowledgeRepository,
 )

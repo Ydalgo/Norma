@@ -32,6 +32,7 @@ from .core.config import leer_config
 from .core.herramientas_dev import detectar_herramientas_dev
 from .core.output import build_result
 from .core.versionado import verificar_versionado
+from .core.walker import sesion_cache_archivos
 from .contexto import _tecnologias
 from .dependencias import ruta_db_proyecto
 from .reporting.roadmap_sync import AUTO_START, check_sync
@@ -89,12 +90,68 @@ def verificar(repo: str = ".") -> dict:
     root = Path(repo).resolve()
     if not root.is_dir():
         return _error("VER-001", str(repo), "repositorio no encontrado")
+    with sesion_cache_archivos():
+        return _verificar_en_sesion(root)
 
+def _encontrar_repo_root(root: Path) -> Path:
+    repo_root = root
+    while repo_root != repo_root.parent:
+        if (repo_root / "docs" / "ROADMAP.md").exists() and (repo_root / "CHANGELOG.md").exists():
+            return repo_root
+        repo_root = repo_root.parent
+    return root
+
+
+def _verificar_roadmap_sync(repo_root: Path, config: dict) -> tuple[list[dict], int]:
+    roadmap_cfg = config.get("roadmap") if isinstance(config.get("roadmap"), dict) else {}
+    roadmap_modo = str(roadmap_cfg.get("modo") or "").strip().lower()
+    roadmap_archivo = (
+        roadmap_cfg.get("archivo")
+        if isinstance(roadmap_cfg.get("archivo"), str) and roadmap_cfg.get("archivo").strip()
+        else "docs/ROADMAP.md"
+    )
+    roadmap_solo_lectura = (
+        roadmap_cfg.get("solo_lectura") is True
+        or roadmap_cfg.get("sync_activo") is False
+        or roadmap_modo == "externo"
+    )
+    roadmap_ok, changelog_ok = check_sync(repo_root)
+    if roadmap_ok and changelog_ok:
+        return [], 0
+    es_vivo_sin_tareas = (
+        not roadmap_ok
+        and changelog_ok
+        and _roadmap_vivo_sin_tareas_db(repo_root, roadmap_archivo)
+    )
+    if roadmap_solo_lectura or es_vivo_sin_tareas:
+        motivo = (
+            "modo solo-lectura configurado"
+            if roadmap_solo_lectura
+            else "ROADMAP.md manual vivo y project.db sin tareas"
+        )
+        return [
+            _incidencia(
+                "VER-006", "ROADMAP.md/CHANGELOG.md",
+                (
+                    f"roadmap-sync en modo aviso ({motivo}): "
+                    f"ROADMAP={'OK' if roadmap_ok else 'MANUAL'}, "
+                    f"CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
+                ),
+                severidad="advertencia",
+            )
+        ], 1
+    return [
+        _incidencia(
+            "VER-006", "ROADMAP.md/CHANGELOG.md",
+            f"Deriva roadmap-sync: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
+        )
+    ], 0
+
+
+def _verificar_en_sesion(root: Path) -> dict:
     analisis = analyze(str(root))
     config = leer_config(root)
-    cfg = config.get("verificar") or {}
-    if not isinstance(cfg, dict):
-        cfg = {}
+    cfg = config.get("verificar") if isinstance(config.get("verificar"), dict) else {}
     comandos_cfg = cfg.get("comandos")
     limite = limite_timeout(cfg.get("timeout"))
 
@@ -118,89 +175,29 @@ def verificar(repo: str = ".") -> dict:
         )
         incidencias.extend(inc_cmd)
 
-    # Check roadmap-sync (siempre se ejecuta, sin configuración)
-    # Usar el raíz del repositorio (donde están docs/ROADMAP.md y CHANGELOG.md)
-    # Buscar hacia arriba hasta encontrar ambos archivos (marca del repo root)
-    repo_root = root
-    while repo_root != repo_root.parent:
-        has_roadmap = (repo_root / "docs" / "ROADMAP.md").exists()
-        has_changelog = (repo_root / "CHANGELOG.md").exists()
-        if has_roadmap and has_changelog:
-            break
-        repo_root = repo_root.parent
-    # Si no se encuentra ambos, usar root como fallback
-    if not ((repo_root / "docs" / "ROADMAP.md").exists() and (repo_root / "CHANGELOG.md").exists()):
-        repo_root = root
-
-    roadmap_cfg = config.get("roadmap") if isinstance(config.get("roadmap"), dict) else {}
-    roadmap_modo = str(roadmap_cfg.get("modo") or "").strip().lower()
-    roadmap_archivo = (
-        roadmap_cfg.get("archivo")
-        if isinstance(roadmap_cfg.get("archivo"), str) and roadmap_cfg.get("archivo").strip()
-        else "docs/ROADMAP.md"
-    )
-    roadmap_solo_lectura = (
-        roadmap_cfg.get("solo_lectura") is True
-        or roadmap_cfg.get("sync_activo") is False
-        or roadmap_modo == "externo"
-    )
-
-    roadmap_ok, changelog_ok = check_sync(repo_root)
-    advertencias_extra = 0
-    if not (roadmap_ok and changelog_ok):
-        es_vivo_sin_tareas = (
-            not roadmap_ok
-            and changelog_ok
-            and _roadmap_vivo_sin_tareas_db(repo_root, roadmap_archivo)
-        )
-        if roadmap_solo_lectura or es_vivo_sin_tareas:
-            motivo = (
-                "modo solo-lectura configurado"
-                if roadmap_solo_lectura
-                else "ROADMAP.md manual vivo y project.db sin tareas"
-            )
-            incidencias.append(_incidencia(
-                "VER-006", "ROADMAP.md/CHANGELOG.md",
-                (
-                    f"roadmap-sync en modo aviso ({motivo}): "
-                    f"ROADMAP={'OK' if roadmap_ok else 'MANUAL'}, "
-                    f"CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
-                ),
-                severidad="advertencia",
-            ))
-            advertencias_extra = 1
-        else:
-            incidencias.append(_incidencia(
-                "VER-006", "ROADMAP.md/CHANGELOG.md",
-                f"Deriva roadmap-sync: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}"
-            ))
+    repo_root = _encontrar_repo_root(root)
+    inc_rm, advertencias_extra = _verificar_roadmap_sync(repo_root, config)
+    incidencias.extend(inc_rm)
 
     version_ok, version_inc, version_datos = verificar_versionado(repo_root)
     version_verificados = 1 if version_datos.get("fuentes") else 0
     version_superados = 1 if (version_verificados and version_ok) else 0
-    version_fallidos = len(version_inc)
-    if version_inc:
-        incidencias.extend(version_inc)
+    incidencias.extend(version_inc)
 
     arq_res = auditar_arquitectura(str(root))
+    tecs = _tecnologias(root)
     arq_inc = arq_res.get("incidencias") or []
     arq_resumen = arq_res.get("resumen") or {}
-    if arq_inc:
-        incidencias.extend(arq_inc)
+    incidencias.extend(arq_inc)
 
     resumen_base = analisis["resumen"]
     resumen = {
         "verificados": resumen_base["verificados"] + len(ejecutados) + version_verificados + int(arq_resumen.get("verificados", 0)),
         "superados": resumen_base["superados"] + superados_extra + version_superados + int(arq_resumen.get("superados", 0)),
-        "fallidos": resumen_base["fallidos"] + fallos_extra + version_fallidos + int(arq_resumen.get("fallidos", 0)),
+        "fallidos": resumen_base["fallidos"] + fallos_extra + len(version_inc) + int(arq_resumen.get("fallidos", 0)),
         "advertencias": resumen_base["advertencias"] + advertencias_extra + int(arq_resumen.get("advertencias", 0)),
     }
-    if analisis["estado"] == "error" and not ejecutados:
-        estado = "error"
-    elif incidencias:
-        estado = "incidencias"
-    else:
-        estado = "ok"
+    estado = "error" if (analisis["estado"] == "error" and not ejecutados) else ("incidencias" if incidencias else "ok")
 
     cambios_ev = analisis["evidencia"]
     if isinstance(cambios_ev, str):
@@ -218,7 +215,7 @@ def verificar(repo: str = ".") -> dict:
             "cambios": cambios_ev,
             "comandos_configurados": isinstance(comandos_cfg, list),
             "comandos": ejecutados,
-            "herramientas_dev": detectar_herramientas_dev(_tecnologias(root)),
+            "herramientas_dev": detectar_herramientas_dev(tecs),
             "arquitectura": arq_res.get("evidencia"),
         },
     )

@@ -6,15 +6,10 @@
 from __future__ import annotations
 import sqlite3
 import json
-import re
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 from enum import Enum
 
-from norma.domain.entities import Requirement, Finding, Evidence
-from norma.domain.identifiers import generate_finding_id, generate_evidence_id
-from norma.catalog.models import Requirement as CatalogRequirement
 from norma.persistence.connection import ProjectDatabase, GlobalDatabase
 
 
