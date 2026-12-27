@@ -66,3 +66,67 @@ def separar_aceptadas(
         else:
             activas.append(inc)
     return activas, aceptadas
+
+
+def detectar_crecimientos_baseline(
+    baseline_map: dict[str, Any],
+    conteo: dict[str, int],
+    funcs_largas: dict[str, dict[str, int]],
+    max_archivo: int,
+) -> list[str]:
+    """Devuelve la lista de archivos o funciones que crecieron sobre la baseline."""
+    crecimientos: list[str] = []
+    for rel, info in sorted(baseline_map.items()):
+        antes = int(info.get("lineas") or 0)
+        ahora = conteo.get(rel, 0)
+        if antes > max_archivo and ahora > antes:
+            crecimientos.append(f"{rel} ({antes} -> {ahora})")
+        actual_fns = funcs_largas.get(rel, {})
+        for fname, flin_antes in sorted((info.get("funciones") or {}).items()):
+            flin_ahora = actual_fns.get(fname, 0)
+            if flin_ahora > int(flin_antes):
+                crecimientos.append(f"{rel}:{fname} ({flin_antes} -> {flin_ahora})")
+    return crecimientos
+
+
+def _limitar_funciones_archivo(
+    info: dict[str, Any],
+    actual_fns: dict[str, int],
+    hay_funciones_en_base: bool,
+    max_fn: int,
+) -> dict[str, int]:
+    base_fns = info.get("funciones") or {}
+    if base_fns:
+        return {
+            fn: min(actual_fns[fn], int(base_fns[fn]))
+            for fn in sorted(base_fns)
+            if fn in actual_fns and actual_fns[fn] > max_fn
+        }
+    return dict(actual_fns) if not hay_funciones_en_base else {}
+
+
+def encoger_baseline(
+    baseline_map: dict[str, Any],
+    conteo: dict[str, int],
+    funcs_largas: dict[str, dict[str, int]],
+    max_archivo: int,
+    max_fn: int,
+) -> dict[str, dict[str, Any]]:
+    """Encoge entradas existentes sin permitir añadir deuda nueva."""
+    encogidos: dict[str, dict[str, Any]] = {}
+    hay_funciones = any(bool(info.get("funciones")) for info in baseline_map.values())
+    for rel, n in sorted(conteo.items()):
+        info = baseline_map.get(rel)
+        actual_fns = funcs_largas.get(rel, {})
+        if info is None:
+            if not hay_funciones and actual_fns:
+                encogidos[rel] = {"lineas": n, "funciones": dict(actual_fns)}
+            continue
+        lineas_lim = min(n, int(info.get("lineas") or n))
+        fns_lim = _limitar_funciones_archivo(info, actual_fns, hay_funciones, max_fn)
+        if lineas_lim > max_archivo or fns_lim:
+            item: dict[str, Any] = {"lineas": lineas_lim}
+            if fns_lim:
+                item["funciones"] = fns_lim
+            encogidos[rel] = item
+    return encogidos

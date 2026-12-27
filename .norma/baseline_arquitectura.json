@@ -12,8 +12,7 @@
     "NORMA/norma/actualizador_desinstalar.py": {
       "lineas": 201,
       "funciones": {
-        "desinstalar_integraciones_impl": 68,
-        "ejecutar_desinstalacion_impl": 107
+        "desinstalar_integraciones_impl": 68
       }
     },
     "NORMA/norma/adoptar.py": {
@@ -25,8 +24,7 @@
     "NORMA/norma/analyzers/arquitectura/auditor.py": {
       "lineas": 420,
       "funciones": {
-        "auditar_arquitectura": 145,
-        "generar_baseline": 92
+        "auditar_arquitectura": 145
       }
     },
     "NORMA/norma/analyzers/documentation.py": {

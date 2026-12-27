@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ...core.output import build_result
 from ...core.walker import listar_archivos, normalizar_rel
-from .aceptadas import separar_aceptadas
+from .aceptadas import detectar_crecimientos_baseline, encoger_baseline, separar_aceptadas
 from .calidad_estructural import evaluar_estructurales
 from .config import (EXTENSIONES_CODIGO, cargar_config_arquitectura, debe_omitir_archivo, es_archivo_test, leer_baseline, leer_duplicados_baseline)
 from .metricas import (
@@ -339,56 +339,15 @@ def generar_baseline(repo: str = ".") -> dict:
             nuevos_archivos[rel] = entrada
 
     if existe:
-        crecimientos = []
-        for rel, info in sorted(baseline_map.items()):
-            antes = int(info.get("lineas") or 0)
-            ahora = conteo.get(rel, 0)
-            if antes > cfg["max_lineas_archivo"] and ahora > antes:
-                crecimientos.append(f"{rel} ({antes} -> {ahora})")
-            base_fns = info.get("funciones") or {}
-            actual_fns = funcs_largas.get(rel, {})
-            for fname, flin_antes in sorted(base_fns.items()):
-                flin_ahora = actual_fns.get(fname, 0)
-                if flin_ahora > int(flin_antes):
-                    crecimientos.append(f"{rel}:{fname} ({flin_antes} -> {flin_ahora})")
+        crecimientos = detectar_crecimientos_baseline(baseline_map, conteo, funcs_largas, cfg["max_lineas_archivo"])
         if crecimientos:
             return build_result(
-                tipo=TIPO,
-                estado="error",
+                tipo=TIPO, estado="error",
                 resumen={"verificados": 1, "superados": 0, "fallidos": 1, "advertencias": 0},
-                incidencias=[_incidencia(
-                    "ARQ-011", str(ruta_base.name),
-                    f"la baseline solo puede encogerse; crecimiento detectado en: {', '.join(crecimientos)}",
-                )],
+                incidencias=[_incidencia("ARQ-011", str(ruta_base.name), f"la baseline solo puede encogerse; crecimiento detectado en: {', '.join(crecimientos)}")],
                 evidencia={"crecimientos": crecimientos},
             )
-        # Encoger archivos y funciones registradas; permitir completar funciones en migracion desde v1 solo-archivo
-        encogidos: dict[str, dict] = {}
-        hay_funciones_en_base = any(bool(info.get("funciones")) for info in baseline_map.values())
-        for rel, n in sorted(conteo.items()):
-            info = baseline_map.get(rel)
-            actual_fns = funcs_largas.get(rel, {})
-            if info is not None:
-                lineas_lim = min(n, int(info.get("lineas") or n))
-                base_fns = info.get("funciones") or {}
-                if base_fns:
-                    fns_lim = {
-                        fn: min(actual_fns[fn], int(base_fns[fn]))
-                        for fn in sorted(base_fns)
-                        if fn in actual_fns and actual_fns[fn] > cfg["max_lineas_funcion"]
-                    }
-                elif not hay_funciones_en_base:
-                    fns_lim = dict(actual_fns)
-                else:
-                    fns_lim = {}
-                if lineas_lim > cfg["max_lineas_archivo"] or fns_lim:
-                    item: dict = {"lineas": lineas_lim}
-                    if fns_lim:
-                        item["funciones"] = fns_lim
-                    encogidos[rel] = item
-            elif not hay_funciones_en_base and actual_fns:
-                encogidos[rel] = {"lineas": n, "funciones": dict(actual_fns)}
-        nuevos_archivos = encogidos
+        nuevos_archivos = encoger_baseline(baseline_map, conteo, funcs_largas, cfg["max_lineas_archivo"], cfg["max_lineas_funcion"])
 
     duplicados_actuales = [
         d["hash"] for d in detectar_bloques_duplicados(archivos_lineas, cfg["max_duplicacion_bloque"])
