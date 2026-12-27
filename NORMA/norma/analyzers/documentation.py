@@ -69,6 +69,59 @@ OBLIGATORIOS_BASICOS = [
 ]
 
 
+RUTAS_DOC_TECNICO_LOCAL = (
+    "docs/DOCUMENTO_TECNICO_LOCAL.md",
+    ".norma/DOCUMENTO_TECNICO.md",
+)
+
+
+def comprobar_doc_tecnico_local(root: Path) -> list[dict]:
+    """Verifica la existencia y exclusion en `.gitignore` del documento tecnico local."""
+    root = Path(root).resolve()
+    encontrada = next((rel for rel in RUTAS_DOC_TECNICO_LOCAL if (root / rel).is_file()), None)
+    if encontrada is None:
+        return [
+            {
+                "identificador": "DOC-TEC-001",
+                "tipo": TIPO,
+                "severidad": "advertencia",
+                "referencia": RUTAS_DOC_TECNICO_LOCAL[0],
+                "detalle": (
+                    "falta el documento tecnico completo local (oculto de GitHub); "
+                    "crear docs/DOCUMENTO_TECNICO_LOCAL.md y excluirlo en .gitignore"
+                ),
+            }
+        ]
+    incidencias: list[dict] = []
+    texto = (root / encontrada).read_text(encoding="utf-8", errors="ignore").strip()
+    if len(texto) < 50 or "#" not in texto:
+        incidencias.append(
+            {
+                "identificador": "DOC-TEC-003",
+                "tipo": TIPO,
+                "severidad": "advertencia",
+                "referencia": encontrada,
+                "detalle": "el documento tecnico local esta vacio o incompleto",
+            }
+        )
+    gitignore = root / ".gitignore"
+    gi_txt = gitignore.read_text(encoding="utf-8", errors="ignore") if gitignore.is_file() else ""
+    nombre = Path(encontrada).name
+    if encontrada not in gi_txt and nombre not in gi_txt:
+        incidencias.append(
+            {
+                "identificador": "DOC-TEC-002",
+                "tipo": TIPO,
+                "severidad": "error",
+                "referencia": encontrada,
+                "detalle": (
+                    f"{encontrada} debe estar excluido en .gitignore para no subirse a GitHub"
+                ),
+            }
+        )
+    return incidencias
+
+
 def obligatorios_para(root: Path) -> list:
     """Documentos obligatorios según el perfil `estructura.nivel` del proyecto."""
     if nivel_estructura(leer_config(root)) == "basica":

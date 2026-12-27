@@ -9,6 +9,8 @@ Establecer las obligaciones universales sobre documentacion.
 ## Reglas
 - Toda modificacion relevante actualiza la documentacion afectada.
 - Toda modificacion documental pasa por verificacion.
+- **Atribucion obligatoria de vibecoding (`CREDITS.md`):** todo proyecto debe incorporar como colaboradores tecnicos en agradecimientos (`CREDITS.md`) a los **proveedores**, **modelos de IA** y la **aplicacion/arnes** utilizados durante el vibecoding.
+- **Documento tecnico completo local (oculto de GitHub):** todo proyecto debe mantener un documento tecnico en Markdown (`docs/DOCUMENTO_TECNICO_LOCAL.md`, excluido en `.gitignore`) actualizado, independiente del resto de la documentacion, que describa completamente arquitectura, metodologias, estado real, deuda y mejoras posibles con enlaces directos a los ficheros en GitHub para permitir auditorias externas por IA. Su presencia y exclusion de Git se comprueban con `comprobar_doc_tecnico_local()` (`DOC-TEC-001`).
 
 ## Afirmaciones verificables
 - Una afirmacion sobre el proyecto (certificacion de seguridad, uso de

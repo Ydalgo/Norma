@@ -196,6 +196,83 @@ def generar_sello(
     )
 
 
+def _error_sello(codigo: str, ruta_manifiesto: Path, detalle: str) -> dict[str, Any]:
+    return build_result(
+        tipo=TIPO,
+        estado="error",
+        resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+        incidencias=[
+            {
+                "identificador": codigo,
+                "tipo": TIPO,
+                "severidad": "error",
+                "referencia": str(ruta_manifiesto),
+                "detalle": detalle,
+            }
+        ],
+        evidencia={"accion": "verificar", "archivo": str(ruta_manifiesto)},
+    )
+
+
+def _cargar_manifiesto_sello(ruta_manifiesto: Path) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
+    if not es_archivo_seguro(ruta_manifiesto):
+        return None, _error_sello("SEL-002", ruta_manifiesto, "manifiesto de atestacion no encontrado")
+    try:
+        manifiesto = json.loads(ruta_manifiesto.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, _error_sello("SEL-003", ruta_manifiesto, f"manifiesto de atestacion invalido: {exc}")
+    if not isinstance(manifiesto, dict) or manifiesto.get("schema") != SELLO_SCHEMA:
+        return None, _error_sello("SEL-004", ruta_manifiesto, f"esquema no compatible (esperado {SELLO_SCHEMA})")
+    return manifiesto, None
+
+
+def _verificar_firma_sello(
+    manifiesto: dict[str, Any],
+    ruta_manifiesto: Path,
+    clave_firma: Optional[str],
+    incidencias: list[dict[str, Any]],
+) -> str:
+    firma = manifiesto.get("firma")
+    if not isinstance(firma, dict):
+        return "no_firmado"
+    clave = _obtener_clave_firma(clave_firma)
+    if firma.get("algoritmo") != "HMAC-SHA256" or not isinstance(firma.get("valor"), str):
+        incidencias.append(
+            {
+                "identificador": "SEL-SIG-001",
+                "tipo": TIPO,
+                "severidad": "error",
+                "referencia": str(ruta_manifiesto),
+                "detalle": "formato o algoritmo de firma no soportado",
+            }
+        )
+        return "invalida"
+    if clave is None:
+        incidencias.append(
+            {
+                "identificador": "SEL-SIG-002",
+                "tipo": TIPO,
+                "severidad": "advertencia",
+                "referencia": str(ruta_manifiesto),
+                "detalle": f"manifiesto firmado pero sin clave ({ENV_CLAVE_FIRMA}) para verificar",
+            }
+        )
+        return "no_verificada_sin_clave"
+    calculada = _firmar_hmac(manifiesto, clave)["valor"]
+    if hmac.compare_digest(calculada, firma["valor"]):
+        return "valida"
+    incidencias.append(
+        {
+            "identificador": "SEL-SIG-003",
+            "tipo": TIPO,
+            "severidad": "error",
+            "referencia": str(ruta_manifiesto),
+            "detalle": "firma HMAC-SHA256 invalida (clave incorrecta o manifiesto alterado)",
+        }
+    )
+    return "invalida"
+
+
 def verificar_sello(
     repo: str = ".",
     *,
@@ -205,58 +282,9 @@ def verificar_sello(
     """Verifica integridad, deriva de artefactos y firma opcional de un sello."""
     root = Path(repo).resolve()
     ruta_manifiesto = _resolver_ruta_sello(root, archivo)
-    if not es_archivo_seguro(ruta_manifiesto):
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-            incidencias=[
-                {
-                    "identificador": "SEL-002",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": str(ruta_manifiesto),
-                    "detalle": "manifiesto de atestacion no encontrado",
-                }
-            ],
-            evidencia={"accion": "verificar", "archivo": str(ruta_manifiesto)},
-        )
-
-    try:
-        manifiesto = json.loads(ruta_manifiesto.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-            incidencias=[
-                {
-                    "identificador": "SEL-003",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": str(ruta_manifiesto),
-                    "detalle": f"manifiesto de atestacion invalido: {exc}",
-                }
-            ],
-            evidencia={"accion": "verificar", "archivo": str(ruta_manifiesto)},
-        )
-
-    if not isinstance(manifiesto, dict) or manifiesto.get("schema") != SELLO_SCHEMA:
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-            incidencias=[
-                {
-                    "identificador": "SEL-004",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": str(ruta_manifiesto),
-                    "detalle": f"esquema no compatible (esperado {SELLO_SCHEMA})",
-                }
-            ],
-            evidencia={"accion": "verificar", "archivo": str(ruta_manifiesto)},
-        )
+    manifiesto, error = _cargar_manifiesto_sello(ruta_manifiesto)
+    if error is not None or manifiesto is None:
+        return error
 
     esperados = {
         item["ruta"]: item["sha256"]
@@ -275,81 +303,23 @@ def verificar_sello(
     digest_ok = digest_actual == digest_esperado
 
     incidencias: list[dict[str, Any]] = []
-    for ruta in modificados:
-        incidencias.append(
-            {
-                "identificador": f"SEL-{len(incidencias) + 10:03d}",
-                "tipo": TIPO,
-                "severidad": "error",
-                "referencia": ruta,
-                "detalle": "hash SHA-256 distinto al atestado (archivo modificado)",
-            }
-        )
-    for ruta in ausentes:
-        incidencias.append(
-            {
-                "identificador": f"SEL-{len(incidencias) + 10:03d}",
-                "tipo": TIPO,
-                "severidad": "error",
-                "referencia": ruta,
-                "detalle": "archivo atestado ausente",
-            }
-        )
-    for ruta in nuevos:
-        incidencias.append(
-            {
-                "identificador": f"SEL-{len(incidencias) + 10:03d}",
-                "tipo": TIPO,
-                "severidad": "advertencia",
-                "referencia": ruta,
-                "detalle": "archivo nuevo no incluido en la atestacion",
-            }
-        )
-
-    firma_estado = "no_firmado"
-    firma = manifiesto.get("firma")
-    if isinstance(firma, dict):
-        clave = _obtener_clave_firma(clave_firma)
-        if firma.get("algoritmo") != "HMAC-SHA256" or not isinstance(firma.get("valor"), str):
-            firma_estado = "invalida"
+    for rutas, sev, detalle in (
+        (modificados, "error", "hash SHA-256 distinto al atestado (archivo modificado)"),
+        (ausentes, "error", "archivo atestado ausente"),
+        (nuevos, "advertencia", "archivo nuevo no incluido en la atestacion"),
+    ):
+        for ruta in rutas:
             incidencias.append(
                 {
-                    "identificador": "SEL-SIG-001",
+                    "identificador": f"SEL-{len(incidencias) + 10:03d}",
                     "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": str(ruta_manifiesto),
-                    "detalle": "formato o algoritmo de firma no soportado",
+                    "severidad": sev,
+                    "referencia": ruta,
+                    "detalle": detalle,
                 }
             )
-        elif clave is None:
-            firma_estado = "no_verificada_sin_clave"
-            incidencias.append(
-                {
-                    "identificador": "SEL-SIG-002",
-                    "tipo": TIPO,
-                    "severidad": "advertencia",
-                    "referencia": str(ruta_manifiesto),
-                    "detalle": (
-                        f"manifiesto firmado pero sin clave ({ENV_CLAVE_FIRMA}) para verificar"
-                    ),
-                }
-            )
-        else:
-            calculada = _firmar_hmac(manifiesto, clave)["valor"]
-            if hmac.compare_digest(calculada, firma["valor"]):
-                firma_estado = "valida"
-            else:
-                firma_estado = "invalida"
-                incidencias.append(
-                    {
-                        "identificador": "SEL-SIG-003",
-                        "tipo": TIPO,
-                        "severidad": "error",
-                        "referencia": str(ruta_manifiesto),
-                        "detalle": "firma HMAC-SHA256 invalida (clave incorrecta o manifiesto alterado)",
-                    }
-                )
 
+    firma_estado = _verificar_firma_sello(manifiesto, ruta_manifiesto, clave_firma, incidencias)
     fallos = sum(1 for i in incidencias if i["severidad"] == "error")
     advertencias = sum(1 for i in incidencias if i["severidad"] == "advertencia")
     verificados = len(esperados)

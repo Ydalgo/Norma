@@ -28,6 +28,8 @@ htmlcov/
 **/.norma/*.db
 **/.norma/*.db-shm
 **/.norma/*.db-wal
+docs/DOCUMENTO_TECNICO_LOCAL.md
+**/.norma/DOCUMENTO_TECNICO.md
 *.pem
 *.key
 

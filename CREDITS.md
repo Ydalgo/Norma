@@ -18,6 +18,8 @@ del trabajo se realizó con:
 | **Muse Ember 1.1** | Implementación de las correcciones P0–P3 de la auditoría completa, modo vibecoding con compactación, verificar real, norma de límite de ficheros y consolidación NORMA-SEC-001 Fase 1 (2026-12-10/11). |
 | **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** | Colaborador técnico en el flujo vibecoding del proyecto. |
 | **NVIDIA Nemotron 3 Ultra 550B A55B** | Colaborador técnico en rediseño estructural del proyecto (fase 0 descubrimiento y arquitectura). |
+| **Google Antigravity (Google DeepMind)** | Aplicación/entorno agéntico utilizado para desarrollo, auditoría y publicación en flujo vibecoding. |
+| **Gemini Neon / Gemini Helium (Google DeepMind)** | Modelos de colaboración técnica en `NORMA-DEV`, `ADR-0005`/`ADR-0006`, correcciones `P0`–`P3` y modularización de `cli`, `mcp`, `catalog`, `actualizador`, `security`, `verificar` y `auditor`. |
 
 ## Tecnologías y lenguajes utilizados
 
@@ -37,6 +39,8 @@ garantizar la reproducibilidad y el mantenimiento futuro.
 | **Modelo de IA** | Muse Ember 1.1 | Implementación P0–P3, verificar real y NORMA-SEC-001 |
 | **Modelo de IA** | NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4 | Colaborador técnico en el flujo vibecoding |
 | **Modelo de IA** | NVIDIA Nemotron 3 Ultra 550B A55B | Colaborador técnico en rediseño estructural (fase 0) |
+| **Aplicación / Entorno IA** | Google Antigravity (Google DeepMind) | Entorno agéntico de desarrollo vibecoding |
+| **Modelo de IA** | Gemini Neon / Gemini Helium (Google DeepMind) | `NORMA-DEV`, `ADR-0005`/`ADR-0006`, correcciones `P0`–`P3` y modularización |
 | **Herramientas complementarias** | Git / GitHub | Control de versiones y colaboración |
 | **Herramientas complementarias** | Ruff | Linting (`ruff check`) y formateo de código |
 
@@ -64,9 +68,11 @@ automáticas de incorporación:
 3. **Nuevas normas por proyecto:** lo que el proyecto necesite y no esté en
    las normas universales se propone en `docs/ROADMAP.md`, no se improvisa en
    el código sin documentar.
-4. **Atribución obligatoria:** todo modelo, herramienta o tecnología empleada
-   debe aparecer en los créditos. Omitir citas para ahorrar tokens está
-   prohibido; la documentación adecuada es un requisito de la norma.
+4. **Atribución obligatoria:** todo **proveedor**, **modelo de IA**,
+   **aplicación/arnés de vibecoding** o tecnología empleada durante el
+   desarrollo debe incorporarse como colaborador técnico en `CREDITS.md`
+   (agradecimientos). Omitir citas para ahorrar tokens está prohibido; la
+   documentación adecuada es un requisito obligatorio de la norma.
 
 ## Licencia
 
