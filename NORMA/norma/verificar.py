@@ -198,8 +198,8 @@ def _verificar_en_sesion(root: Path) -> dict:
     resumen = {
         "verificados": resumen_base["verificados"] + len(ejecutados) + len(dev_exec) + version_verificados + int(arq_resumen.get("verificados", 0)),
         "superados": resumen_base["superados"] + superados_extra + dev_superados + version_superados + int(arq_resumen.get("superados", 0)),
-        "fallidos": resumen_base["fallidos"] + fallos_extra + dev_fallos + len(version_inc) + int(arq_resumen.get("fallidos", 0)),
-        "advertencias": resumen_base["advertencias"] + advertencias_extra + int(arq_resumen.get("advertencias", 0)),
+        "fallidos": resumen_base["fallidos"] + fallos_extra + dev_fallos + sum(1 for i in version_inc if i.get("severidad") == "error") + int(arq_resumen.get("fallidos", 0)),
+        "advertencias": resumen_base["advertencias"] + advertencias_extra + sum(1 for i in version_inc if i.get("severidad") == "advertencia") + int(arq_resumen.get("advertencias", 0)),
     }
     estado = "error" if (analisis["estado"] == "error" and not ejecutados) else ("incidencias" if incidencias else "ok")
 

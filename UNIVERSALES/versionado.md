@@ -44,6 +44,11 @@ Límite por defecto: **`0–99`** (configurable en `.norma/config.json` bajo
 - **VER-013 (R)**: reflejar la versión real en paquetes instalados,
   extensiones, `CHANGELOG.md` y registros de ejecución para facilitar el
   diagnóstico de qué versión está activa.
+- **VER-014 (M)**: toda publicación con cambios funcionales o de código debe
+  incrementar la versión (`norma versionar parche|menor|mayor`) antes de subir
+  el commit, regenerar el SBOM si existe (`norma sbom generar`) y resincronizar
+  paquetes e integraciones. Ningún proyecto puede entregar cambios continuos
+  manteniendo congelada la misma versión.
 
 ## Automatización recomendada
 

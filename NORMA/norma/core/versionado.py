@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import leer_config
+from .git import run_git
 
 LIMITE_PARCHE_DEFECTO = 99
 LIMITE_MENOR_DEFECTO = 99
@@ -30,6 +31,9 @@ _RE_PYPROJECT_VERSION = re.compile(
 _RE_APP_VERSION = re.compile(
     r'(?m)^(\s*APP_VERSION(?:\s*:\s*str)?\s*=\s*")([^"]+)(")'
 )
+_RE_JSON_VERSION = re.compile(
+    r'(?m)^(\s*"version"\s*:\s*")([^"]+)(")'
+)
 _RE_DUNDER_VERSION = re.compile(
     r'(?m)^(\s*__version__\s*=\s*")([^"]+)(")'
 )
@@ -39,6 +43,13 @@ _PATRONES_FUENTE = (
     ("NORMA/pyproject.toml", _RE_PYPROJECT_VERSION),
     ("NORMA/norma/dependencias.py", _RE_APP_VERSION),
     ("norma/dependencias.py", _RE_APP_VERSION),
+    ("package.json", _RE_JSON_VERSION),
+    ("Cargo.toml", _RE_PYPROJECT_VERSION),
+)
+
+_EXT_CODIGO_BUMP = (
+    ".py", ".js", ".jsx", ".ts", ".tsx", ".rs", ".go", ".java",
+    ".cs", ".php", ".c", ".cpp", ".sql", ".sh", ".ps1",
 )
 
 
@@ -104,8 +115,10 @@ def limites_config(root: Path) -> tuple[int, int]:
 
 def _patron_para_ruta(rel: str) -> re.Pattern[str]:
     nombre = Path(rel).name.lower()
-    if nombre == "pyproject.toml":
+    if nombre in ("pyproject.toml", "cargo.toml"):
         return _RE_PYPROJECT_VERSION
+    if nombre == "package.json":
+        return _RE_JSON_VERSION
     if nombre == "dependencias.py":
         return _RE_APP_VERSION
     return _RE_DUNDER_VERSION
@@ -165,8 +178,65 @@ def leer_versiones(root: Path) -> dict[str, Any]:
     }
 
 
-def verificar_versionado(root: Path) -> tuple[bool, list[dict[str, str]], dict[str, Any]]:
-    """Evalúa formato X.Y.Z y sincronización entre fuentes de versión."""
+def _hay_cambios_codigo_git(root: Path) -> bool:
+    """True si hay archivos de código con cambios sin commitear en Git."""
+    proc = run_git(root, ["status", "--porcelain"])
+    if proc.returncode != 0 or not proc.stdout:
+        return False
+    for linea in proc.stdout.splitlines():
+        ruta = linea[3:].strip().strip('"').replace("\\", "/")
+        if " -> " in ruta:
+            ruta = ruta.split(" -> ", 1)[1].strip()
+        if ruta.lower().endswith(_EXT_CODIGO_BUMP):
+            return True
+    return False
+
+
+def _version_en_head(root: Path, rel: str, patron: re.Pattern[str]) -> str | None:
+    proc = run_git(root, ["show", f"HEAD:{rel}"])
+    if proc.returncode != 0 or not proc.stdout:
+        return None
+    m = patron.search(proc.stdout)
+    return m.group(2).strip() if m else None
+
+
+def verificar_bump_pendiente(
+    root: Path,
+    datos: dict[str, Any],
+    *,
+    exigir_bump: bool = False,
+) -> list[dict[str, str]]:
+    """Emite `VER-014` si hay cambios de código sin incrementar la versión respecto a HEAD."""
+    actual = datos.get("version_actual")
+    if not actual or not _hay_cambios_codigo_git(root):
+        return []
+    fuentes = detectar_fuentes(root)
+    if not fuentes:
+        return []
+    rel0, _, pat0 = fuentes[0]
+    en_head = _version_en_head(root, rel0, pat0)
+    if not en_head or en_head != actual:
+        return []
+    return [
+        {
+            "identificador": "VER-014",
+            "tipo": "verificacion",
+            "severidad": "error" if exigir_bump else "advertencia",
+            "referencia": rel0,
+            "detalle": (
+                f"hay cambios de codigo pendientes sin incrementar la version ({actual}); "
+                "ejecuta `norma versionar parche|menor|mayor` antes de publicar"
+            ),
+        }
+    ]
+
+
+def verificar_versionado(
+    root: Path,
+    *,
+    exigir_bump: bool = False,
+) -> tuple[bool, list[dict[str, str]], dict[str, Any]]:
+    """Evalúa formato X.Y.Z, sincronización entre fuentes y bump pendiente (VER-014)."""
     datos = leer_versiones(root)
     if not datos["fuentes"]:
         return True, [], datos
@@ -193,7 +263,9 @@ def verificar_versionado(root: Path) -> tuple[bool, list[dict[str, str]], dict[s
                 "detalle": f"versiones desincronizadas: {detalle_fuentes}",
             }
         )
-    return len(incidencias) == 0, incidencias, datos
+    incidencias.extend(verificar_bump_pendiente(Path(root).resolve(), datos, exigir_bump=exigir_bump))
+    hay_errores = any(i["severidad"] == "error" for i in incidencias)
+    return not hay_errores, incidencias, datos
 
 
 def aplicar_version(root: Path, nivel: str = "parche", *, dry_run: bool = False) -> dict[str, Any]:

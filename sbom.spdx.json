@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "sbom-norma",
-  "documentNamespace": "https://spdx.org/spdxdocs/norma-0.1.2",
+  "documentNamespace": "https://spdx.org/spdxdocs/norma-1.0.0",
   "creationInfo": {
-    "created": "2026-12-26T19:56:03Z",
+    "created": "2026-12-27T10:29:43Z",
     "creators": [
       "Tool: norma-sbom 0.1.2"
     ]
@@ -24,7 +24,7 @@
       "licenseDeclared": "EUPL-1.2 OR AGPL-3.0-only",
       "licenseConcluded": "EUPL-1.2 OR AGPL-3.0-only",
       "comment": "Paquete raiz del arbol analizado (manifiesto: NORMA/pyproject.toml)",
-      "versionInfo": "0.1.2"
+      "versionInfo": "1.0.0"
     },
     {
       "name": "setuptools",
@@ -49,7 +49,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "value": "687171fc5af3a0536e0080559d36c5da5418de78097af2608a20a8a81e1f4067"
+          "value": "67974a719cb4385e97b25ce0b6c97b7feb0e41742802eb9765c007cd235c6aa1"
         }
       ]
     }

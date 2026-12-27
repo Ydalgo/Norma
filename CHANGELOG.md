@@ -8,7 +8,7 @@ y el proyecto usa versionado semantico.
 ## [Unreleased]
 
 <!-- NORMA:CHANGELOG:AUTO:START -->
-## [0.1.2] - 2026-12-27
+## [1.0.0] - 2026-12-27
 
 ### Corregido
 - Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007)

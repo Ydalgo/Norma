@@ -54,15 +54,15 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 ### Fase 4.1 - Automatizacion roadmap/CHANGELOG
 >Automatizacion determinista roadmap/CHANGELOG, preflight, motor de flujos DAG (ADR-0007), detalle adaptativo y pipeline unico
 
-- [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 0.1.2] (COMPLETED)
+- [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 1.0.0] (COMPLETED)
 
 ### Fase 4.2 - Remediacion auditoria tecnica (AUD-001..011)
 >Cierre de hallazgos de seguridad, concurrencia, fugas de recursos, SQLite, contratos CLI/MCP, baseline CI y consolidacion v1/v2
 
-- [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
-- [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
-- [x] ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
-- [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
+- [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 1.0.0] (COMPLETED)
+- [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 1.0.0] (COMPLETED)
+- [x] ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano (ALTA) [phase: F4.2] [release: 1.0.0] (COMPLETED)
+- [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 1.0.0] (COMPLETED)
 
 ## Activos
 
@@ -70,11 +70,11 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ## Completados
 
-- [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 0.1.2]
-- [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2]
-- [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2]
-- [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 0.1.2]
-- [x] ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano (ALTA) [phase: F4.2] [release: 0.1.2]
+- [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 1.0.0]
+- [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 1.0.0]
+- [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 1.0.0]
+- [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 1.0.0]
+- [x] ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano (ALTA) [phase: F4.2] [release: 1.0.0]
 
 <!-- NORMA:AUTO:END -->
 
