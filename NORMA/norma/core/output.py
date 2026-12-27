@@ -9,6 +9,7 @@ import re
 from ..dependencias import SCHEMA, SCHEMA_VERSION
 
 ESTADOS = ("ok", "incidencias", "error")
+DETALLES_VALIDOS = ("minimo", "resumen", "completo")
 
 TIPOS_CANONICOS = frozenset(
     {
@@ -267,4 +268,43 @@ def compactar(
     nuevo = dict(resultado)
     nuevo["incidencias"] = [] if omitir_incidencias_en_resumen else list(incidencias[:limite])
     nuevo["evidencia"] = nueva_evidencia
+    return nuevo
+
+
+def aplicar_detalle(resultado: dict, detalle: str = "completo") -> dict:
+    """Recorta el *contenido* de un sobre norma/v1 segun nivel de detalle.
+
+    No altera la persistencia (`.norma/runs.jsonl`), solo la salida emitida.
+    """
+    if detalle not in DETALLES_VALIDOS:
+        raise ValueError(f"detalle no valido: {detalle!r}")
+    if detalle == "completo":
+        return resultado
+    if detalle == "minimo":
+        ev_orig = resultado.get("evidencia")
+        ev_min = {"run_id": ev_orig["run_id"]} if isinstance(ev_orig, dict) and "run_id" in ev_orig else {}
+        return {
+            "schema": resultado.get("schema", SCHEMA),
+            "ok": resultado.get("ok"),
+            "version": resultado.get("version", SCHEMA_VERSION),
+            "tipo": resultado.get("tipo"),
+            "estado": resultado.get("estado"),
+            "resumen": resultado.get("resumen"),
+            "incidencias": resultado.get("incidencias") or [],
+            "evidencia": ev_min,
+        }
+    # resumen: conserva escalares y descarta listas largas si no hay fallos
+    ev_orig = resultado.get("evidencia")
+    fallidos = int((resultado.get("resumen") or {}).get("fallidos", 0) or 0)
+    if isinstance(ev_orig, dict):
+        ev_res = {}
+        for k, v in ev_orig.items():
+            if isinstance(v, list) and fallidos == 0 and len(v) > 5:
+                ev_res[f"{k}_total"] = len(v)
+            else:
+                ev_res[k] = v
+    else:
+        ev_res = ev_orig
+    nuevo = dict(resultado)
+    nuevo["evidencia"] = ev_res
     return nuevo

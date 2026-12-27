@@ -20,7 +20,7 @@ from .cli_handlers import despachar_comando
 from .cli_parsers import MODOS, _add_repo, construir_parser  # noqa: F401 - reexportado por compatibilidad
 from .core.jobs import crear_job, ejecutar_worker_job, lanzar_worker_desacoplado
 from .core.metricas import registrar_metrica_raw
-from .core.output import compactar, emit
+from .core.output import aplicar_detalle, compactar, emit
 from .core.runs import registrar_run
 
 
@@ -44,38 +44,41 @@ def _codigo_salida(resultado: dict) -> int:
 
 
 _CMD_START_NS: int | None = None
+_DETALLE_ACTUAL: str = "completo"
 
 
 def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty: bool = False) -> int:
     """Emite el resultado, compacta en vibecoding y registra run y metrica raw."""
+    resultado_completo = resultado
     if modo == "vibecoding":
         resultado = compactar(
             resultado,
             deduplicar_ejemplos=True,
-            omitir_incidencias_en_resumen=True,
+            omitir_incidencias_en_resumen=(_DETALLE_ACTUAL != "minimo"),
             compactar_evidencia=True,
         )
+    resultado_emitido = aplicar_detalle(resultado, _DETALLE_ACTUAL)
     if pretty:
-        texto = emit(resultado, pretty=True)
+        texto = emit(resultado_emitido, pretty=True)
     elif compact or modo == "vibecoding":
-        texto = emit(resultado, compact=True)
+        texto = emit(resultado_emitido, compact=True)
     else:
-        texto = emit(resultado, pretty=True)
+        texto = emit(resultado_emitido, pretty=True)
     bytes_salida = len(texto.encode("utf-8"))
-    exit_code = _codigo_salida(resultado)
+    exit_code = _codigo_salida(resultado_emitido)
     duracion_ms = None
     if _CMD_START_NS is not None:
         duracion_ms = max(0, int((time.perf_counter_ns() - _CMD_START_NS) / 1_000_000))
     if repo:
         registrar_run(
             repo,
-            resultado,
+            resultado_completo,
             bytes_salida=bytes_salida,
             exit_code=exit_code,
         )
-    if resultado.get("tipo") != "beneficios":
+    if resultado_emitido.get("tipo") != "beneficios":
         registrar_metrica_raw(
-            resultado,
+            resultado_emitido,
             repo=repo,
             modo=modo,
             bytes_salida=bytes_salida,
@@ -107,7 +110,7 @@ def _extraer_flag_con_valor(args: list[str], nombre: str) -> tuple[str | None, l
 
 
 def main(argv=None):
-    global _CMD_START_NS
+    global _CMD_START_NS, _DETALLE_ACTUAL
     _CMD_START_NS = time.perf_counter_ns()
     _reconfigurar_utf8()
 
@@ -134,6 +137,7 @@ def main(argv=None):
     repo = getattr(args, "repo", ".")
     compact = bool(getattr(args, "compact", False))
     pretty = bool(getattr(args, "pretty", False))
+    _DETALLE_ACTUAL = str(getattr(args, "detalle", "completo") or "completo")
 
     if args.comando not in ("version", "doctor", "setup", "update", "uninstall", "integrar", "jobs"):
         try:

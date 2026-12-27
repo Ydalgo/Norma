@@ -6,6 +6,8 @@
 import argparse
 
 from . import __version__
+from .core.flujos import FLUJOS_VALIDOS
+from .core.output import DETALLES_VALIDOS
 from .core.preferencias import AMBITOS_VALIDOS, CLAVES_EDITABLES
 from .core.versionado import NIVELES_VALIDOS
 from .licencias import PRESET_POR_DEFECTO
@@ -53,6 +55,12 @@ def construir_parser() -> argparse.ArgumentParser:
         "--pretty",
         action="store_true",
         help="emite JSON indentado para lectura humana",
+    )
+    parser.add_argument(
+        "--detalle",
+        choices=DETALLES_VALIDOS,
+        default="completo",
+        help="nivel de detalle del contenido emitido: minimo, resumen o completo",
     )
     parser.add_argument(
         "--envelope",
@@ -492,5 +500,16 @@ def construir_parser() -> argparse.ArgumentParser:
         "--archivos", nargs="*", default=None, help="rutas previstas a crear o modificar"
     )
     parser_preflight.add_argument("--max-reglas", type=int, default=8, dest="max_reglas")
+
+    parser_ejecutar = subparsers.add_parser(
+        "ejecutar", help="Ejecuta un flujo determinista (DAG) de verificaciones y auditorias"
+    )
+    _add_repo(parser_ejecutar)
+    parser_ejecutar.add_argument(
+        "--flujo",
+        choices=FLUJOS_VALIDOS,
+        default="cambios",
+        help="flujo a ejecutar: rapido, cambios, entrega o publicacion",
+    )
 
     return parser

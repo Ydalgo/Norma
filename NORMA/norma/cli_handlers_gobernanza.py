@@ -359,4 +359,10 @@ def despachar_gobernanza(args, repo: str, compact: bool, pretty: bool, _salida):
         )
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)
 
+    if args.comando == "ejecutar":
+        from .core.flujos import ejecutar_flujo
+
+        resultado = ejecutar_flujo(repo, flujo=getattr(args, "flujo", "cambios"))
+        return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+
     return None
