@@ -2,45 +2,40 @@
 
 **Normativa Operativa y de Referencia para el Modelado y Desarrollo de Aplicaciones.**
 
-Estandar universal y propio de ingenieria de software para iniciar proyectos, unificar criterios y verificar el trabajo de personas y agentes de IA con el minimo gasto de tokens.
+Marco normativo y **motor determinista de verificación y flujos (DAG)** para construir, auditar y entregar software con personas y agentes de IA: **contrato previo antes de programar, ejecución paralela/condicional sin delegar el control al modelo y salidas adaptativas para ahorrar tokens.**
 
 [![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
 [![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
-![Estado](https://img.shields.io/badge/estado-Fase%204.1%20en%20curso-green)
+![Python](https://img.shields.io/badge/Python-%E2%89%A53.9-blue.svg)
+![Dependencias](https://img.shields.io/badge/deps%20runtime-0%20externas-brightgreen.svg)
 [![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
 
-## Que es
+## ¿Qué problema resuelve?
 
-NORMA combina dos piezas complementarias:
+En proyectos asistidos por IA, lo más caro no es escribir código: es **descubrir al final que se incumplieron normas, encadenar decenas de comandos a mano o inundar la ventana de contexto con salidas irrelevantes**.
 
-1. **Un cuerpo normativo en cuatro niveles**: normas universales, normas por tecnologia, procedimientos y verificacion.
-2. **Una herramienta ejecutable (`norma`)**: scripts deterministas y un servidor MCP que aplican las normas sin obligar al agente a leer documentacion completa.
+NORMA ataca ese problema con dos piezas complementarias:
 
-El principio de diseno es claro: **los tokens se usan para razonar, no para ejecutar tareas repetitivas ni inspeccionar archivos que un script puede verificar**.
+1. **Cuerpo normativo en tres niveles** (`DEV-CORE`, `DEV-LANG` para 14 lenguajes y `DEV-TOOL`/`DEV-SEC`), junto con estándares universales (`UNIVERSALES/`), procedimientos (`PROCEDIMIENTOS/`) y verificación (`VERIFICACION/`).
+2. **Motor ejecutable determinista (`norma`)** en biblioteca estándar de Python (`>= 3.9`, **0 dependencias externas en runtime**) con interfaz CLI y servidor MCP (`stdio`):
+   - **Contrato previo *shift-left* (`norma preflight`):** devuelve 0–8 reglas verificables con ID (y `[]` en tareas triviales), con `fast_path` y `flujo` (`unico`/`separado`), sin reescribir el prompt humano.
+   - **Orquestación de flujos (`norma ejecutar --flujo`):** ejecuta flujos declarativos (`rapido`, `cambios`, `entrega`, `publicacion`) en secuencia, en paralelo (auditorías de solo lectura con caché compartida) y con operadores condicionales cerrados (sin `eval`). Ningún paso omitido se cuenta como superado.
+   - **Salidas adaptativas (`--detalle {minimo,resumen,completo}`):** recorta el *contenido* emitido por stdout mientras conserva el resultado completo en `.norma/runs.jsonl` para consulta bajo demanda (`norma resultados <run_id> [--incidencia ID]`).
+   - **Auditoría modular real (`norma auditar arquitectura`):** cohesión, ciclos de imports, duplicación, trinquete legacy (`--generar-baseline`), detección de sobre-fragmentación y **`ARQ-012`** (wrappers pasamanos y pares guardia+acción fusionables).
+   - **Seguridad multilenguaje (`norma auditar seguridad`):** secretos, inyección de prompts, excepciones y patrones criptográficos débiles en Python, JS/TS, Java, Go, Rust, C# y PHP.
+   - **Integridad y trazabilidad:** `sello` (`sello/v1`), `sbom` (SPDX 2.3), `doc-tecnico generar` (documento técnico local oculto de GitHub), `roadmap sync` y `normativa` (TTL 24 h).
 
-## Contenido
+> **Principio rector:** los tokens se usan para razonar, no para repetir comprobaciones, descubrir comandos ni leer archivos que un programa determinista puede verificar.
 
-- `AGENTS.md`: mandato, reglas permanentes y router de normas.
-- `INDICE.md`: catalogo con carga selectiva.
-- `AREAS.md`: catalogo del marco de proceso de desarrollo.
-- `SIVP.md`: Sistema Integral de Verificacion y Pruebas.
-- `CHECKLIST.md`: reglas de cumplimiento antes de commit o publicacion.
-- `GLOSARIO.md`: vocabulario y terminos reservados.
-- `UNIVERSALES/`: normas obligatorias para cualquier proyecto.
-- `TECNOLOGIAS/`: normas especificas por tecnologia.
-- `PROCEDIMIENTOS/`: verificacion, auditoria, publicacion y documentacion.
-- `VERIFICACION/`: catalogo de pruebas, baterias y criterios de aceptacion.
-- `NORMA/`: herramienta Python (CLI + MCP) con el esquema de salida determinista v1.
-- `docs/`: roadmap, auditoria de seguridad, ideas de diseno y plantillas.
-- `CREDITS.md`: creditos y agradecimientos del proyecto.
-- `LICENSING.md`: licencia dual EUPL-1.2 / AGPL-3.0 y comparacion.
-- `ATTRIBUTION.md`, `NOTICE` y `TRADEMARK.md`: atribucion, avisos y marcas.
-- `CONTRIBUTING.md`: flujo de contribucion y firma DCO.
-- `DCO`: certificacion de origen de las contribuciones.
+## Arquitectura de estándares (`NORMA-DEV`)
 
-## Inicio rapido (instalacion en 1 paso)
+- **Nivel 1 — Universal (`DEV-CORE`):** `UNIVERSALES/arquitectura_modular.md`, `seguridad.md`, `criptografia.md`, `documentacion.md`, entre otros.
+- **Nivel 2 — Por lenguaje (`DEV-LANG`, fichas `LANG-001`..`LANG-014`):** Python, TypeScript, JavaScript, Rust, C, C++, C#, Java, Go, PHP, SQL, HTML, CSS y Shell (`TECNOLOGIAS/`).
+- **Nivel 3 — Ecosistema y herramientas (`DEV-TOOL` / `DEV-SEC`):** detección automática según el repositorio en `norma contexto`.
 
-NORMA **no tiene dependencias externas en tiempo de ejecucion** (solo biblioteca estandar de Python `>= 3.9`).
+## Inicio rápido
+
+### Instalación en 1 paso
 
 - **Windows (PowerShell):**
   ```powershell
@@ -51,54 +46,72 @@ NORMA **no tiene dependencias externas en tiempo de ejecucion** (solo biblioteca
   bash instalar.sh
   ```
 
-Ambos scripts comprueban Python `>= 3.9`, instalan `NORMA` en modo global no-editable (recomendado para evitar bloqueos en sandboxes), ejecutan `norma integrar --save-root` y validan el entorno con `norma doctor`.
+Ambos scripts comprueban Python `>= 3.9`, instalan `NORMA` en modo global no-editable (evita bloqueos en sandboxes), ejecutan `norma integrar --save-root` y validan el entorno con `norma doctor`.
 
-### Instalacion manual
-
-```bash
-python -m pip install ./NORMA --no-build-isolation --no-deps
-python -m norma integrar --save-root --repo .
-
-# Analizar el proyecto
-norma --modo vibecoding contexto
-norma --modo vibecoding cambios
-norma --modo vibecoding verificar
-
-# Auditorias, entrega y seguimiento normativo (cada 24 h)
-norma --modo vibecoding auditar documentacion
-norma --modo vibecoding auditar seguridad
-norma --modo vibecoding preparar entrega
-norma --modo vibecoding normativa comprobar
-```
-
-Tambien se puede ejecutar sin instalar, desde la carpeta `NORMA/`:
+### Flujo diario recomendado
 
 ```bash
-python -m norma --modo vibecoding contexto
+# 1. Contrato previo (antes de programar)
+norma preflight --tarea "Añadir validación de tokens" --archivos src/auth.py
+
+# 2. Ejecución de flujo determinista con salida mínima
+norma --detalle minimo ejecutar --flujo cambios
+
+# 3. Inspeccionar un run o incidencia concreta bajo demanda
+norma resultados --limit 5
+norma resultados <run_id> --incidencia SEC-001
 ```
 
-Salida canonica (esquema v1):
+### Auditorías, entrega y gobernanza
+
+```bash
+norma contexto                      # Normas relevantes, decisiones y nivel sugerido
+norma auditar arquitectura          # Modularidad, ciclos, duplicación, ARQ-012 y trinquete
+norma auditar seguridad             # Secretos, cripto débil multilenguaje e inyecciones
+norma auditar documentacion         # Integridad documental y DOC-TEC-001/002/003
+norma auditar codigo                # Duplicación de constantes (fuente única)
+norma ejecutar --flujo entrega      # Flujo completo de entrega (auditorías en paralelo)
+norma ejecutar --flujo publicacion  # Incluye arquitectura antes de publicar
+norma doc-tecnico generar --repo .  # Regenera docs/DOCUMENTO_TECNICO_LOCAL.md (gitignored)
+norma sello generar                 # Manifiesto de integridad sello/v1
+norma sbom generar                  # SBOM SPDX 2.3
+norma normativa comprobar           # Seguimiento de fuentes normativas (TTL 24 h)
+```
+
+### Pipeline único de publicación
+
+Para proyectos con o sin paquete Python (`base` / `con_paquete` autodetectados):
+
+```bash
+python scripts/publicar_norma.py -m "Descripción del cambio"
+```
+
+Ejecuta en secuencia: `gtm ship --all -m "..."` → *(si hay `pyproject.toml`)* `pip install --no-build-isolation --no-deps` → `norma doc-tecnico generar --repo .`. Admite `--dry-run`, `--sin-ship` y `--sin-paquete`.
+
+## Contrato de salida (`norma/v1`)
 
 ```json
 {
+  "schema": "norma/v1",
+  "ok": true,
   "version": 1,
   "tipo": "verificacion",
   "estado": "ok",
-  "resumen": {"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+  "resumen": {"verificados": 12, "superados": 12, "fallidos": 0, "advertencias": 0},
   "incidencias": [],
-  "evidencia": "..."
+  "evidencia": {}
 }
 ```
 
-## Integracion con agentes (MCP)
+Flags globales CLI: `--modo {vibecoding,governance}` (por defecto `vibecoding`), `--detalle {minimo,resumen,completo}`, `--compact`, `--pretty`, `--repo <ruta>`, `-V/--version`.
 
-El servidor MCP usa stdio y expone las mismas operaciones que la CLI:
+## Integración con agentes (MCP)
+
+El servidor MCP usa transporte `stdio` y expone actualmente **20 herramientas** (`NORMA/norma/mcp/tools.py`), con transición planificada hacia 6 capacidades consolidadas según [ADR-0007](docs/DECISIONES/ADR-0007-motor-flujos-y-detalle.md):
 
 ```bash
 python -m norma.mcp.server
 ```
-
-Ejemplo de configuracion para un cliente MCP:
 
 ```json
 {
@@ -112,130 +125,89 @@ Ejemplo de configuracion para un cliente MCP:
 }
 ```
 
-## Autenticacion con GitHub
+## Autenticación con GitHub (`gtm`)
 
-Para operaciones `git` y `gh` contra GitHub, el estandar recomienda
-[GitHub Token Manager](https://github.com/Ydalgo/GitHub-Token-Manager):
-gestiona la autorizacion OAuth y ejecuta los comandos sin exponer credenciales
-en el historial, en la configuracion del repositorio ni en los prompts del agente.
-
-Uso basico:
-
-```powershell
-& "<ruta>/lanzador.cmd" exec -- gh api user
-& "<ruta>/lanzador.cmd" exec -- git push origin main
-```
-
-Si no hay sesion activa, `start` inicia la autorizacion por codigo de dispositivo.
-Si el proyecto usa un perfil propio, se asocia una sola vez con `bind <perfil>`.
-El metodo habitual es una GitHub App acotada por repositorio (`gtm app token --repo <owner/repo>`);
-la sesion local caduca a la hora (`GTM_SESSION_TTL`) y antes de comandos destructivos
-`gtm exec` sincroniza un respaldo local append-only (`gtm backup`).
-En proyectos colaborativos cada persona usa sus propias credenciales y firma sus
-commits con DCO; consulta
-[Proyectos colaborativos](UNIVERSALES/seguridad.md#proyectos-colaborativos).
-
-## Personalizacion por proyecto
-
-Cada proyecto puede definir su propia capa en `.norma/config.json`:
+Para operaciones `git` y `gh` autenticadas, el estándar utiliza [GitHub Token Manager](https://github.com/Ydalgo/GitHub-Token-Manager), evitando exponer tokens en historial, configuración del repo o prompts:
 
 ```bash
-norma --modo vibecoding personalizar --proyecto "Equipo Sueco" --config config.json
+gtm status
+gtm ship --all -m "Descripción del cambio"
+gtm exec -- gh api user
 ```
 
-La capa admite glosario, estructuras y criterios propios sin modificar el modelo central.
+Consulta [Proyectos colaborativos](UNIVERSALES/seguridad.md#proyectos-colaborativos) para el flujo con credenciales individuales y firma DCO.
 
-La licencia y la estructura del repositorio también son configurables:
+## Contenido del repositorio
+
+| Ruta | Responsabilidad |
+|---|---|
+| `UNIVERSALES/` | Normas obligatorias para cualquier proyecto (`seguridad`, `criptografia`, `arquitectura_modular`, `documentacion`, …) |
+| `TECNOLOGIAS/` | `NORMA_DEV.md` y fichas `DEV-LANG` para 14 lenguajes |
+| `PROCEDIMIENTOS/` | Verificación, auditoría, publicación y documentación |
+| `VERIFICACION/` | Catálogo de pruebas, baterías y criterios de aceptación |
+| `NORMA/` | Paquete Python ejecutable (CLI, motor DAG, analizadores, persistencia, servidor MCP y pruebas) |
+| `scripts/` | Utilidades del repo (`publicar_norma.py`, `check_ficheros_grandes.py`, `sbom.py`, `verificar_dco.py`) |
+| `docs/DECISIONES/` | ADRs vigentes ([ADR-0005](docs/DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md), [ADR-0006](docs/DECISIONES/ADR-0006-convergencia-v1-v2.md), [ADR-0007](docs/DECISIONES/ADR-0007-motor-flujos-y-detalle.md)) |
+| `docs/ROADMAP.md` | Estado actual y prioridades del proyecto |
+
+## Personalización, licencias y adopción
 
 ```bash
-norma --modo vibecoding licencia listar
-norma --modo vibecoding licencia aplicar --repo .
-norma --modo vibecoding estructura aplicar --repo .
+norma adoptar --dry-run             # Plan no destructivo para normalizar un repo existente
+norma licencia listar               # Presets disponibles (defecto: dual-eupl-agpl-only)
+norma licencia aplicar --repo .     # Genera LICENSES/, LICENSE y REUSE.toml
+norma estructura aplicar --repo .   # Estructura estándar de Git/GitHub
+norma personalizar --proyecto "MiProyecto" --config config.json
 ```
 
-`licencia aplicar` sin preset aplica el estándar por defecto:
-`dual-eupl-agpl-only` (doble licencia libre disyuntiva `EUPL-1.2 OR
-AGPL-3.0-only`, estilo GuarIdA: textos en `LICENSES/`, aviso `LICENSE` con
-SPDX y `REUSE.toml`). Otros presets: `dual-eupl-agpl`, `agpl-3.0`, `eupl-1.2`
-y `mit`. La norma de criptografía postcuántica está en
-[UNIVERSALES/criptografia.md](UNIVERSALES/criptografia.md).
+## Decisiones y estado actual
 
-## Estado
-
-- Fase 0 (fundacion): completada.
-- Fase 1 (contenido semilla): completada.
-- Fase 2 (funciones de normas): completada, con 19 acciones de CLI (17 comandos), 17 herramientas MCP, API formal, personalizacion, medicion de tokens y adopcion de proyectos existentes.
-- Fase 2.1 (coherencia y pruebas): completada.
-- Fase 3 (adopcion): en curso; primer proyecto real mergeado: PR [Ydalgo/GitHub-Token-Manager#1](https://github.com/Ydalgo/GitHub-Token-Manager/pull/1) (merge commit `c256269`, 2026-12-10, CI verde); migración documental a las zonas mergeada en PR [Ydalgo/GitHub-Token-Manager#2](https://github.com/Ydalgo/GitHub-Token-Manager/pull/2) (merge commit `74ee4b8`, 2026-12-10, CI verde).
-
-Consulta el [roadmap](docs/ROADMAP.md) y la [auditoria de seguridad](docs/AUDITORIA_SEGURIDAD.md).
+- **Modularidad idiomática (`ADR-0005`):** los límites de líneas son señales de revisión, no objetivos; se corrigen tanto el monolito como la sobre-fragmentación sin contratos y las funciones fusionables (`ARQ-012`).
+- **Convergencia v1/v2 (`ADR-0006`):** se estabiliza el runtime operativo y `norma/v1` antes de migrar persistencia avanzada.
+- **Motor de flujos y detalle (`ADR-0007`):** Fases 1 y 2 implementadas (`--detalle`, `norma ejecutar --flujo`, `norma resultados`); Fase 3 (consolidación MCP) planificada.
+- Consulta el [roadmap](docs/ROADMAP.md) y la [auditoría de seguridad](docs/AUDITORIA_SEGURIDAD.md).
 
 ## Contribuir
 
-Las contribuciones son bienvenidas y se aceptan bajo la licencia dual del
-proyecto. Cada commit debe incluir la certificación DCO:
+Cada commit debe incluir certificación DCO:
 
 ```bash
-git commit -s -m "Descripcion del cambio"
+git commit -s -m "Descripción del cambio"
 ```
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo completo y [DCO](DCO)
-para el texto de la certificación. Al abrir un pull request, GitHub muestra la
-plantilla con el checklist, incluida la firma DCO.
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y [DCO](DCO).
 
 ## Licencia
 
-NORMA se distribuye bajo **licencia dual**. El usuario puede elegir, para cada
-uso, una de estas dos licencias de software libre:
+NORMA se distribuye bajo **licencia dual** disyuntiva (`EUPL-1.2 OR AGPL-3.0-only`):
 
-- **EUPL-1.2** — Licencia Pública de la Unión Europea. Texto oficial en español,
-  compatible con GPLv3/AGPLv3 y sin cláusula de red.
-- **AGPL-3.0-only** — GNU Affero General Public License v3.0 o posterior.
-  Añade la cláusula de red: quien ofrezca una versión modificada como servicio
-  debe ofrecer su código fuente a los usuarios.
+- **[EUPL-1.2](LICENSES/EUPL-1.2.txt):** Licencia Pública de la Unión Europea, *copyleft* sin cláusula de red.
+- **[AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt):** GNU Affero General Public License v3.0, *copyleft* con cláusula de red para servicios SaaS.
 
-Ambas son *copyleft*: los derivados distribuidos deben mantener la licencia y
-publicar su código fuente. La diferencia práctica es la protección frente al
-SaaS. El proyecto es y será siempre OpenSource.
-
-Consulta [LICENSING.md](LICENSING.md) para la comparación y la elección, y los
-textos completos en [LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt) y
-[LICENSES/AGPL-3.0-only.txt](LICENSES/AGPL-3.0-only.txt). La atribución se detalla en
-[ATTRIBUTION.md](ATTRIBUTION.md) y [NOTICE](NOTICE); el uso de nombres y marcas,
-en [TRADEMARK.md](TRADEMARK.md).
-
-[![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
+Consulta [LICENSING.md](LICENSING.md), [ATTRIBUTION.md](ATTRIBUTION.md), [NOTICE](NOTICE) y [TRADEMARK.md](TRADEMARK.md).
 
 ## Créditos y agradecimientos
 
-Este proyecto se ha construido y evolucionado con desarrollo asistido por IA.
-Las herramientas y modelos principales han sido:
+NORMA se ha construido con desarrollo asistido por IA (*vibecoding*). Principales herramientas, proveedores y modelos colaboradores:
 
 | Herramienta / modelo | Aporte |
 |---|---|
-| **OpenCode** | Arnés de desarrollo agéntico utilizado para construir, verificar y publicar el proyecto. |
-| **Flint40b Free** | Modelo principal durante la mayor parte del desarrollo. |
-| **DeepSeekV4.1 Flash Free** | Modelo de apoyo para análisis, implementación y revisión. |
-| **Kimi K3** | Modelo de apoyo para la Fase 2.1: coherencia documental, suite de pruebas y sincronización de la API/MCP. |
-| **ChatGPT (OpenAI)** | Revisión de seguridad y diseño de NORMA-SEC-001. ENS ALTA, funcionamiento offline y criptografía híbrida/PQC. Auditorías, verificaciones y cumplimiento normativo. |
-| **Muse Ember 1.1** | Implementación P0–P3 de la auditoría completa, verificar real y consolidación NORMA-SEC-001 (2026-12-10/11). |
-| **NVIDIA Nemotron 3.5 Lightning 30B-A3B-NVFP4** | Colaborador técnico en el flujo vibecoding del proyecto. |
-| **NVIDIA Nemotron 3 Ultra 550B A55B** | Colaborador técnico en rediseño estructural del proyecto (fase 0 descubrimiento y arquitectura). |
+| **Google Antigravity** | Arnés agéntico utilizado para evolución arquitectónica, auditorías, motor de flujos y verificación. |
+| **Gemini Neon / Gemini Helium (Google)** | Modelos utilizados en implementación, modularización, `NORMA-DEV`, `preflight`, `ARQ-012` y `ADR-0007`. |
+| **OpenCode** | Arnés de desarrollo agéntico utilizado en etapas previas del proyecto. |
+| **ChatGPT (OpenAI)** | Auditoría técnica externa, diseño de `NORMA-SEC-001` y propuesta del motor de flujos/detalle. |
+| **Flint40b Free / DeepSeekV4.1 Flash Free / Kimi K3** | Modelos de apoyo durante fases iniciales, coherencia documental y suite de pruebas. |
+| **Muse Ember 1.1** | Implementación P0–P3 y consolidación de `NORMA-SEC-001`. |
+| **NVIDIA Nemotron (3.5 Lightning / 3 Ultra)** | Colaboradores técnicos en descubrimiento y arquitectura. |
 
-El diseño, las decisiones y la responsabilidad del proyecto corresponden a **Ydalgo**.
-Consulta [CREDITS.md](CREDITS.md) para el detalle.
+El diseño, las decisiones y la responsabilidad del proyecto corresponden a **Ydalgo**. Consulta [CREDITS.md](CREDITS.md) para el detalle completo.
 
 ## Invítame a un café
 
-NORMA es software libre (EUPL-1.2 o AGPL-3.0), local y sin telemetría. Si el proyecto te resulta
-útil y quieres apoyar de forma voluntaria su desarrollo y las pruebas, puedes
-invitarme a un café:
+NORMA es software libre, local y sin telemetría. Si te resulta útil y quieres apoyar su desarrollo:
 
 [![Invítame a un café](https://img.shields.io/badge/%E2%98%95%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/ydalgo)
 
 ---
 
-[![License: EUPL-1.2 or AGPL-3.0-only](https://img.shields.io/badge/License-EUPL--1.2%20%7C%20AGPL--3.0--only-blue.svg)](LICENSES/)
-[![DCO 1.1](https://img.shields.io/badge/DCO-1.1-brightgreen.svg)](CONTRIBUTING.md)
-![Estado](https://img.shields.io/badge/estado-Fase%204.1%20en%20curso-green)
 [![Volver arriba](https://img.shields.io/badge/%E2%AC%86%EF%B8%8F%20Volver%20arriba-Inicio-555555)](#norma)

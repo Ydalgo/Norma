@@ -512,4 +512,12 @@ def construir_parser() -> argparse.ArgumentParser:
         help="flujo a ejecutar: rapido, cambios, entrega o publicacion",
     )
 
+    parser_resultados = subparsers.add_parser(
+        "resultados", help="Consulta ejecuciones guardadas en .norma/runs.jsonl bajo demanda"
+    )
+    parser_resultados.add_argument("run_id", nargs="?", default="", help="ID (o prefijo único) del run")
+    parser_resultados.add_argument("--limit", type=int, default=20, help="máximo de runs al listar")
+    parser_resultados.add_argument("--incidencia", default=None, help="filtra por ID de incidencia")
+    _add_repo(parser_resultados)
+
     return parser

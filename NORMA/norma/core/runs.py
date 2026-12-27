@@ -28,7 +28,7 @@ from ..dependencias import (
 )
 from .config import leer_config
 from .git import run_git
-from .output import emit
+from .output import build_result, emit
 
 
 def _rama(root: Path) -> str | None:
@@ -67,12 +67,12 @@ def registrar_run(
     bytes_salida: int | None = None,
     exit_code: int | None = None,
     extra: dict | None = None,
-) -> None:
-    """Añade una línea a `.norma/runs.jsonl` y a la BD de proyecto; cualquier fallo se ignora."""
+) -> str | None:
+    """Añade una línea a `.norma/runs.jsonl` y a la BD de proyecto; devuelve `run_id`."""
     try:
         root = Path(repo).resolve()
         if not root.is_dir():
-            return
+            return None
         config = leer_config(root)
         memoria_cfg = config.get("memoria") or {}
         max_runs = memoria_cfg.get("max_runs") if isinstance(memoria_cfg, dict) else None
@@ -92,6 +92,7 @@ def registrar_run(
         run_id = uuid.uuid4().hex
         timestamp = ahora_utc_iso()
 
+        incidencias_raw = resultado.get("incidencias") or []
         entrada = {
             "run_id": run_id,
             "timestamp": timestamp,
@@ -103,6 +104,7 @@ def registrar_run(
             "exit": exit_code,
             "bytes_salida": bytes_salida,
             "tokens_est": max(1, int(bytes_salida / 4)),
+            "incidencias": list(incidencias_raw[:50]),
         }
         if isinstance(extra, dict):
             for clave, valor in extra.items():
@@ -152,5 +154,109 @@ def registrar_run(
         except Exception:
             pass  # Fallo silencioso en BD, pero JSONL ya se escribió
 
+        return run_id
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        return
+        return None
+
+
+def _leer_runs_jsonl(root: Path) -> list[dict]:
+    ruta = ruta_runs(root)
+    if not es_archivo_seguro(ruta):
+        return []
+    entradas: list[dict] = []
+    for linea in ruta.read_text(encoding="utf-8", errors="ignore").splitlines():
+        linea = linea.strip()
+        if not linea:
+            continue
+        try:
+            obj = json.loads(linea)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and obj.get("run_id"):
+            entradas.append(obj)
+    return entradas
+
+
+def listar_runs(repo: str | Path = ".", *, limit: int = 20) -> dict:
+    """Lista los runs recientes almacenados en `.norma/runs.jsonl`."""
+    root = Path(repo).resolve()
+    entradas = _leer_runs_jsonl(root)
+    tope = max(1, min(int(limit), 200))
+    recientes = [
+        {
+            "run_id": e.get("run_id"),
+            "timestamp": e.get("timestamp"),
+            "tipo": e.get("tipo"),
+            "estado": e.get("estado"),
+            "resumen": e.get("resumen"),
+            "exit": e.get("exit"),
+            "tokens_est": e.get("tokens_est"),
+        }
+        for e in reversed(entradas[-tope:])
+    ]
+    return build_result(
+        tipo="estado",
+        estado="ok",
+        resumen={"verificados": len(recientes), "superados": len(recientes), "fallidos": 0, "advertencias": 0},
+        incidencias=[],
+        evidencia={"total": len(entradas), "runs": recientes},
+    )
+
+
+def consultar_run(
+    repo: str | Path = ".",
+    run_id: str = "",
+    *,
+    incidencia_id: str | None = None,
+) -> dict:
+    """Recupera un run por ID (exacto o prefijo único) y filtra opcionalmente una incidencia."""
+    root = Path(repo).resolve()
+    buscado = (run_id or "").strip()
+    if not buscado:
+        return listar_runs(root)
+    entradas = _leer_runs_jsonl(root)
+    coincidencias = [e for e in entradas if e.get("run_id") == buscado]
+    if not coincidencias:
+        coincidencias = [e for e in entradas if str(e.get("run_id", "")).startswith(buscado)]
+    if len(coincidencias) != 1:
+        detalle = (
+            f"run_id no encontrado: {buscado}"
+            if not coincidencias
+            else f"prefijo ambiguo ({len(coincidencias)} coincidencias): {buscado}"
+        )
+        return build_result(
+            tipo="estado",
+            estado="error",
+            resumen={"verificados": 1, "superados": 0, "fallidos": 1, "advertencias": 0},
+            incidencias=[
+                {
+                    "identificador": "RUN-001",
+                    "tipo": "estado",
+                    "severidad": "error",
+                    "referencia": buscado,
+                    "detalle": detalle,
+                }
+            ],
+            evidencia={"run_id": buscado},
+        )
+    entrada = coincidencias[0]
+    incidencias = list(entrada.get("incidencias") or [])
+    if incidencia_id:
+        objetivo = incidencia_id.strip()
+        incidencias = [
+            i for i in incidencias if str(i.get("identificador", "")) == objetivo
+        ]
+    return build_result(
+        tipo="estado",
+        estado=str(entrada.get("estado") or "ok"),
+        resumen=entrada.get("resumen") or {"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
+        incidencias=incidencias,
+        evidencia={
+            "run_id": entrada.get("run_id"),
+            "timestamp": entrada.get("timestamp"),
+            "rama": entrada.get("rama"),
+            "tipo_original": entrada.get("tipo"),
+            "exit": entrada.get("exit"),
+            "tokens_est": entrada.get("tokens_est"),
+        },
+    )
