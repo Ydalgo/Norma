@@ -59,84 +59,74 @@ def encadenar_entrada_run(ruta: Path, entrada: dict[str, Any]) -> dict[str, Any]
     return entrada
 
 
+def _evaluar_linea_cadena(
+    idx: int,
+    cruda: str,
+    prev_esperado: str | None,
+    incidencias: list[dict[str, Any]],
+) -> tuple[str, str | None]:
+    """Evalúa una línea de `runs.jsonl`; devuelve `(categoria, nuevo_prev_esperado)`."""
+    try:
+        obj = json.loads(cruda)
+    except json.JSONDecodeError:
+        incidencias.append({
+            "identificador": "CHAIN-001", "tipo": "estado", "severidad": "error",
+            "referencia": f".norma/runs.jsonl:{idx}", "detalle": "linea JSON corrupta en runs.jsonl",
+        })
+        return "error", prev_esperado
+    if not isinstance(obj, dict) or "hash" not in obj:
+        return "legacy", prev_esperado
+
+    prev_actual = str(obj.get("prev_hash") or "")
+    hash_actual = str(obj.get("hash") or "")
+    if prev_esperado is not None and prev_actual != prev_esperado:
+        incidencias.append({
+            "identificador": "CHAIN-002", "tipo": "estado", "severidad": "error",
+            "referencia": f".norma/runs.jsonl:{idx}",
+            "detalle": f"ruptura de cadena prev_hash en run {obj.get('run_id', '?')}",
+        })
+    if hash_actual != calcular_hash_entrada(obj, prev_actual):
+        incidencias.append({
+            "identificador": "CHAIN-003", "tipo": "estado", "severidad": "error",
+            "referencia": f".norma/runs.jsonl:{idx}",
+            "detalle": f"hash SHA-256 alterado en run {obj.get('run_id', '?')}",
+        })
+    return "encadenado", hash_actual
+
+
 def verificar_cadena_runs(repo: str | Path = ".") -> dict[str, Any]:
     """Verifica la integridad de la cadena SHA-256 local en `.norma/runs.jsonl`."""
-    root = Path(repo).resolve()
-    ruta = ruta_runs(root)
+    ruta = ruta_runs(Path(repo).resolve())
     if not es_archivo_seguro(ruta):
         return build_result(
-            tipo="estado",
-            estado="ok",
+            tipo="estado", estado="ok",
             resumen={"verificados": 0, "superados": 0, "fallidos": 0, "advertencias": 0},
             incidencias=[],
             evidencia={"archivo": str(ruta), "total": 0, "encadenados": 0, "legacy": 0, "cadena_ok": True},
         )
 
-    lineas = ruta.read_text(encoding="utf-8", errors="ignore").splitlines()
     incidencias: list[dict[str, Any]] = []
-    encadenados = 0
-    legacy = 0
+    encadenados = legacy = 0
     prev_esperado: str | None = None
-
-    for idx, cruda in enumerate(lineas, 1):
+    for idx, cruda in enumerate(ruta.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
         cruda = cruda.strip()
         if not cruda:
             continue
-        try:
-            obj = json.loads(cruda)
-        except json.JSONDecodeError:
-            incidencias.append({
-                "identificador": "CHAIN-001",
-                "tipo": "estado",
-                "severidad": "error",
-                "referencia": f".norma/runs.jsonl:{idx}",
-                "detalle": "linea JSON corrupta en runs.jsonl",
-            })
-            continue
-        if not isinstance(obj, dict) or "hash" not in obj:
+        cat, prev_esperado = _evaluar_linea_cadena(idx, cruda, prev_esperado, incidencias)
+        if cat == "encadenado":
+            encadenados += 1
+        elif cat == "legacy":
             legacy += 1
-            continue
-
-        encadenados += 1
-        prev_actual = str(obj.get("prev_hash") or "")
-        hash_actual = str(obj.get("hash") or "")
-        # Si es el primer registro tras rotación o inicio, aceptamos su prev_hash como ancla
-        if prev_esperado is not None and prev_actual != prev_esperado:
-            incidencias.append({
-                "identificador": "CHAIN-002",
-                "tipo": "estado",
-                "severidad": "error",
-                "referencia": f".norma/runs.jsonl:{idx}",
-                "detalle": f"ruptura de cadena prev_hash en run {obj.get('run_id', '?')}",
-            })
-        esperado = calcular_hash_entrada(obj, prev_actual)
-        if hash_actual != esperado:
-            incidencias.append({
-                "identificador": "CHAIN-003",
-                "tipo": "estado",
-                "severidad": "error",
-                "referencia": f".norma/runs.jsonl:{idx}",
-                "detalle": f"hash SHA-256 alterado en run {obj.get('run_id', '?')}",
-            })
-        prev_esperado = hash_actual
 
     fallidos = len(incidencias)
     verificados = max(1, encadenados + legacy)
     return build_result(
         tipo="estado",
         estado="ok" if fallidos == 0 else "incidencias",
-        resumen={
-            "verificados": verificados,
-            "superados": max(0, verificados - fallidos),
-            "fallidos": fallidos,
-            "advertencias": 0,
-        },
+        resumen={"verificados": verificados, "superados": max(0, verificados - fallidos), "fallidos": fallidos, "advertencias": 0},
         incidencias=incidencias,
         evidencia={
-            "archivo": ".norma/runs.jsonl",
-            "total": encadenados + legacy,
-            "encadenados": encadenados,
-            "legacy": legacy,
-            "cadena_ok": fallidos == 0,
+            "archivo": ".norma/runs.jsonl", "total": encadenados + legacy,
+            "encadenados": encadenados, "legacy": legacy, "cadena_ok": fallidos == 0,
         },
     )
