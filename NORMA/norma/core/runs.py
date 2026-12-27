@@ -26,6 +26,7 @@ from ..dependencias import (
     ruta_db_proyecto,
     ruta_runs,
 )
+from .cadena_runs import encadenar_entrada_run, verificar_cadena_runs  # noqa: F401
 from .config import leer_config
 from .git import run_git
 from .locks import bloqueo_archivo
@@ -117,7 +118,7 @@ def registrar_run(
         ruta = ruta_runs(root)
         with bloqueo_archivo(ruta):
             with ruta.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(entrada, ensure_ascii=False) + "\n")
+                fh.write(json.dumps(encadenar_entrada_run(ruta, entrada), ensure_ascii=False) + "\n")
 
             if ruta.is_file():
                 lineas = ruta.read_text(encoding="utf-8", errors="ignore").splitlines()

@@ -367,15 +367,13 @@ def despachar_gobernanza(args, repo: str, compact: bool, pretty: bool, _salida):
         return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "resultados":
-        from .core.runs import consultar_run, listar_runs
+        from .core.runs import consultar_run, listar_runs, verificar_cadena_runs
 
         run_id = (getattr(args, "run_id", "") or "").strip()
-        if run_id:
-            resultado = consultar_run(
-                repo,
-                run_id,
-                incidencia_id=getattr(args, "incidencia", None),
-            )
+        if getattr(args, "verificar_cadena", False):
+            resultado = verificar_cadena_runs(repo)
+        elif run_id:
+            resultado = consultar_run(repo, run_id, incidencia_id=getattr(args, "incidencia", None))
         else:
             resultado = listar_runs(repo, limit=int(getattr(args, "limit", 20)))
         return _salida(resultado, args.modo, None, compact=compact, pretty=pretty)

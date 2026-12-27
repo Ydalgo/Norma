@@ -61,12 +61,12 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 - [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
 - [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
+- [x] ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
 - [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
-- [ ] Replanteamiento arquitectonico de P2-3 (alternativas mas simples a 9 BD/MSDA) (MEDIA) [phase: F4.2]
 
 ## Activos
 
-- [ ] Replanteamiento arquitectonico de P2-3 (alternativas mas simples a 9 BD/MSDA) (MEDIA) [phase: F4.2]
+*Sin tareas activas*
 
 ## Completados
 
@@ -74,6 +74,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2]
 - [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2]
 - [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 0.1.2]
+- [x] ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano (ALTA) [phase: F4.2] [release: 0.1.2]
 
 <!-- NORMA:AUTO:END -->
 
@@ -125,7 +126,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 - **`P2-1` · Puente explícito entre runtime v1 y paquetes v2 (cerrado como decisión en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** clasificados todos los paquetes v2 (conectar por fases `catalog`/`evaluation`/`reporting`/`persistence`/`storage`, mantener `retrieval` como librería opcional, consolidar `updater/` bajo `core/actualizador_normativo.py` y diferir `msda/` hasta completar migración de BD).
 - **`P2-2` · Unificar los dos actualizadores normativos (decidido en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** `core/actualizador_normativo.py` queda como fuente activa; pendiente integrar utilidades reutilizables de `updater/` (`diff.py`, conectores) con pruebas y retirar duplicaciones.
-- **`P2-3` · Persistencia multi-BD y MSDA (en replanteamiento arquitectónico — ver [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** se replantea la necesidad de 9 bases SQLite separadas frente a alternativas más simples basadas en 2–3 BD + JSON declarativos versionables + `core/flujos.py` ([ADR-0007](DECISIONES/ADR-0007-motor-flujos-y-detalle.md)).
+- **`P2-3` · Cerrado y sustituido por [ADR-0008](DECISIONES/ADR-0008-arquitectura-datos-git-first.md):** se descarta la fragmentación en 9 bases SQLite + MSDA cross-BD en favor de **Git-First + 2 esferas SQLite (`norma_global.db` del núcleo de NORMA y `project.db` único por proyecto supervisado) + cadena SHA-256 local en `runs.jsonl` + `core/politicas.py` (`solo_humano`)**. Los hashes de Internet (`normativa`) se mantienen como aviso informativo, nunca como cadena bloqueante.
 - **`P2-4` · Paridad CLI (32) ↔ MCP (20) ↔ documentación (`UNIVERSALES/arquitectura.md`, en curso):**
   - *Hecho:* sincronizados recuentos y tablas en `AGENTS.md` (20 MCP, 481 pruebas) y [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md) (añadido `auditar_arquitectura` y 20 herramientas MCP).
   - *Pendiente:* exponer en MCP las operaciones de lectura y gestión seguras pendientes (`doctor`, `version`, `versionar`, `beneficios`, `jobs`, `preferencias`, `puerto`, `sello`, `sbom`, `normativa`, `integrar`), manteniendo `renombrar` exclusivo de CLI por seguridad.
@@ -177,6 +178,7 @@ Detalle completo de contratos, archivos, criterios de aceptación y orden de eje
 - [DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md](DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md)
 - [DECISIONES/ADR-0006-convergencia-v1-v2.md](DECISIONES/ADR-0006-convergencia-v1-v2.md)
 - [DECISIONES/ADR-0007-motor-flujos-y-detalle.md](DECISIONES/ADR-0007-motor-flujos-y-detalle.md)
+- [DECISIONES/ADR-0008-arquitectura-datos-git-first.md](DECISIONES/ADR-0008-arquitectura-datos-git-first.md)
 - [PLANTILLAS/FICHA_ROADMAP.md](PLANTILLAS/FICHA_ROADMAP.md)
 - [IDEAS/NORMA_MEMORIA.md](IDEAS/NORMA_MEMORIA.md)
 - [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md)

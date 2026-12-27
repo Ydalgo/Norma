@@ -504,23 +504,15 @@ def construir_parser() -> argparse.ArgumentParser:
         "--secciones", nargs="*", default=None, help="filtra por secciones LANG-001..LANG-014"
     )
 
-    parser_ejecutar = subparsers.add_parser(
-        "ejecutar", help="Ejecuta un flujo determinista (DAG) de verificaciones y auditorias"
-    )
+    parser_ejecutar = subparsers.add_parser("ejecutar", help="Ejecuta un flujo determinista (DAG)")
     _add_repo(parser_ejecutar)
-    parser_ejecutar.add_argument(
-        "--flujo",
-        choices=FLUJOS_VALIDOS,
-        default="cambios",
-        help="flujo a ejecutar: rapido, cambios, entrega o publicacion",
-    )
+    parser_ejecutar.add_argument("--flujo", choices=FLUJOS_VALIDOS, default="cambios", help="flujo DAG")
 
-    parser_resultados = subparsers.add_parser(
-        "resultados", help="Consulta ejecuciones guardadas en .norma/runs.jsonl bajo demanda"
-    )
+    parser_resultados = subparsers.add_parser("resultados", help="Consulta ejecuciones en .norma/runs.jsonl")
     parser_resultados.add_argument("run_id", nargs="?", default="", help="ID (o prefijo único) del run")
     parser_resultados.add_argument("--limit", type=int, default=20, help="máximo de runs al listar")
     parser_resultados.add_argument("--incidencia", default=None, help="filtra por ID de incidencia")
+    parser_resultados.add_argument("--verificar-cadena", action="store_true", help="verifica cadena SHA-256 local")
     _add_repo(parser_resultados)
 
     return parser

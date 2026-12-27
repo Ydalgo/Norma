@@ -94,10 +94,12 @@
     {
       "id": "TSK-F42-04",
       "fase_id": "F4.2",
-      "titulo": "Replanteamiento arquitectonico de P2-3 (alternativas mas simples a 9 BD/MSDA)",
-      "estado": "PENDING",
-      "criticidad": "MEDIA",
-      "prioridad": 30
+      "titulo": "ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 85,
+      "release_version": "0.1.2",
+      "completada_en": "2026-12-27"
     }
   ]
 }

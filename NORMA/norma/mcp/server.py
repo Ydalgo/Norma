@@ -25,8 +25,9 @@ from ..contexto import generar_contexto
 from ..core.doc_tecnico import escribir_doc_tecnico_local
 from ..core.flujos import ejecutar_flujo
 from ..core.output import DETALLES_VALIDOS, aplicar_detalle, build_result, compactar
+from ..core.politicas import validar_autorizacion_actor
 from ..core.preflight import generar_preflight
-from ..core.runs import consultar_run, listar_runs, registrar_run
+from ..core.runs import consultar_run, listar_runs, registrar_run, verificar_cadena_runs
 from ..documentar import documentar
 from ..estructura import aplicar_estructura
 from ..generadores.documento import generar_documento
@@ -221,8 +222,9 @@ def _cap_resultados(args: dict) -> dict:
         return medir_tokens(repo, args.get("operacion", "contexto"))
     if accion == "beneficios":
         from ..core.metricas import generar_informe_beneficios
-
         return generar_informe_beneficios(repo=repo)
+    if accion == "verificar_cadena":
+        return verificar_cadena_runs(repo)
     return _error_accion("norma_resultados", f"accion no soportada: {accion}")
 
 
@@ -258,24 +260,13 @@ _TOOL_HANDLERS: dict[str, Callable[[dict], dict]] = {
 
 
 def _ejecutar_tool(name: str, args: dict) -> dict:
+    bloqueo = validar_autorizacion_actor(name, actor="agente")
+    if bloqueo is not None:
+        return bloqueo
     handler = _TOOL_HANDLERS.get(name)
     if handler is not None:
         return handler(args)
-    return build_result(
-        tipo="error",
-        estado="error",
-        resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-        incidencias=[
-            {
-                "identificador": "MCP-001",
-                "tipo": "error",
-                "severidad": "error",
-                "referencia": name,
-                "detalle": "herramienta no reconocida",
-            }
-        ],
-        evidencia=name,
-    )
+    return _error_accion(name, "herramienta no reconocida") | {"incidencias": [{"identificador": "MCP-001", "tipo": "error", "severidad": "error", "referencia": name, "detalle": "herramienta no reconocida"}]}
 
 
 def _error_jsonrpc(rid, code: int, message: str) -> dict:

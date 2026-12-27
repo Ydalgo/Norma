@@ -293,7 +293,7 @@ TOOLS = [
             "properties": {
                 "accion": {
                     "type": "string",
-                    "enum": ["listar", "consultar", "tokens", "beneficios"],
+                    "enum": ["listar", "consultar", "tokens", "beneficios", "verificar_cadena"],
                     "default": "listar",
                 },
                 "repo": {"type": "string", "default": "."},

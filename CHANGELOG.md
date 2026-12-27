@@ -15,6 +15,7 @@ y el proyecto usa versionado semantico.
 - Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010)
 - Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push
 - SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2
+- ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano
 
 <!-- NORMA:CHANGELOG:AUTO:END -->
 

@@ -15,8 +15,8 @@
    - **Consolidar (`P2-2`):**
      - **`core/actualizador_normativo.py`** es la fuente activa de `norma normativa`.
      - **`updater/`** (1.853 L) no se expone de forma paralela: sus utilidades reutilizables (p. ej. `diff.py` y conectores) se integrarán progresivamente bajo `norma normativa`, retirando duplicaciones una vez cubiertas por pruebas.
-   - **En replanteamiento arquitectónico (`P2-3` — actualizado 2026-12-27):**
-     - La estrategia original de fragmentar la persistencia en **9 bases SQLite + `msda/`** (*Transactional Outbox* entre 9 ficheros) pasa de «diferida» a **«en replanteamiento arquitectónico»**: hoy 2–3 BD locales (`GlobalDatabase`, `ProjectDatabase`, `EphemeralDatabase`), fuentes JSON declarativas versionables (`.norma/roadmap.json`) y el motor DAG en proceso (`core/flujos.py`, [ADR-0007](ADR-0007-motor-flujos-y-detalle.md)) cubren las necesidades reales con mucho menor coste operativo. Antes de activar `msda/`, se evaluarán alternativas más simples (esquemas particionados en una única BD de proyecto o proyecciones derivadas desde JSON).
+   - **Sustituido por [ADR-0008](ADR-0008-arquitectura-datos-git-first.md) (`P2-3` cerrado como arquitectura Git-First + 2 BD):**
+     - Se desestima la fragmentación en **9 bases SQLite + `msda/`** cross-BD. La arquitectura oficial queda fijada en [ADR-0008](ADR-0008-arquitectura-datos-git-first.md): fuente de verdad versionable en Git (`.norma/*.json`), 2 esferas SQLite regenerables (`norma_global.db` del núcleo de NORMA y `project.db` único por proyecto supervisado), cadena SHA-256 solo sobre datos locales (`runs.jsonl` y `sello/v1`), `core/flujos.py` y `core/politicas.py`.
      - Se **desestima `AUD-011`** (partición masiva de archivos >650 L solo por número de líneas): cualquier futura división debe responder a un cambio funcional o de acoplamiento real ([ADR-0005](ADR-0005-modularidad-idiomatica-por-lenguaje.md)).
 3. **Prioridad de calidad antes de conectar:**
    - Ningún paquete v2 se expone en CLI/MCP con errores `F821`/`E722`/`DTZ003` (cerrados en `P0-3` y `AUD-007`), sin cobertura de pruebas y sin respetar `DEV-LANG-PY`.
