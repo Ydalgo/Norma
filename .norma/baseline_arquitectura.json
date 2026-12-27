@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "archivos": {
+    "NORMA/norma/actualizador.py": {
+      "lineas": 526
+    },
+    "NORMA/norma/analyzers/arquitectura/metricas.py": {
+      "lineas": 507
+    },
+    "NORMA/norma/analyzers/documentation.py": {
+      "lineas": 429
+    },
+    "NORMA/norma/catalog/service.py": {
+      "lineas": 455
+    },
+    "NORMA/norma/cli_parsers.py": {
+      "lineas": 523
+    },
+    "NORMA/norma/core/actualizador_normativo.py": {
+      "lineas": 518
+    },
+    "NORMA/norma/core/sbom.py": {
+      "lineas": 552
+    },
+    "NORMA/norma/dependencias.py": {
+      "lineas": 667
+    },
+    "NORMA/norma/domain/contracts.py": {
+      "lineas": 744
+    },
+    "NORMA/norma/domain/entities.py": {
+      "lineas": 704
+    },
+    "NORMA/norma/domain/relationships.py": {
+      "lineas": 409
+    },
+    "NORMA/norma/evaluation/decision.py": {
+      "lineas": 443
+    },
+    "NORMA/norma/evaluation/engine.py": {
+      "lineas": 694
+    },
+    "NORMA/norma/evaluation/evidence.py": {
+      "lineas": 489
+    },
+    "NORMA/norma/licencias.py": {
+      "lineas": 404
+    },
+    "NORMA/norma/msda/ejecutor.py": {
+      "lineas": 486
+    },
+    "NORMA/norma/msda/motor.py": {
+      "lineas": 427
+    },
+    "NORMA/norma/msda/outbox.py": {
+      "lineas": 472
+    },
+    "NORMA/norma/msda/validacion.py": {
+      "lineas": 561
+    },
+    "NORMA/norma/persistence/connection.py": {
+      "lineas": 963
+    },
+    "NORMA/norma/persistence/factories.py": {
+      "lineas": 408
+    },
+    "NORMA/norma/persistence/repositories.py": {
+      "lineas": 1174
+    },
+    "NORMA/norma/reporting/roadmap_sync.py": {
+      "lineas": 612
+    },
+    "NORMA/norma/retrieval/ast_retrieval.py": {
+      "lineas": 464
+    },
+    "NORMA/norma/retrieval/hybrid.py": {
+      "lineas": 587
+    },
+    "NORMA/norma/storage/backup.py": {
+      "lineas": 548
+    },
+    "NORMA/norma/storage/git_local.py": {
+      "lineas": 447
+    },
+    "NORMA/norma/storage/migration.py": {
+      "lineas": 542
+    },
+    "NORMA/norma/updater/service.py": {
+      "lineas": 567
+    }
+  }
+}
