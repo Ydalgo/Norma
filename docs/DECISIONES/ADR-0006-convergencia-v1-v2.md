@@ -18,7 +18,10 @@
    - **Diferir con honestidad (no declarar implementados en runtime):**
      - **`msda/`** (9 bases SQLite + DAG + *Transactional Outbox*) permanece como arquitectura objetivo en desarrollo hasta completar la migración desde las 2 BD actuales; no se presentará como motor activo en CLI/MCP.
 3. **Prioridad de calidad antes de conectar:**
-   - Ningún paquete v2 se expone en CLI/MCP con errores `F821`/`E722` (cerrados en `P0-3`), sin cobertura de pruebas y sin respetar `DEV-LANG-PY`.
+   - Ningún paquete v2 se expone en CLI/MCP con errores `F821`/`E722`/`DTZ003` (cerrados en `P0-3` y `AUD-007`), sin cobertura de pruebas y sin respetar `DEV-LANG-PY`.
+4. **Frontera congelada para paquetes sin llamadores (`AUD-007`, actualizado 2026-12-27):**
+   - El análisis estático sobre `NORMA/norma/` (`135` archivos) confirma que `msda/`, `updater/`, `retrieval/`, `catalog/` y `storage/` tienen **0 llamadores desde CLI/MCP/runners/analyzers/core**.
+   - Se congela la adición de nuevas funcionalidades en esos 5 paquetes mientras permanezcan desconectados del runtime; cualquier capacidad nueva se construye sobre el motor activo (`core/flujos.py`, `core/actualizador_normativo.py`, `core/runs.py`) o promoviendo módulos concretos con contrato `norma/v1` verificado.
 
 ## Alternativas consideradas
 

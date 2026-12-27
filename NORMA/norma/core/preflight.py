@@ -146,12 +146,66 @@ def _es_trivial(tarea: str, archivos: list[str] | tuple[str, ...] | None) -> boo
     return False
 
 
+_REGLAS_FWK: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "FWK-REACT-01",
+        "react",
+        "Componentes puros con props tipadas; sin mutacion directa de estado ni efectos sin cleanup.",
+        "eslint",
+    ),
+    (
+        "FWK-FASTAPI-01",
+        "fastapi",
+        "Validar entrada/salida con modelos tipados; separar rutas HTTP de servicios de dominio.",
+        "pytest",
+    ),
+    (
+        "FWK-DJANGO-01",
+        "django",
+        "Usar ORM parametrizado, migraciones incrementales y vistas delgadas delegadas a servicios.",
+        "pytest",
+    ),
+)
+
+_SECCIONES_LANG: dict[str, tuple[str, ...]] = {
+    "LANG-002": ("PY-ARQ-02",),
+    "LANG-004": ("PY-ARQ-02", "CSS-MOD-01"),
+    "LANG-006": ("TS-TIP-01",),
+    "LANG-007": ("PY-ERR-01", "JS-ERR-01", "RS-ERR-01", "SH-ERR-01"),
+    "LANG-008": ("SEC-001", "SQL-SEG-01", "HTML-SEG-01"),
+    "LANG-010": ("PY-PRU-01",),
+    "LANG-012": ("DOC-TEC-001",),
+}
+
+
+def _detectar_frameworks(root: Path, tarea: str) -> set[str]:
+    """Detecta frameworks DEV-FWK (react, fastapi, django) desde manifiestos o tarea."""
+    encontrados: set[str] = set()
+    baja = tarea.lower()
+    for _, fwk, _, _ in _REGLAS_FWK:
+        if fwk in baja:
+            encontrados.add(fwk)
+    for nombre in ("package.json", "pyproject.toml", "requirements.txt"):
+        p = root / nombre
+        if not p.is_file():
+            continue
+        try:
+            txt = p.read_text(encoding="utf-8", errors="ignore").lower()
+        except OSError:
+            continue
+        for _, fwk, _, _ in _REGLAS_FWK:
+            if fwk in txt:
+                encontrados.add(fwk)
+    return encontrados
+
+
 def generar_preflight(
     repo: str = ".",
     *,
     tarea: str = "",
     archivos: list[str] | tuple[str, ...] | None = None,
     max_reglas: int = 8,
+    secciones: list[str] | tuple[str, ...] | None = None,
 ) -> dict:
     """Emite un contrato previo corto y cerrado (`norma/v1`, tipo `preflight`)."""
     root = Path(repo).resolve()
@@ -192,11 +246,27 @@ def generar_preflight(
     limite = max(1, min(int(max_reglas), 12))
     seleccionadas: list[dict[str, str]] = []
     checks: list[str] = []
+    ids_permitidos: set[str] | None = None
+    if secciones:
+        ids_permitidos = set()
+        for sec in secciones:
+            ids_permitidos.update(_SECCIONES_LANG.get(str(sec).strip().upper(), ()))
 
     for rid, triggers, texto, check in _REGLAS_PREFLIGHT:
         if len(seleccionadas) >= limite:
             break
-        if any(_coincide(r, triggers) for r in rutas):
+        if ids_permitidos is not None and rid not in ids_permitidos:
+            continue
+        if any(_coincide(r, triggers) for r in rutas) or (ids_permitidos is not None and not rutas):
+            seleccionadas.append({"id": rid, "regla": texto})
+            if check not in checks:
+                checks.append(check)
+
+    frameworks = _detectar_frameworks(root, tarea)
+    for rid, fwk, texto, check in _REGLAS_FWK:
+        if len(seleccionadas) >= limite:
+            break
+        if fwk in frameworks and (ids_permitidos is None or rid in ids_permitidos):
             seleccionadas.append({"id": rid, "regla": texto})
             if check not in checks:
                 checks.append(check)

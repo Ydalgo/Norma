@@ -13,8 +13,6 @@ Almacenamiento bajo `directorio_datos_usuario() / "jobs"` (respeta
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-
 import json
 import os
 import subprocess
@@ -29,11 +27,14 @@ from ..dependencias import (
     es_archivo_seguro,
     es_dir_seguro,
 )
+from .comandos import _ejecutar_acotado
+from .locks import bloqueo_archivo
 from .output import build_result
 
 JOBS_DIR_NAME = "jobs"
 INBOX_FILE_NAME = "inbox.jsonl"
 MAX_INBOX_ITEMS = 500
+MAX_WORKER_BYTES = 2 * 1024 * 1024  # 2 MiB por stream para evitar picos de RAM
 
 
 def directorio_jobs() -> Path:
@@ -102,34 +103,7 @@ def actualizar_job(job_id: str, **campos: Any) -> Optional[dict[str, Any]]:
     return actual
 
 
-@contextmanager
-def _inbox_lock(inbox: Path, timeout_s: float = 5.0):
-    """Bloqueo cooperativo entre procesos usando fichero atomico (Windows/Linux)."""
-    import time
-
-    lock_path = inbox.with_suffix(inbox.suffix + ".lock")
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.monotonic() + timeout_s
-    fd = None
-    while fd is None:
-        try:
-            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
-        except FileExistsError:
-            if time.monotonic() >= deadline:
-                break
-            time.sleep(0.02)
-    try:
-        yield
-    finally:
-        if fd is not None:
-            try:
-                os.close(fd)
-            except OSError:
-                pass
-            try:
-                lock_path.unlink()
-            except OSError:
-                pass
+_inbox_lock = bloqueo_archivo
 
 
 def registrar_aviso_inbox(job: dict[str, Any]) -> None:
@@ -144,15 +118,18 @@ def registrar_aviso_inbox(job: dict[str, Any]) -> None:
         "timestamp": ahora_utc_iso(),
         "comando": job.get("comando"),
     }
-    with _inbox_lock(inbox):
-        with inbox.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(aviso, ensure_ascii=False) + "\n")
-        try:
-            lineas = inbox.read_text(encoding="utf-8", errors="ignore").splitlines()
-            if len(lineas) > MAX_INBOX_ITEMS:
-                inbox.write_text("\n".join(lineas[-MAX_INBOX_ITEMS:]) + "\n", encoding="utf-8")
-        except OSError:
-            pass
+    try:
+        with bloqueo_archivo(inbox):
+            with inbox.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(aviso, ensure_ascii=False) + "\n")
+            try:
+                lineas = inbox.read_text(encoding="utf-8", errors="ignore").splitlines()
+                if len(lineas) > MAX_INBOX_ITEMS:
+                    inbox.write_text("\n".join(lineas[-MAX_INBOX_ITEMS:]) + "\n", encoding="utf-8")
+            except OSError:
+                pass
+    except (OSError, TimeoutError):
+        pass
 
 
 def listar_jobs(limite: int = 20) -> list[dict[str, Any]]:
@@ -186,8 +163,8 @@ def leer_inbox(*, limpiar: bool = False) -> list[dict[str, Any]]:
     if not es_archivo_seguro(inbox):
         return []
     avisos: list[dict[str, Any]] = []
-    with _inbox_lock(inbox):
-        try:
+    try:
+        with bloqueo_archivo(inbox):
             for linea in inbox.read_text(encoding="utf-8", errors="replace").splitlines():
                 linea = linea.strip()
                 if not linea:
@@ -200,8 +177,8 @@ def leer_inbox(*, limpiar: bool = False) -> list[dict[str, Any]]:
                     avisos.append(obj)
             if limpiar:
                 inbox.write_text("", encoding="utf-8")
-        except OSError:
-            return []
+    except (OSError, TimeoutError):
+        return []
     return avisos
 
 
@@ -279,33 +256,33 @@ def ejecutar_worker_job(job_id: str, argv_comando: list[str]) -> int:
     env["NORMA_NO_AUTO_UPDATE"] = "1"
     env["NORMA_NO_AUTO_INTEGRATIONS"] = "1"
     try:
-        proc = subprocess.run(
+        rc, out_info, err_info = _ejecutar_acotado(
             [sys.executable, "-m", "norma", *argv_comando],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+            os.getcwd(),
+            1800,
+            max_bytes=MAX_WORKER_BYTES,
             env=env,
-            timeout=1800,
         )
-        salida = (proc.stdout or "").strip()
+        salida = (out_info["texto"] or "").strip()
         resultado: Any = None
         if salida:
             try:
                 resultado = json.loads(salida)
             except ValueError:
                 resultado = salida
-        estado_job = "completado" if proc.returncode == 0 else "error"
+        estado_job = "completado" if rc == 0 else "error"
         actualizado = actualizar_job(
             job_id,
             estado_job=estado_job,
-            exit_code=int(proc.returncode),
+            exit_code=int(rc),
             resultado=resultado,
-            error=(proc.stderr or "").strip() or None,
+            stdout_truncado=bool(out_info["truncado"]),
+            stderr_truncado=bool(err_info["truncado"]),
+            error=(err_info["texto"] or "").strip() or None,
         )
         if actualizado:
             registrar_aviso_inbox(actualizado)
-        return int(proc.returncode)
+        return int(rc)
     except Exception as exc:
         actualizado = actualizar_job(
             job_id,

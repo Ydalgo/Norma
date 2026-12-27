@@ -25,10 +25,18 @@ _RE_IMPORT_JS = re.compile(
 _RE_BLOQUE_VACIO = re.compile(r"^\s*(?:[#/*]|//|\*|$)")
 
 
+@lru_cache(maxsize=512)
+def _leer_lineas_cacheado(ruta_str: str, mtime_ns: int, size: int) -> tuple[str, ...]:
+    """Caché incremental de lectura invalidada automáticamente por `(mtime_ns, size)` (`P3-2`)."""
+    del mtime_ns, size  # forman parte de la clave LRU
+    return tuple(Path(ruta_str).read_text(encoding="utf-8", errors="ignore").splitlines())
+
+
 def leer_lineas(ruta: Path) -> list[str]:
-    """Lee un archivo de texto devolviendo sus líneas sin errores de codificación."""
+    """Lee un archivo de texto con caché `(mtime_ns, size)` sin errores de codificación."""
     try:
-        return ruta.read_text(encoding="utf-8", errors="ignore").splitlines()
+        st = ruta.stat()
+        return list(_leer_lineas_cacheado(str(ruta.resolve()), st.st_mtime_ns, st.st_size))
     except OSError:
         return []
 
@@ -135,24 +143,30 @@ def detectar_bloques_duplicados(
             })
 
     duplicados = []
-    vistos_pares: set[tuple[str, ...]] = set()
+    ultimo_por_par: dict[tuple[str, ...], int] = {}
     for firma, ocurrencias in indice.items():
         archivos_unicos = sorted({o["archivo"] for o in ocurrencias})
         if len(archivos_unicos) < 2:
             continue
-        clave_par = tuple(archivos_unicos)
-        if clave_par in vistos_pares and len(duplicados) >= 20:
-            continue
-        vistos_pares.add(clave_par)
         primera_por_archivo = {}
         for o in ocurrencias:
             primera_por_archivo.setdefault(o["archivo"], o)
+        lista_oc = [primera_por_archivo[a] for a in archivos_unicos]
+        clave_par = tuple(archivos_unicos)
+        inicio_principal = lista_oc[0]["inicio"]
+        # P1-5: fusionar ventanas solapadas consecutivas del mismo par de archivos
+        prev = ultimo_por_par.get(clave_par)
+        if prev is not None and inicio_principal <= prev + min_lineas:
+            continue
+        ultimo_por_par[clave_par] = inicio_principal
         duplicados.append({
             "hash": firma,
             "lineas": min_lineas,
-            "ocurrencias": list(primera_por_archivo.values()),
+            "ocurrencias": lista_oc,
         })
-    return duplicados[:20]
+        if len(duplicados) >= 20:
+            break
+    return duplicados
 
 
 def _modulo_desde_rel(rel: str) -> str:
@@ -315,193 +329,8 @@ def sugerir_extraccion(rel: str, lineas: int, funciones: list[dict]) -> str:
     return f"Dividir {rel} ({lineas} lineas) en modulos cohesivos por responsabilidad."
 
 
-def detectar_sobrefragmentacion(
-    archivos_lineas: dict[str, list[str]],
-    min_lineas_utiles: int = 20,
-) -> list[dict]:
-    """Detecta posibles micro-archivos pasamanos (excluyendo `__init__.py`).
-
-    Senal informativa de revision para evitar particiones artificiales por
-    numero de lineas sin contrato ni responsabilidad propia.
-    """
-    hallazgos: list[dict] = []
-    for rel, lineas in sorted(archivos_lineas.items()):
-        nombre = Path(rel).name
-        if nombre in ("__init__.py", "__main__.py"):
-            continue
-        utiles = [ln.strip() for ln in lineas if ln.strip() and not _RE_BLOQUE_VACIO.match(ln)]
-        if len(utiles) == 0 or len(utiles) >= min_lineas_utiles:
-            continue
-        no_import = [ln for ln in utiles if not ln.startswith(("import ", "from "))]
-        if len(no_import) <= 5:
-            hallazgos.append({
-                "archivo": rel,
-                "lineas_utiles": len(utiles),
-                "lineas_no_import": len(no_import),
-                "motivo": (
-                    f"posible sobre-fragmentacion ({len(utiles)} lineas utiles, "
-                    f"{len(no_import)} fuera de imports); revisar si aporta contrato propio"
-                ),
-            })
-    return hallazgos
-
-
-_BUILTINS_TRIVIALES = frozenset({
-    "bool", "int", "float", "str", "bytes", "list", "tuple", "set", "frozenset", "dict",
-    "len", "repr", "hash", "sorted", "reversed", "enumerate", "any", "all", "sum", "min", "max",
-})
-
-
-def _cuerpo_sin_docstring(body: list[ast.stmt]) -> list[ast.stmt]:
-    """Descarta el docstring inicial si existe."""
-    if (
-        body
-        and isinstance(body[0], ast.Expr)
-        and isinstance(body[0].value, ast.Constant)
-        and isinstance(body[0].value.value, str)
-    ):
-        return body[1:]
-    return body
-
-
-def _es_wrapper_pasamanos(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> str | None:
-    """Devuelve el nombre invocado si la funcion solo reenvia sus argumentos."""
-    if fn.decorator_list:
-        return None
-    sentencias = _cuerpo_sin_docstring(fn.body)
-    if len(sentencias) != 1:
-        return None
-    stmt = sentencias[0]
-    valor = stmt.value if isinstance(stmt, (ast.Return, ast.Expr)) else None
-    if not isinstance(valor, ast.Call):
-        return None
-    # Extraer nombre del destino
-    if isinstance(valor.func, ast.Name):
-        destino = valor.func.id
-        if destino in _BUILTINS_TRIVIALES:
-            return None
-    elif isinstance(valor.func, ast.Attribute):
-        destino = valor.func.attr
-    else:
-        return None
-    if destino == fn.name:
-        return None
-    params = [a.arg for a in fn.args.args]
-    if not params or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs:
-        return None
-    if valor.keywords or len(valor.args) != len(params):
-        return None
-    for p, arg in zip(params, valor.args):
-        if not isinstance(arg, ast.Name) or arg.id != p:
-            return None
-    return destino
-
-
-def _nombre_llamada_y_primer_arg(expr: ast.expr) -> tuple[str, str] | None:
-    """Si expr es `fn(arg, ...)`, devuelve `(fn_name, arg_name)`."""
-    if not isinstance(expr, ast.Call) or not expr.args:
-        return None
-    if isinstance(expr.func, ast.Name):
-        nombre = expr.func.id
-    elif isinstance(expr.func, ast.Attribute):
-        nombre = expr.func.attr
-    else:
-        return None
-    primero = expr.args[0]
-    if not isinstance(primero, ast.Name):
-        return None
-    return nombre, primero.id
-
-
-def _primer_llamada_stmt(stmt: ast.stmt) -> tuple[str, str] | None:
-    if isinstance(stmt, ast.Expr):
-        return _nombre_llamada_y_primer_arg(stmt.value)
-    if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
-        return _nombre_llamada_y_primer_arg(stmt.value)
-    if isinstance(stmt, ast.Return) and stmt.value is not None:
-        return _nombre_llamada_y_primer_arg(stmt.value)
-    return None
-
-
-def _es_guardia_y_accion(
-    actual: ast.stmt,
-    siguiente: ast.stmt,
-    funcs_locales: set[str],
-) -> tuple[str, str, str] | None:
-    """Detecta `if not check(x): return ...; accion(x)` con funciones locales."""
-    if not isinstance(actual, ast.If) or actual.orelse:
-        return None
-    if not actual.body or not isinstance(actual.body[-1], (ast.Return, ast.Raise)):
-        return None
-    test = actual.test
-    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
-        test_call = _nombre_llamada_y_primer_arg(test.operand)
-    else:
-        return None
-    next_call = _primer_llamada_stmt(siguiente)
-    if not test_call or not next_call:
-        return None
-    fn1, arg1 = test_call
-    fn2, arg2 = next_call
-    if arg1 != arg2 or fn1 == fn2:
-        return None
-    if fn1 in funcs_locales and fn2 in funcs_locales:
-        return fn1, fn2, arg1
-    return None
-
-
-def detectar_funciones_fusionables(
-    archivos_lineas: dict[str, list[str]],
-    max_hallazgos: int = 20,
-) -> list[dict]:
-    """Detecta wrappers pasamanos y pares guardia+accion fusionables en Python.
-
-    Senal determinista de advertencia (`ARQ-012`) para reducir sobre-indireccion
-    y permitir colapsar dos llamadas secuenciales en una sola con resultado ok/fallo.
-    """
-    hallazgos: list[dict] = []
-    for rel, lineas in sorted(archivos_lineas.items()):
-        if not rel.endswith(EXTENSIONES_PYTHON):
-            continue
-        arbol = _parse_python_ast(rel, "\n".join(lineas))
-        if arbol is None:
-            continue
-        funcs_locales = {
-            n.name for n in arbol.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-        }
-        for nodo in ast.walk(arbol):
-            if len(hallazgos) >= max_hallazgos:
-                return hallazgos
-            if not isinstance(nodo, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            destino = _es_wrapper_pasamanos(nodo)
-            if destino is not None:
-                hallazgos.append({
-                    "archivo": rel,
-                    "linea": nodo.lineno,
-                    "patron": "wrapper_pasamanos",
-                    "simbolos": [nodo.name, destino],
-                    "sugerencia": (
-                        f"'{nodo.name}' solo reenvia argumentos a '{destino}'; "
-                        "fusionar o invocar directamente si no aporta contrato propio"
-                    ),
-                })
-                continue
-            stmts = _cuerpo_sin_docstring(nodo.body)
-            for idx in range(len(stmts) - 1):
-                if len(hallazgos) >= max_hallazgos:
-                    return hallazgos
-                par = _es_guardia_y_accion(stmts[idx], stmts[idx + 1], funcs_locales)
-                if par is not None:
-                    fn1, fn2, arg = par
-                    hallazgos.append({
-                        "archivo": rel,
-                        "linea": stmts[idx].lineno,
-                        "patron": "par_secuencial_fusionable",
-                        "simbolos": [fn1, fn2],
-                        "sugerencia": (
-                            f"par guardia+accion '{fn1}({arg})' -> '{fn2}({arg})' en '{nodo.name}'; "
-                            "evaluar fusionar en una llamada que devuelva ok o fallo"
-                        ),
-                    })
-    return hallazgos
+from .calidad_ast import (  # noqa: E402, F401 - reexportado por compatibilidad
+    detectar_complejidad_alta,
+    detectar_funciones_fusionables,
+    detectar_sobrefragmentacion,
+)

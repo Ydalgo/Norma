@@ -9,6 +9,7 @@ condicional mediante operadores cerrados, compartiendo `sesion_cache_archivos()`
 
 from __future__ import annotations
 
+import contextvars
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
@@ -211,12 +212,51 @@ def ejecutar_flujo(repo: str = ".", flujo: str = "cambios") -> dict:
             mapa_exec = _ejecutores(str(root), resultados)
             if len(ejecutables) > 1:
                 with ThreadPoolExecutor(max_workers=min(len(ejecutables), 4)) as pool:
-                    futuros = {p["id"]: pool.submit(mapa_exec[p["id"]]) for p in ejecutables}
+                    futuros = {
+                        p["id"]: pool.submit(contextvars.copy_context().run, mapa_exec[p["id"]])
+                        for p in ejecutables
+                    }
                     for p in ejecutables:
-                        resultados[p["id"]] = futuros[p["id"]].result()
+                        pid = p["id"]
+                        try:
+                            resultados[pid] = futuros[pid].result()
+                        except Exception as exc:  # noqa: BLE001 - aisla fallo de un paso paralelo
+                            resultados[pid] = build_result(
+                                tipo="verificacion",
+                                estado="error",
+                                resumen={"verificados": 1, "superados": 0, "fallidos": 1, "advertencias": 0},
+                                incidencias=[
+                                    {
+                                        "identificador": "FLUJO-002",
+                                        "tipo": "verificacion",
+                                        "severidad": "error",
+                                        "referencia": pid,
+                                        "detalle": f"error interno en paso '{pid}': {exc}",
+                                    }
+                                ],
+                                evidencia={"paso": pid},
+                            )
             else:
                 p = ejecutables[0]
-                resultados[p["id"]] = mapa_exec[p["id"]]()
+                pid = p["id"]
+                try:
+                    resultados[pid] = mapa_exec[pid]()
+                except Exception as exc:  # noqa: BLE001 - aisla fallo de paso
+                    resultados[pid] = build_result(
+                        tipo="verificacion",
+                        estado="error",
+                        resumen={"verificados": 1, "superados": 0, "fallidos": 1, "advertencias": 0},
+                        incidencias=[
+                            {
+                                "identificador": "FLUJO-002",
+                                "tipo": "verificacion",
+                                "severidad": "error",
+                                "referencia": pid,
+                                "detalle": f"error interno en paso '{pid}': {exc}",
+                            }
+                        ],
+                        evidencia={"paso": pid},
+                    )
 
             for p in ejecutables:
                 pid = p["id"]

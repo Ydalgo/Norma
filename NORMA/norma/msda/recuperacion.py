@@ -6,7 +6,7 @@ Maneja reintentos, dead letter queue, compensaciones y recuperación ante fallos
 
 from __future__ import annotations
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 from uuid import UUID
@@ -61,7 +61,7 @@ class GestorRecuperacion:
                    SET intentos = intentos + 1, estado = 'pendiente', 
                        fecha_programada = ?, error_mensaje = ''
                    WHERE id = ?""",
-                (datetime.utcnow().isoformat(), str(tarea_id))
+                (datetime.now(timezone.utc).isoformat(), str(tarea_id))
             )
             conn.commit()
             return True
@@ -82,7 +82,7 @@ class GestorRecuperacion:
         
         # Marcar tarea como fallida definitivamente
         conn.execute("UPDATE tarea_pendiente SET estado = 'fallida', fecha_fin = ? WHERE id = ?", 
-                     (datetime.utcnow().isoformat(), tarea["id"]))
+                     (datetime.now(timezone.utc).isoformat(), tarea["id"]))
     
     def reintentar_todas_fallidas(self, max_intentos: int = 3) -> int:
         """Reintenta todas las tareas en estado 'fallida' que no superen max_intentos."""
@@ -97,7 +97,7 @@ class GestorRecuperacion:
                 if tarea["intentos"] < tarea["max_intentos"]:
                     conn.execute(
                         "UPDATE tarea_pendiente SET estado = 'pendiente', intentos = intentos + 1, fecha_programada = ? WHERE id = ?",
-                        (datetime.utcnow().isoformat(), tarea["id"])
+                        (datetime.now(timezone.utc).isoformat(), tarea["id"])
                     )
                     reintentadas += 1
                 else:
@@ -146,7 +146,7 @@ class GestorRecuperacion:
             
             # Marcar dead letter como reinyectado
             conn.execute("UPDATE dead_letter SET estado = 'reinyectado', fecha_resolucion = ? WHERE id = ?",
-                         (datetime.utcnow().isoformat(), str(dead_letter_id)))
+                         (datetime.now(timezone.utc).isoformat(), str(dead_letter_id)))
             conn.commit()
             return True
     
@@ -216,7 +216,7 @@ class GestorRecuperacion:
             conn.execute(f"""
                 UPDATE bateria SET estado = ?, fecha_modificacion = ?
                 WHERE id IN ({placeholders})
-            """, [estado_anterior, datetime.utcnow().isoformat()] + baterias_ids)
+            """, [estado_anterior, datetime.now(timezone.utc).isoformat()] + baterias_ids)
         return True
     
     def _compensar_eliminar_artefacto(self, params: Dict) -> bool:
@@ -262,7 +262,7 @@ class GestorRecuperacion:
         with self._conexion("proyectos") as conn:
             conn.execute(
                 "UPDATE configuracion_proyecto SET configuracion_json = ?, fecha_modificacion = ? WHERE proyecto_id = ?",
-                (config_anterior, datetime.utcnow().isoformat(), str(proyecto_id))
+                (config_anterior, datetime.now(timezone.utc).isoformat(), str(proyecto_id))
             )
         return True
     
@@ -330,7 +330,7 @@ class GestorRecuperacion:
         return {
             "alertas": alertas,
             "ok": len(alertas) == 0,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     def _conexion(self, base: str = "automatizacion") -> sqlite3.Connection:

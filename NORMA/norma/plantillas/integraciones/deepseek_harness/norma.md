@@ -9,10 +9,8 @@ description: Obliga a usar NORMA antes de modificar, verificar o entregar cambio
 NORMA es de uso obligatorio en cualquier proyecto y debe aplicarse antes de
 editar codigo, ejecutar pruebas, crear commits o entregar cambios.
 
-1. **Antes de intervenir**: ejecuta `norma contexto` y respeta las
-   `normas_relevantes`, las decisiones aplicables y el `nivel_sugerido`.
-2. **Antes de entregar**: ejecuta `norma verificar`, `norma auditar documentacion`
-   y `norma auditar seguridad` (o la bateria de entrega correspondiente).
+1. **Antes de intervenir**: ejecuta `norma preflight --tarea "..." --archivos ...` (y `norma contexto` si necesitas mas alcance) respetando `normas_relevantes`, `fast_path` y `nivel_sugerido`.
+2. **Antes de entregar**: ejecuta `norma --detalle minimo ejecutar --flujo entrega` (o `norma verificar`, `norma auditar documentacion` y `norma auditar seguridad`). Consulta detalles bajo demanda con `norma resultados <run_id>`. En MCP prioriza las 6 capacidades (`norma_inspeccionar`, `norma_ejecutar`, `norma_auditar`, `norma_documentar`, `norma_proyecto`, `norma_resultados`).
 3. **Sin atajos**: no debilites controles, no ocultes fallos y no declares
    verificaciones no ejecutadas. Corrige los fallos en lugar de silenciarlos.
 4. **Idioma y trazabilidad**: comunica y documenta en el idioma efectivo del

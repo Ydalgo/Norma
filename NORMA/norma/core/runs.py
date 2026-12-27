@@ -28,6 +28,7 @@ from ..dependencias import (
 )
 from .config import leer_config
 from .git import run_git
+from .locks import bloqueo_archivo
 from .output import build_result, emit
 
 
@@ -110,17 +111,18 @@ def registrar_run(
             for clave, valor in extra.items():
                 entrada.setdefault(str(clave), valor)
 
-        # 1. Escribir a JSONL (compatibilidad)
+        # 1. Escribir a JSONL (compatibilidad, con bloqueo cooperativo)
         capa = ruta_capa_norma(root)
         capa.mkdir(parents=True, exist_ok=True)
         ruta = ruta_runs(root)
-        with ruta.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(entrada, ensure_ascii=False) + "\n")
+        with bloqueo_archivo(ruta):
+            with ruta.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entrada, ensure_ascii=False) + "\n")
 
-        if ruta.is_file():
-            lineas = ruta.read_text(encoding="utf-8", errors="ignore").splitlines()
-            if len(lineas) > max_runs:
-                ruta.write_text("\n".join(lineas[-max_runs:]) + "\n", encoding="utf-8")
+            if ruta.is_file():
+                lineas = ruta.read_text(encoding="utf-8", errors="ignore").splitlines()
+                if len(lineas) > max_runs:
+                    ruta.write_text("\n".join(lineas[-max_runs:]) + "\n", encoding="utf-8")
 
         # 2. Escribir a BD de proyecto (memoria runs por proyecto)
         try:
@@ -131,31 +133,33 @@ def registrar_run(
                 from norma.domain.entities import Run
 
                 db = ProjectDatabase(root)
-                db.initialize()
-                # Usar transaction context manager para commit automático
-                with db.transaction() as conn:
-                    run_repo = SQLiteRunRepository(conn)
+                try:
+                    db.initialize()
+                    with db.transaction() as conn:
+                        run_repo = SQLiteRunRepository(conn)
 
-                    run = Run(
-                        project_id=project_id,
-                        run_id=run_id,
-                        branch=entrada["rama"],
-                        tipo=entrada["tipo"],
-                        estado=entrada["estado"],
-                        resumen=entrada["resumen"],
-                        exit_code=exit_code,
-                        bytes_output=bytes_salida,
-                        tokens_est=entrada["tokens_est"],
-                        extra_json=json.dumps(extra, ensure_ascii=False) if extra else "",
-                        timestamp=timestamp,
-                    )
-                    run_repo.save(run)
-                    run_repo.delete_old(project_id, max_runs)
+                        run = Run(
+                            project_id=project_id,
+                            run_id=run_id,
+                            branch=entrada["rama"],
+                            tipo=entrada["tipo"],
+                            estado=entrada["estado"],
+                            resumen=entrada["resumen"],
+                            exit_code=exit_code,
+                            bytes_output=bytes_salida,
+                            tokens_est=entrada["tokens_est"],
+                            extra_json=json.dumps(extra, ensure_ascii=False) if extra else "",
+                            timestamp=timestamp,
+                        )
+                        run_repo.save(run)
+                        run_repo.delete_old(project_id, max_runs)
+                finally:
+                    db.close()
         except Exception:
             pass  # Fallo silencioso en BD, pero JSONL ya se escribió
 
         return run_id
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    except (OSError, TimeoutError, ValueError, TypeError, KeyError, AttributeError):
         return None
 
 

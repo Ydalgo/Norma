@@ -1,12 +1,8 @@
 {
-  "seguridad": {
-    "excluir": [
-      "NORMA/build/**",
-      "NORMA/.venv/**",
-      "NORMA/.pytest_cache/**",
-      "NORMA/__pycache__/**",
-      "NORMA/norma/analyzers/security.py",
-      "UNIVERSALES/**"
-    ]
-  }
+  "exclude_paths": [
+    "NORMA/build/**",
+    "NORMA/.venv/**",
+    "NORMA/.pytest_cache/**",
+    "NORMA/__pycache__/**"
+  ]
 }

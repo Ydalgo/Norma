@@ -18,6 +18,7 @@ dependencias instaladas, etc.), patrones configurables en `.norma/config.json`
 
 from __future__ import annotations
 
+import contextvars
 import fnmatch
 import os
 import subprocess
@@ -25,26 +26,47 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
-_CACHE_LOCAL = threading.local()
+
+class CacheSesionArchivos:
+    """Caché de inventario compartible entre hilos dentro de una misma sesión."""
+
+    def __init__(self) -> None:
+        self._datos: dict = {}
+        self._lock = threading.RLock()
+
+    def obtener(self, clave):
+        with self._lock:
+            val = self._datos.get(clave)
+            return list(val) if val is not None else None
+
+    def guardar(self, clave, relativos: list) -> None:
+        with self._lock:
+            self._datos[clave] = list(relativos)
+
+
+_CACHE_SESION: contextvars.ContextVar[CacheSesionArchivos | None] = contextvars.ContextVar(
+    "norma_cache_archivos", default=None
+)
 
 
 @contextmanager
 def sesion_cache_archivos():
-    """Activa una cache por ejecucion para `listar_archivos` (O2).
+    """Activa una cache por ejecucion para `listar_archivos` (O2 / AUD-003).
 
-    Reentrante y segura por hilo: evita repetir `git ls-files` o `os.walk`
-    cuando varios auditores corren sobre el mismo estado del repositorio.
+    Reentrante y compartible con hilos hijos mediante `contextvars.copy_context()`:
+    evita repetir `git ls-files` o `os.walk` cuando varios auditores corren en
+    paralelo sobre el mismo estado del repositorio.
     """
-    prof = getattr(_CACHE_LOCAL, "profundidad", 0)
-    if prof == 0:
-        _CACHE_LOCAL.datos = {}
-    _CACHE_LOCAL.profundidad = prof + 1
+    actual = _CACHE_SESION.get()
+    if actual is not None:
+        yield actual
+        return
+    nueva = CacheSesionArchivos()
+    marca_ctx = _CACHE_SESION.set(nueva)
     try:
-        yield
+        yield nueva
     finally:
-        _CACHE_LOCAL.profundidad -= 1
-        if _CACHE_LOCAL.profundidad == 0:
-            _CACHE_LOCAL.datos = None
+        _CACHE_SESION.reset(marca_ctx)
 
 DIRS_EXCLUIDOS_DEFECTO = frozenset({
     ".git",
@@ -109,7 +131,12 @@ def esta_excluido(rel: str, patrones) -> bool:
 
 
 def _patrones_config(root: Path, config) -> list:
-    """Patrones declarados en `.norma/config.json` (genericos y de seguridad)."""
+    """Patrones globales de infraestructura declarados en `.norma/config.json`.
+
+    No incluye `seguridad.excluir` (AUD-001): las exclusiones específicas de
+    seguridad se aplican únicamente dentro de `analyzers/security.py` para no
+    cegar al resto de auditores.
+    """
     if config is None:
         try:
             from .config import leer_config
@@ -124,13 +151,6 @@ def _patrones_config(root: Path, config) -> list:
         valor = config.get(clave)
         if isinstance(valor, list):
             patrones.extend(p for p in valor if isinstance(p, str) and p.strip())
-    seguridad = config.get("seguridad")
-    if isinstance(seguridad, dict):
-        for clave_seg in ("excluir", "ignorar_rutas", "ignorar_falsos_positivos"):
-            if isinstance(seguridad.get(clave_seg), list):
-                patrones.extend(
-                    p for p in seguridad[clave_seg] if isinstance(p, str) and p.strip()
-                )
     return patrones
 
 
@@ -292,16 +312,15 @@ def listar_archivos(
         extensiones = (extensiones,)
     exts = tuple(e.lower() for e in extensiones) if extensiones is not None else None
 
-    cache = getattr(_CACHE_LOCAL, "datos", None)
+    cache = _CACHE_SESION.get()
     clave_cache = (str(raiz), usar_git, incluir_ocultos, tuple(patrones)) if cache is not None else None
-    if cache is not None and clave_cache in cache:
-        relativos = cache[clave_cache]
-    else:
+    relativos = cache.obtener(clave_cache) if cache is not None else None
+    if relativos is None:
         relativos = _archivos_git(raiz) if usar_git else None
         if relativos is None:
             relativos = _archivos_fallback(raiz, patrones, incluir_ocultos)
         if cache is not None:
-            cache[clave_cache] = list(relativos)
+            cache.guardar(clave_cache, relativos)
 
     resultado = []
     vistos = set()

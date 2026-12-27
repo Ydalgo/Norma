@@ -89,7 +89,7 @@ _DIRS_IGNORADOS = {".git", "node_modules", ".venv", "__pycache__"}
 # Solo detecta patrones en contexto de entrada de usuario / datos no confiables
 _PATRONES_IA_INJECTION = re.compile(
     r"(ignore\s+(previous|above|all)\s+instructions|"
-    r"prompt\s+injection|jailbreak|"
+    r"prompt\s+injection|jailbreak|"  # norma: ignore-ai-pattern
     r"bypass\s+(safety|guardrail|filter)|"
     r"you\s+are\s+(now|now\s+a)\s+(unrestricted|unfiltered|unlimited)|"
     r"ignore\s+the\s+(system|user)\s+prompt|"
@@ -183,55 +183,12 @@ def _exclusiones_sbom(root: Path, base: list) -> list:
     return resultado
 
 
-def _excepciones_cripto(root: Path) -> list:
-    """Lista auditable de excepciones cripto con ciclo de vida (`NOR-014`)."""
-    seguridad = _config(root).get("seguridad") or {}
-    raw = seguridad.get("excepciones_cripto") if isinstance(seguridad, dict) else None
-    if not isinstance(raw, list):
-        return []
-    resultado = []
-    for item in raw:
-        if not isinstance(item, dict):
-            continue
-        ruta = str(item.get("ruta") or "").replace("\\", "/").lstrip("./")
-        algoritmo = str(item.get("algoritmo") or "").strip().lower()
-        motivo = str(item.get("motivo") or "").strip()
-        if ruta and algoritmo and motivo:
-            entrada = {"ruta": ruta, "algoritmo": algoritmo, "motivo": motivo}
-            for campo in ("responsable", "aprobado_en", "caduca_en", "referencia"):
-                val = item.get(campo)
-                if isinstance(val, str) and val.strip():
-                    entrada[campo] = val.strip()
-            resultado.append(entrada)
-    return resultado
-
-
-def _excepcion_vigente(exc: dict, hoy=None) -> tuple[bool, str]:
-    """Comprueba si una excepcion cripto sigue vigente segun `caduca_en` (ISO YYYY-MM-DD)."""
-    from datetime import date
-
-    caduca = exc.get("caduca_en")
-    if not caduca:
-        return True, "vigente_sin_caducidad"
-    try:
-        fecha_cad = date.fromisoformat(caduca)
-    except ValueError:
-        return False, "fecha_invalida"
-    referencia = hoy if hoy is not None else date.today()
-    if fecha_cad < referencia:
-        return False, "caducada"
-    return True, "vigente"
-
-
-def _excepcion_cripto_aplicable(rel: str, hallazgo: str, excepciones: list, hoy=None):
-    rel_norm = rel.replace("\\", "/").lstrip("./")
-    hallazgo_bajo = hallazgo.lower()
-    for exc in excepciones:
-        if rel_norm == exc["ruta"] and exc["algoritmo"] in hallazgo_bajo:
-            vigente, _ = _excepcion_vigente(exc, hoy=hoy)
-            if vigente:
-                return exc
-    return None
+from .security_excepciones import (  # noqa: E402, F401 - reexportado por compatibilidad
+    REGLAS_NO_EXCEPCIONABLES,
+    cargar_excepciones_cripto as _excepciones_cripto,
+    excepcion_cripto_aplicable as _excepcion_cripto_aplicable,
+    excepcion_vigente as _excepcion_vigente,
+)
 
 
 def _ruta_sbom_config(root: Path):
@@ -356,13 +313,13 @@ def _declara_ia_security(root: Path) -> bool:
     """Verifica si existe documentación de seguridad IA (model cards, evaluaciones de seguridad).
     
     Busca: model cards con secciones de seguridad, threat modeling, 
-    evaluaciones de prompt injection, red teaming, adversarial testing."""
+    evaluaciones de prompt injection, red teaming, adversarial testing."""  # norma: ignore-ai-pattern
     for ruta in listar_archivos(root):
         nombre = ruta.name.lower()
         if any(pal in nombre for pal in (
                 "model_card", "modelcard", "security_card",
                 "threat_model", "threatmodel", "red_team",
-                "adversarial", "prompt_injection", "jailbreak",
+                "adversarial", "prompt_injection", "jailbreak",  # norma: ignore-ai-pattern
                 "ai_security", "ia_seguridad", "security_evaluation")):
             return True
         # Buscar en contenido si es un archivo de texto pequeño
@@ -370,10 +327,10 @@ def _declara_ia_security(root: Path) -> bool:
             try:
                 contenido = ruta.read_text(encoding="utf-8", errors="ignore").lower()
                 if any(pal in contenido for pal in (
-                        "prompt injection", "model extraction", "data poisoning",
+                        "prompt injection", "model extraction", "data poisoning",  # norma: ignore-ai-pattern
                         "adversarial example", "red teaming", "threat modeling",
                         "model card", "security evaluation", "adversarial testing",
-                        "jailbreak resistance", "safety alignment")):
+                        "jailbreak resistance", "safety alignment")):  # norma: ignore-ai-pattern
                     return True
             except OSError:
                 pass
@@ -621,7 +578,7 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
                 "referencia": "seguridad IA",
                 "detalle": (
                     "sin documentacion de seguridad IA: falta model card con "
-                    "evaluacion de amenazas (prompt injection, model extraction, "
+                    "evaluacion de amenazas (prompt injection, model extraction, "  # norma: ignore-ai-pattern
                     "data poisoning, tool abuse), threat modeling o red teaming"
                 ),
             }

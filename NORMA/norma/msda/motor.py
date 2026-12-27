@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import hashlib
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
@@ -116,7 +116,7 @@ class MSDA:
             UUID del evento creado
         """
         evento_id = uuid7()
-        fecha = datetime.utcnow()
+        fecha = datetime.now(timezone.utc)
         
         # Construir hash determinista
         hash_data = {
@@ -227,7 +227,7 @@ class MSDA:
             conn.execute("""
                 INSERT INTO ejecucion_automatizacion (id, regla_id, evento_id, estado, fecha_inicio)
                 VALUES (?, ?, ?, 'en_proceso', ?)
-            """, (str(ejecucion_id), str(regla_id), str(evento.id), datetime.utcnow().isoformat()))
+            """, (str(ejecucion_id), str(regla_id), str(evento.id), datetime.now(timezone.utc).isoformat()))
         
         try:
             # Planificar acciones
@@ -268,7 +268,7 @@ class MSDA:
                     UPDATE ejecucion_automatizacion 
                     SET estado = 'completado', fecha_fin = ?, duracion_ms = ?
                     WHERE id = ?
-                """, (datetime.utcnow().isoformat(), 0, str(ejecucion_id)))
+                """, (datetime.now(timezone.utc).isoformat(), 0, str(ejecucion_id)))
             
             return {"exito": True, "acciones_completadas": []}
             
@@ -279,7 +279,7 @@ class MSDA:
                     UPDATE ejecucion_automatizacion 
                     SET estado = 'fallido', fecha_fin = ?, error_mensaje = ?
                     WHERE id = ?
-                """, (datetime.utcnow().isoformat(), str(e), str(ejecucion_id)))
+                """, (datetime.now(timezone.utc).isoformat(), str(e), str(ejecucion_id)))
             return {"exito": False, "error": str(e)}
     
     def _crear_solicitud_aprobacion(self, accion: Dict, evento: Evento) -> None:
@@ -294,7 +294,7 @@ class MSDA:
                 str(uuid7()),  # tarea_id (crear tarea pendiente asociada)
                 str(accion.get("aprobador_id", "")),  # aprobador por defecto
                 f"Aprobación requerida para acción {accion.get('tipo_accion')}",
-                datetime.utcnow().isoformat()
+                datetime.now(timezone.utc).isoformat()
             ))
     
     def _registrar_incidencia(self, tipo: str, reglas: List, errores: List[str]) -> None:
@@ -307,7 +307,7 @@ class MSDA:
                 """, (
                     str(uuid7()), str(uuid7()), tipo, "alta", 
                     f"{tipo}: {', '.join(errores)}", json.dumps({"reglas": [str(r['id']) for r in reglas]}),
-                    datetime.utcnow().isoformat()
+                    datetime.now(timezone.utc).isoformat()
                 ))
     
     # =========================================================================
@@ -341,7 +341,7 @@ class MSDA:
         reporte["resumen"] = {
             "estado_global": "OK" if total_alertas == 0 else "INCIDENCIAS",
             "total_alertas": total_alertas,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
         
         return reporte
@@ -367,7 +367,7 @@ class MSDA:
             snapshot = {
                 "id": str(uuid7()),
                 "version_semver": version_semver,
-                "fecha_publicacion": datetime.utcnow().isoformat() + "Z",
+                "fecha_publicacion": datetime.now(timezone.utc).isoformat() + "Z",
                 "hash_catalogo": hash_catalogo,
                 "version_esquema": "1.0",
                 "cambios_json": "{}",
@@ -379,7 +379,7 @@ class MSDA:
             conn.execute("""
                 INSERT INTO version_catalogo (id, version_semver, fecha_publicacion, hash_catalogo, version_esquema, cambios_json, firma, origen)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (str(uuid7()), version_semver, datetime.utcnow().isoformat(), hash_catalogo, "1.0", "{}", firma, origen))
+            """, (str(uuid7()), version_semver, datetime.now(timezone.utc).isoformat(), hash_catalogo, "1.0", "{}", firma, origen))
             
             return snapshot
     
@@ -398,7 +398,7 @@ class MSDA:
             "ejecutor": "ok",
             "recuperacion": "ok",
             "validador": "ok",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 

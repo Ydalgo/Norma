@@ -7,7 +7,7 @@ from __future__ import annotations
 import sqlite3
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 from uuid import UUID
@@ -435,13 +435,13 @@ def generar_snapshot_catalogo(conexion_catalogo: sqlite3.Connection, version_sem
     snapshot = {
         "id": str(__import__('uuid').uuid7()),
         "version_semver": version_semver,
-        "fecha_publicacion": datetime.utcnow().isoformat() + "Z",
+        "fecha_publicacion": datetime.now(timezone.utc).isoformat() + "Z",
         "hash_catalogo": hash_catalogo,
         "version_esquema": "1.0",
         "cambios_json": json.dumps(cambios, ensure_ascii=False),
         "firma": firma,
         "origen": origen,
-        "fecha_creacion": datetime.utcnow().isoformat() + "Z"
+        "fecha_creacion": datetime.now(timezone.utc).isoformat() + "Z"
     }
     
     return snapshot
@@ -531,7 +531,7 @@ def aplicar_paquete_actualizacion(db_path: Path, paquete_path: Path, certificado
             # Actualizar versión catálogo
             conn.execute(
                 "INSERT INTO version_catalogo (id, version_semver, fecha_publicacion, hash_catalogo, version_esquema, cambios_json, firma, origen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (str(__import__('uuid').uuid7()), manifest["version_catalogo_hasta"], datetime.utcnow().isoformat(), "PENDING_HASH", "1.0", json.dumps(manifest["cambios"], ensure_ascii=False), "", "paquete_firmado")
+                (str(__import__('uuid').uuid7()), manifest["version_catalogo_hasta"], datetime.now(timezone.utc).isoformat(), "PENDING_HASH", "1.0", json.dumps(manifest["cambios"], ensure_ascii=False), "", "paquete_firmado")
             )
             
             conn.commit()

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sys
 import time
+from dataclasses import dataclass
 
 from .actualizador import (
     auto_sincronizar_integraciones_si_procede,
@@ -43,21 +44,34 @@ def _codigo_salida(resultado: dict) -> int:
     return 0
 
 
-_CMD_START_NS: int | None = None
-_DETALLE_ACTUAL: str = "completo"
+@dataclass(frozen=True)
+class ContextoSalida:
+    """Contexto inmutable de emision CLI (sin estado global mutable, AUD-009)."""
+
+    detalle: str = "completo"
+    inicio_ns: int | None = None
 
 
-def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty: bool = False) -> int:
+def _salida(
+    resultado: dict,
+    modo: str,
+    repo=None,
+    compact: bool = False,
+    pretty: bool = False,
+    *,
+    contexto: ContextoSalida | None = None,
+) -> int:
     """Emite el resultado, compacta en vibecoding y registra run y metrica raw."""
+    ctx = contexto or ContextoSalida()
     resultado_completo = resultado
     if modo == "vibecoding":
         resultado = compactar(
             resultado,
             deduplicar_ejemplos=True,
-            omitir_incidencias_en_resumen=(_DETALLE_ACTUAL != "minimo"),
+            omitir_incidencias_en_resumen=(ctx.detalle != "minimo"),
             compactar_evidencia=True,
         )
-    resultado_emitido = aplicar_detalle(resultado, _DETALLE_ACTUAL)
+    resultado_emitido = aplicar_detalle(resultado, ctx.detalle)
     if pretty:
         texto = emit(resultado_emitido, pretty=True)
     elif compact or modo == "vibecoding":
@@ -67,8 +81,8 @@ def _salida(resultado: dict, modo: str, repo=None, compact: bool = False, pretty
     bytes_salida = len(texto.encode("utf-8"))
     exit_code = _codigo_salida(resultado_emitido)
     duracion_ms = None
-    if _CMD_START_NS is not None:
-        duracion_ms = max(0, int((time.perf_counter_ns() - _CMD_START_NS) / 1_000_000))
+    if ctx.inicio_ns is not None:
+        duracion_ms = max(0, int((time.perf_counter_ns() - ctx.inicio_ns) / 1_000_000))
     if repo:
         registrar_run(
             repo,
@@ -110,8 +124,7 @@ def _extraer_flag_con_valor(args: list[str], nombre: str) -> tuple[str | None, l
 
 
 def main(argv=None):
-    global _CMD_START_NS, _DETALLE_ACTUAL
-    _CMD_START_NS = time.perf_counter_ns()
+    inicio_ns = time.perf_counter_ns()
     _reconfigurar_utf8()
 
     raw_argv = list(sys.argv[1:] if argv is None else argv)
@@ -137,7 +150,10 @@ def main(argv=None):
     repo = getattr(args, "repo", ".")
     compact = bool(getattr(args, "compact", False))
     pretty = bool(getattr(args, "pretty", False))
-    _DETALLE_ACTUAL = str(getattr(args, "detalle", "completo") or "completo")
+    ctx_salida = ContextoSalida(
+        detalle=str(getattr(args, "detalle", "completo") or "completo"),
+        inicio_ns=inicio_ns,
+    )
 
     if args.comando not in ("version", "doctor", "setup", "update", "uninstall", "integrar", "jobs"):
         try:
@@ -146,7 +162,10 @@ def main(argv=None):
         except Exception:
             pass
 
-    codigo = despachar_comando(args, repo, compact, pretty, _salida)
+    def _emitir_con_ctx(resultado, modo, repo_arg=None, compact=False, pretty=False):
+        return _salida(resultado, modo, repo_arg, compact=compact, pretty=pretty, contexto=ctx_salida)
+
+    codigo = despachar_comando(args, repo, compact, pretty, _emitir_con_ctx)
     if codigo is not None:
         return codigo
 

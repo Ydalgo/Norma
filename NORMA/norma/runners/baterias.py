@@ -16,6 +16,8 @@ configurados se reportan como registradas pero no implementadas.
 
 from pathlib import Path
 
+from ..analyzers.arquitectura.auditor import auditar_arquitectura
+from ..analyzers.changes import analyze as analizar_cambios
 from ..analyzers.documentation import auditar_documentacion
 from ..analyzers.duplicacion import auditar_codigo
 from ..analyzers.security import auditar_seguridad
@@ -41,13 +43,13 @@ BATERIAS = (
     "CUMPLIMIENTO",
 )
 
+# P1-7: cada bateria tiene contrato diferenciado; REGRESION y FUNCIONALES exigen
+# comandos propios en `.norma/config.json` en lugar de repetir `verificar` en falso.
 _CHECKS = {
+    "RAPIDAS": ["cambios"],
     "CAMBIOS": ["verificar"],
-    "RAPIDAS": ["verificar"],
-    "CODIGO": ["verificar"],
+    "CODIGO": ["auditar_codigo", "auditar_arquitectura"],
     "REVISION": ["verificar"],
-    "REGRESION": ["verificar"],
-    "FUNCIONALES": ["verificar"],
     "SEGURIDAD": ["auditar_seguridad"],
     "DOCUMENTACION": ["auditar_documentacion"],
     "COMPLETAS": ["verificar", "auditar_documentacion", "auditar_seguridad", "auditar_codigo"],
@@ -55,17 +57,21 @@ _CHECKS = {
 }
 
 _EJECUTORES = {
+    "cambios": analizar_cambios,
     "verificar": verificar,
     "auditar_seguridad": auditar_seguridad,
     "auditar_documentacion": auditar_documentacion,
     "auditar_codigo": auditar_codigo,
+    "auditar_arquitectura": auditar_arquitectura,
 }
 
 _TIPO_UNICO = {
+    "cambios": "cambios",
     "verificar": "cambios",
     "auditar_seguridad": "seguridad",
     "auditar_documentacion": "documentacion",
     "auditar_codigo": "codigo",
+    "auditar_arquitectura": "arquitectura",
 }
 
 _CODIGOS_BAT = {

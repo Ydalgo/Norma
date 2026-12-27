@@ -42,6 +42,52 @@
       "nombre": "Fase 4.1 - Automatizacion roadmap/CHANGELOG",
       "orden": 6,
       "descripcion": "Automatizacion determinista roadmap/CHANGELOG, preflight, motor de flujos DAG (ADR-0007), detalle adaptativo y pipeline unico"
+    },
+    {
+      "id": "F4.2",
+      "nombre": "Fase 4.2 - Remediacion auditoria tecnica (AUD-001..011)",
+      "orden": 7,
+      "descripcion": "Cierre de hallazgos de seguridad, concurrencia, fugas de recursos, SQLite, contratos CLI/MCP, baseline CI y consolidacion v1/v2"
+    }
+  ],
+  "tareas": [
+    {
+      "id": "TSK-F41-01",
+      "fase_id": "F4.1",
+      "titulo": "Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007)",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 90,
+      "release_version": "0.1.2",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F42-01",
+      "fase_id": "F4.2",
+      "titulo": "Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010)",
+      "estado": "COMPLETED",
+      "criticidad": "CRITICA",
+      "prioridad": 100,
+      "release_version": "0.1.2",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F42-02",
+      "fase_id": "F4.2",
+      "titulo": "Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 85,
+      "release_version": "0.1.2",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F42-03",
+      "fase_id": "F4.2",
+      "titulo": "Refactor oportunista de modulos >650L y SBOM multi-ecosistema (AUD-011 / P2)",
+      "estado": "PENDING",
+      "criticidad": "MEDIA",
+      "prioridad": 40
     }
   ]
 }

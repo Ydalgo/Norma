@@ -10,7 +10,7 @@ import sqlite3
 import json
 import threading
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from uuid import UUID
@@ -164,7 +164,7 @@ class TransactionalOutbox:
             if exito:
                 conn.execute(
                     "UPDATE outbox SET procesado = 1, fecha_procesado = ? WHERE id = ?",
-                    (datetime.utcnow().isoformat(), evento_id)
+                    (datetime.now(timezone.utc).isoformat(), evento_id)
                 )
             else:
                 conn.execute(
@@ -434,7 +434,7 @@ def crear_evento(
     import hashlib
     
     evento_id = uuid7()
-    fecha = datetime.utcnow()
+    fecha = datetime.now(timezone.utc)
     
     # Construir datos para hash
     hash_data = {

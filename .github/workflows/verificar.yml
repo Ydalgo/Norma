@@ -28,11 +28,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Verificar DCO
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
         run: |
-          python scripts/verificar_dco.py \
-            --base "${{ github.event.pull_request.base.sha }}" \
-            --head "${{ github.event.pull_request.head.sha }}"
+          BASE_SHA="${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
+          HEAD_SHA="${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
+          python scripts/verificar_dco.py --base "$BASE_SHA" --head "$HEAD_SHA"
 
       - name: Instalar herramienta
         working-directory: NORMA
@@ -79,13 +79,3 @@ jobs:
       # nunca lo reescribe (una deriva es un fallo, no una regeneracion).
       - name: Comprobar SBOM
         run: python scripts/sbom.py comprobar
-
-      # Patron de formatos sincronizado con norma/analyzers/security.py.
-      - name: Escaneo basico de secretos
-        run: |
-          patron='(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----)'
-          if grep -rInE "$patron" --exclude-dir=.git --exclude-dir=__pycache__ .; then
-            echo "Posible secreto detectado en el repositorio"
-            exit 1
-          fi
-          echo "Sin secretos detectados"

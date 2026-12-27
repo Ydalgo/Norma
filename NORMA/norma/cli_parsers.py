@@ -500,6 +500,9 @@ def construir_parser() -> argparse.ArgumentParser:
         "--archivos", nargs="*", default=None, help="rutas previstas a crear o modificar"
     )
     parser_preflight.add_argument("--max-reglas", type=int, default=8, dest="max_reglas")
+    parser_preflight.add_argument(
+        "--secciones", nargs="*", default=None, help="filtra por secciones LANG-001..LANG-014"
+    )
 
     parser_ejecutar = subparsers.add_parser(
         "ejecutar", help="Ejecuta un flujo determinista (DAG) de verificaciones y auditorias"

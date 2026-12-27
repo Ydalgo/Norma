@@ -54,15 +54,24 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 ### Fase 4.1 - Automatizacion roadmap/CHANGELOG
 >Automatizacion determinista roadmap/CHANGELOG, preflight, motor de flujos DAG (ADR-0007), detalle adaptativo y pipeline unico
 
-- [ ] *Sin tareas asignadas*
+- [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 0.1.2] (COMPLETED)
+
+### Fase 4.2 - Remediacion auditoria tecnica (AUD-001..011)
+>Cierre de hallazgos de seguridad, concurrencia, fugas de recursos, SQLite, contratos CLI/MCP, baseline CI y consolidacion v1/v2
+
+- [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
+- [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
+- [ ] Refactor oportunista de modulos >650L y SBOM multi-ecosistema (AUD-011 / P2) (MEDIA) [phase: F4.2]
 
 ## Activos
 
-*Sin tareas activas*
+- [ ] Refactor oportunista de modulos >650L y SBOM multi-ecosistema (AUD-011 / P2) (MEDIA) [phase: F4.2]
 
 ## Completados
 
-*Sin tareas completadas*
+- [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 0.1.2]
+- [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2]
+- [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2]
 
 <!-- NORMA:AUTO:END -->
 
@@ -70,15 +79,16 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 - **Fase 0 — Fundación:** completada (`AGENTS.md`, `INDICE.md`, zonas `UNIVERSALES/`, `TECNOLOGIAS/`, `PROCEDIMIENTOS/`, `VERIFICACION/`).
 - **Fase 1 — Contenido semilla:** completada (normas universales, tecnologías, procedimientos y criterios de verificación).
-- **Fase 2 — Funciones de normas:** completada (esquema `norma/v1`, API formal, personalización, medición de tokens y `adoptar`). Actualmente la CLI expone **32 subcomandos** y el servidor MCP expone **20 herramientas** (`test_tools_list_20`).
-- **Fase 2.1 — Coherencia y pruebas:** completada; la suite actual asciende a **481 pruebas** en `NORMA/tests/` (**476 passed**, `5 skipped`, **0 fallos**).
+- **Fase 2 — Funciones de normas:** completada (esquema `norma/v1`, API formal, personalización, medición de tokens y `adoptar`). Actualmente la CLI expone **35 subcomandos** (incluyendo `preflight`, `ejecutar`, `resultados`, `doc-tecnico`) y el servidor MCP expone **26 herramientas** (20 heredadas + 6 capacidades consolidadas de [ADR-0007](DECISIONES/ADR-0007-motor-flujos-y-detalle.md), `test_tools_list_26`).
+- **Fase 2.1 — Coherencia y pruebas:** completada; la suite actual asciende a **530 pruebas** en `NORMA/tests/` (**525 passed**, `5 skipped`, **0 fallos**).
 - **Fase 3 — Adopción:** en curso (repositorio público en GitHub; licencia unificada `EUPL-1.2 OR AGPL-3.0-only`; primer proyecto real mergeado en GTM).
-- **Fase 4 — Consolidación:** completada en su base: walker compartido con `.gitignore`, `REUSE.toml`, `# norma: allow-fixture`, `contexto` con selección automática de fichas `DEV-LANG-*`, detección determinista `DEV-TOOL` (`core/herramientas_dev.py`), `preferencias.json`, puertos dinámicos (`core/puertos.py`), SBOM SPDX 2.3 + cruce offline `SEC-SUP-004` (`core/sbom_vulns.py`), Sello Fase 1 (`core/sello.py`), fragmentación por niveles (`ADR-0002`), `NORMA-SEC-001` Fase 1, familia `NORMA-DEV` (`14` fichas `LANG-001`..`LANG-014` + `ADR-0005`) y primera tanda de modularización real (`cli.py` 1477→251 L, `mcp/server.py` + `mcp/tools.py`, `catalog/loader.py` 778→57 L, `actualizador.py` 926→532 L, `ecosistema.py`, `docs/ARQUITECTURA.md` → `docs/ARQUITECTURA_MSDA.md`).
-- **Fase 4.1 — Automatización `ROADMAP.md`/`CHANGELOG.md`:** implementada en `NORMA/norma/reporting/roadmap_sync.py` y `verificar.py` (`VER-006`). `adoptar` inicializa `.norma/project.db` con `roadmap_phases`. Pendiente de corrección de diseño (ver `P0-7`).
+- **Fase 4 — Consolidación:** completada en su base: walker compartido con `.gitignore`, `REUSE.toml`, `# norma: allow-fixture`, `contexto` con selección automática de fichas `DEV-LANG-*`, detección determinista `DEV-TOOL` (`core/herramientas_dev.py`), `preferencias.json`, puertos dinámicos (`core/puertos.py`), SBOM SPDX 2.3 + cruce offline `SEC-SUP-004` (`core/sbom_vulns.py`), Sello Fase 1 (`core/sello.py`), fragmentación por niveles (`ADR-0002`), `NORMA-SEC-001` Fase 1, familia `NORMA-DEV` (`14` fichas `LANG-001`..`LANG-014` + `ADR-0005`), detector `ARQ-012` (funciones fusionables), `NOR-001`..`NOR-014` y primera tanda de modularización real (`cli.py`, `mcp/server.py` + `mcp/tools.py`, `catalog/loader.py`, `actualizador.py`, `ecosistema.py`, `docs/ARQUITECTURA_MSDA.md`).
+- **Fase 4.1 — Automatización `ROADMAP.md`/`CHANGELOG.md` y flujos (`ADR-0007`):** implementada (`roadmap_sync.py`, `.norma/roadmap.json` para fases, `norma preflight` con `fast_path`, `norma ejecutar --flujo`, `--detalle`, `norma resultados`, 6 capacidades MCP y pipeline único `scripts/publicar_norma.py`).
+- **Fase 4.2 — Remediación auditoría técnica (`AUD-001`..`AUD-011`):** planificada en [PLAN_REMEDIACION_AUDITORIA.md](PLAN_REMEDIACION_AUDITORIA.md).
 - **Estado de calidad y exigencia medido en el repositorio:**
-  - `norma/norma/` suma **129 archivos Python (36.244 líneas)**: ~42 % conectados al runtime CLI/MCP y ~58 % (~21.000 L) correspondientes a paquetes v2 aún aislados de CLI/MCP (`msda`, `persistence`, `domain`, `evaluation`, `retrieval`, `storage`, `catalog`, `updater`, resto de `reporting`).
-  - `check_ficheros_grandes.py` pasa con `exit 0`; `ruff check` (`ruff.toml`, `py39`, reglas `E`/`F`) pasa con **0 errores**; `auditar codigo`, `auditar documentacion` (`23/23`) y `auditar seguridad` (`8/8`) pasan en verde (`0` incidencias).
-  - `auditar arquitectura` presenta `118` fallidos (sin `.norma/baseline_arquitectura.json`), `0` ciclos de imports y `0` incidencias de cohesión en *entrypoints*; no está activado aún en CI.
+  - `NORMA/norma/` suma **133 archivos Python (37.523 líneas)**: 5 paquetes v2 (`msda`, `updater`, `retrieval`, `catalog`, `storage`) tienen **0 llamadores** desde el runtime operativo CLI/MCP.
+  - `check_ficheros_grandes.py` pasa con `exit 0`; `ruff check` (`ruff.toml`, `py39`, reglas `E`/`F`) pasa con **0 errores**; `auditar codigo`, `auditar documentacion`, `auditar seguridad` y `roadmap sync --check-only` pasan en verde (`fallidos: 0`).
+  - `auditar arquitectura` cuenta con `.norma/baseline_arquitectura.json` (29 archivos legacy → 65 `ARQ-004` de función pendientes) y corre en modo informativo en CI (`continue-on-error: true`).
 
 ## 4. Plan de correcciones, mejoras de exigencia, arquitectura y optimizaciones
 
@@ -144,15 +154,27 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 - **`P3-5` · Carga selectiva granular de normas (`NORMA-DEV`), `preflight` y compactación (en curso):**
   - *Hecho:* implementado `norma preflight` (`core/preflight.py`) — contrato previo *shift-left* compacto (0–8 reglas verificables con ID, sin reescribir el prompt humano y con retorno vacío `[]` en tareas triviales).
   - *Pendiente:* exponer `preflight` en MCP, permitir consultar secciones específicas (`LANG-001`..`LANG-014`) y añadir fichas `DEV-FWK` (React, FastAPI, Django) bajo demanda.
-- **`P3-6` · Optimización de la suite de pruebas:** reducir el tiempo total de `NORMA/tests/` (~98 s en Windows) sustituyendo invocaciones redundantes de subprocesos CLI/`git` por llamadas en proceso en pruebas unitarias, preservando los *smoke tests* de integración real.
+- **`P3-6` · Optimización de la suite de pruebas:** reducir el tiempo total de `NORMA/tests/` (~97 s en Windows) sustituyendo invocaciones redundantes de subprocesos CLI/`git` por llamadas en proceso en pruebas unitarias, preservando los *smoke tests* de integración real.
+
+### 4.6 Plan de remediación de auditoría interna (`F4.2` — `AUD-001`..`AUD-011`)
+
+Detalle completo de contratos, archivos, criterios de aceptación y orden de ejecución en [PLAN_REMEDIACION_AUDITORIA.md](PLAN_REMEDIACION_AUDITORIA.md):
+
+- **Fase A (Seguridad y recursos — cerrada):** `AUD-001` (`walker.py` separa `seguridad.excluir` y `.norma/config.json` deja de excluir `security.py` y `UNIVERSALES/**`), `AUD-002` (`normativa_http.py` valida esquema `https`/`http`, bloquea loopback/IP privadas y acota descargas a 10 MiB), `AUD-004` (`with Popen` + cierre de pipes en `comandos.py` y captura acotada de 2 MiB en `jobs.py`).
+- **Fase B (Concurrencia e integridad SQLite — cerrada):** `AUD-003` (`CacheSesionArchivos` con `RLock` + `ContextVar` propagado en `ThreadPoolExecutor` de `flujos.py`), `AUD-005` (`core/locks.py` con stale-lock y `TimeoutError`, aplicado a `jobs.py`/`runs.py` + cierre de `ProjectDatabase` en `finally`), `AUD-006` (`as_uri()` en escritura, sin `WAL` en `readonly=True` y retirada de `_thread_local` en `persistence/connection.py`).
+- **Fase C (Gobernanza y contratos CLI/MCP — cerrada):** `AUD-008` (`.norma/roadmap.json` y `roadmap_fuente.py` sincronizan fases y tareas), `AUD-009` (`ContextoSalida` inmutable en `cli.py`, validación `-32602` y orden `compactar → aplicar_detalle` en `mcp/server.py`), `AUD-010` (baseline extendida a funciones `ARQ-004`, 68 archivos congelados, y actualización de las 6 plantillas de `norma integrar`).
+- **Fase D (Consolidación v1/v2 — `AUD-007` cerrado, `AUD-011` oportunista):** eliminados los 28 `datetime.utcnow()` en `msda/`, regla Ruff `DTZ003` activada en `ruff.toml`, frontera experimental congelada en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md); `AUD-011` (descomposición de `repositories.py` y `security.py`) queda como refactor oportunista.
 
 ## 5. Documentos relacionados
 
+- [PLAN_REMEDIACION_AUDITORIA.md](PLAN_REMEDIACION_AUDITORIA.md)
 - [ARQUITECTURA.md](ARQUITECTURA.md)
 - [ARQUITECTURA_MSDA.md](ARQUITECTURA_MSDA.md)
 - [DECISIONES/ADR-0003-rediseño-arquitectónico.md](DECISIONES/ADR-0003-rediseño-arquitectónico.md)
 - [DECISIONES/ADR-0004-roadmap-changelog-automatizacion.md](DECISIONES/ADR-0004-roadmap-changelog-automatizacion.md)
 - [DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md](DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md)
+- [DECISIONES/ADR-0006-convergencia-v1-v2.md](DECISIONES/ADR-0006-convergencia-v1-v2.md)
+- [DECISIONES/ADR-0007-motor-flujos-y-detalle.md](DECISIONES/ADR-0007-motor-flujos-y-detalle.md)
 - [PLANTILLAS/FICHA_ROADMAP.md](PLANTILLAS/FICHA_ROADMAP.md)
 - [IDEAS/NORMA_MEMORIA.md](IDEAS/NORMA_MEMORIA.md)
 - [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md)

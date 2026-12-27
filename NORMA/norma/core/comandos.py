@@ -32,31 +32,50 @@ def _leer_stream_acotado(stream, destino: dict, max_bytes: int) -> None:
     destino["truncado"] = truncado
 
 
-def _ejecutar_acotado(cmd, root, timeout, max_bytes: int = MAX_SALIDA_BYTES):
-    """Ejecuta `cmd` sin shell acotando stdout/stderr en memoria."""
-    proc = subprocess.Popen(
+def _ejecutar_acotado(
+    cmd,
+    root,
+    timeout,
+    max_bytes: int = MAX_SALIDA_BYTES,
+    *,
+    env=None,
+):
+    """Ejecuta `cmd` sin shell acotando stdout/stderr y cerrando pipes en finally."""
+    out_info = {"texto": "", "truncado": False}
+    err_info = {"texto": "", "truncado": False}
+    with subprocess.Popen(
         cmd,
         cwd=str(root),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         shell=False,
-    )
-    out_info = {"texto": "", "truncado": False}
-    err_info = {"texto": "", "truncado": False}
-    h_out = threading.Thread(target=_leer_stream_acotado, args=(proc.stdout, out_info, max_bytes), daemon=True)
-    h_err = threading.Thread(target=_leer_stream_acotado, args=(proc.stderr, err_info, max_bytes), daemon=True)
-    h_out.start()
-    h_err.start()
-    try:
-        rc = proc.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait()
-        h_out.join(timeout=1.0)
-        h_err.join(timeout=1.0)
-        raise
-    h_out.join(timeout=2.0)
-    h_err.join(timeout=2.0)
+        env=env,
+    ) as proc:
+        h_out = threading.Thread(
+            target=_leer_stream_acotado, args=(proc.stdout, out_info, max_bytes), daemon=True
+        )
+        h_err = threading.Thread(
+            target=_leer_stream_acotado, args=(proc.stderr, err_info, max_bytes), daemon=True
+        )
+        h_out.start()
+        h_err.start()
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            h_out.join(timeout=1.0)
+            h_err.join(timeout=1.0)
+            raise
+        finally:
+            h_out.join(timeout=2.0)
+            h_err.join(timeout=2.0)
+            for stream in (proc.stdout, proc.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
     return rc, out_info, err_info
 
 

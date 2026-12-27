@@ -2,25 +2,197 @@
   "version": 1,
   "archivos": {
     "NORMA/norma/actualizador.py": {
-      "lineas": 526
+      "lineas": 526,
+      "funciones": {
+        "gestion_pilar": 72,
+        "ejecutar_auto_update_ttl": 72,
+        "ejecutar_actualizacion": 90
+      }
+    },
+    "NORMA/norma/actualizador_desinstalar.py": {
+      "lineas": 201,
+      "funciones": {
+        "desinstalar_integraciones_impl": 68,
+        "ejecutar_desinstalacion_impl": 107
+      }
+    },
+    "NORMA/norma/adoptar.py": {
+      "lineas": 350,
+      "funciones": {
+        "adoptar": 65
+      }
+    },
+    "NORMA/norma/analyzers/arquitectura/auditor.py": {
+      "lineas": 393,
+      "funciones": {
+        "auditar_arquitectura": 129,
+        "generar_baseline": 83
+      }
     },
     "NORMA/norma/analyzers/arquitectura/metricas.py": {
       "lineas": 507
     },
     "NORMA/norma/analyzers/documentation.py": {
-      "lineas": 429
+      "lineas": 429,
+      "funciones": {
+        "auditar_documentacion": 94
+      }
+    },
+    "NORMA/norma/analyzers/duplicacion.py": {
+      "lineas": 177,
+      "funciones": {
+        "auditar_codigo": 72
+      }
+    },
+    "NORMA/norma/analyzers/security.py": {
+      "lineas": 676,
+      "funciones": {
+        "_contents_write_acotado": 72,
+        "_escanear_cripto_y_http_archivo": 62,
+        "auditar_seguridad": 139
+      }
+    },
+    "NORMA/norma/catalog/applicability.py": {
+      "lineas": 323,
+      "funciones": {
+        "evaluate_requirement": 138
+      }
+    },
+    "NORMA/norma/catalog/loader_ens_ai.py": {
+      "lineas": 294,
+      "funciones": {
+        "load_ens_requirements": 128,
+        "load_ai_act_requirements": 134
+      }
+    },
+    "NORMA/norma/catalog/loader_rgpd_rules.py": {
+      "lineas": 233,
+      "funciones": {
+        "load_rgpd_requirements": 107,
+        "load_applicability_rules": 92
+      }
     },
     "NORMA/norma/catalog/service.py": {
       "lineas": 455
     },
+    "NORMA/norma/cli_formatos.py": {
+      "lineas": 249,
+      "funciones": {
+        "_resultado_actualizacion": 97
+      }
+    },
+    "NORMA/norma/cli_handlers.py": {
+      "lineas": 220,
+      "funciones": {
+        "despachar_proyecto": 166
+      }
+    },
+    "NORMA/norma/cli_handlers_gobernanza.py": {
+      "lineas": 382,
+      "funciones": {
+        "despachar_gobernanza": 329
+      }
+    },
+    "NORMA/norma/cli_handlers_sistema.py": {
+      "lineas": 148,
+      "funciones": {
+        "despachar_sistema": 115
+      }
+    },
     "NORMA/norma/cli_parsers.py": {
-      "lineas": 523
+      "lineas": 523,
+      "funciones": {
+        "construir_parser": 491
+      }
+    },
+    "NORMA/norma/comparar.py": {
+      "lineas": 97,
+      "funciones": {
+        "comparar": 70
+      }
     },
     "NORMA/norma/core/actualizador_normativo.py": {
-      "lineas": 518
+      "lineas": 496,
+      "funciones": {
+        "agregar_fuente": 67,
+        "comprobar_normativa": 156
+      }
+    },
+    "NORMA/norma/core/comandos.py": {
+      "lineas": 177,
+      "funciones": {
+        "ejecutar_comandos": 89
+      }
+    },
+    "NORMA/norma/core/doc_tecnico.py": {
+      "lineas": 185,
+      "funciones": {
+        "generar_doc_tecnico_markdown": 62
+      }
+    },
+    "NORMA/norma/core/flujos.py": {
+      "lineas": 303,
+      "funciones": {
+        "ejecutar_flujo": 151
+      }
+    },
+    "NORMA/norma/core/jobs.py": {
+      "lineas": 344,
+      "funciones": {
+        "lanzar_worker_desacoplado": 65
+      }
+    },
+    "NORMA/norma/core/metricas.py": {
+      "lineas": 374,
+      "funciones": {
+        "registrar_metrica_raw": 77,
+        "generar_informe_beneficios": 148
+      }
+    },
+    "NORMA/norma/core/output.py": {
+      "lineas": 310,
+      "funciones": {
+        "compactar": 70
+      }
+    },
+    "NORMA/norma/core/preflight.py": {
+      "lineas": 230,
+      "funciones": {
+        "generar_preflight": 82
+      }
+    },
+    "NORMA/norma/core/roadmap_fuente.py": {
+      "lineas": 184,
+      "funciones": {
+        "sincronizar_tareas_desde_json": 62
+      }
+    },
+    "NORMA/norma/core/runs.py": {
+      "lineas": 266,
+      "funciones": {
+        "registrar_run": 99
+      }
     },
     "NORMA/norma/core/sbom.py": {
-      "lineas": 552
+      "lineas": 552,
+      "funciones": {
+        "_fusionar": 70,
+        "generar": 126,
+        "evaluar_suministro": 65
+      }
+    },
+    "NORMA/norma/core/sbom_vulns.py": {
+      "lineas": 169,
+      "funciones": {
+        "evaluar_vulns_offline": 69
+      }
+    },
+    "NORMA/norma/core/sello.py": {
+      "lineas": 349,
+      "funciones": {
+        "generar_sello": 64,
+        "verificar_sello": 74
+      }
     },
     "NORMA/norma/dependencias.py": {
       "lineas": 667
@@ -28,65 +200,200 @@
     "NORMA/norma/domain/contracts.py": {
       "lineas": 744
     },
+    "NORMA/norma/domain/criticality.py": {
+      "lineas": 302,
+      "funciones": {
+        "calculate_effective_priority": 84,
+        "propagate_priority": 102
+      }
+    },
     "NORMA/norma/domain/entities.py": {
       "lineas": 704
     },
     "NORMA/norma/domain/relationships.py": {
       "lineas": 409
     },
+    "NORMA/norma/ecosistema.py": {
+      "lineas": 307,
+      "funciones": {
+        "diagnosticar_entorno": 62
+      }
+    },
+    "NORMA/norma/evaluation/critical_controls.py": {
+      "lineas": 392,
+      "funciones": {
+        "create_default_critical_controls": 147
+      }
+    },
     "NORMA/norma/evaluation/decision.py": {
       "lineas": 443
     },
     "NORMA/norma/evaluation/engine.py": {
-      "lineas": 694
+      "lineas": 694,
+      "funciones": {
+        "_evaluate_requirement": 91
+      }
     },
     "NORMA/norma/evaluation/evidence.py": {
-      "lineas": 489
+      "lineas": 489,
+      "funciones": {
+        "collect_automated": 69
+      }
     },
     "NORMA/norma/licencias.py": {
-      "lineas": 404
+      "lineas": 404,
+      "funciones": {
+        "aplicar_licencia": 109
+      }
+    },
+    "NORMA/norma/mcp/server.py": {
+      "lineas": 426,
+      "funciones": {
+        "_llamar_tool": 63
+      }
     },
     "NORMA/norma/msda/ejecutor.py": {
       "lineas": 486
     },
     "NORMA/norma/msda/motor.py": {
-      "lineas": 427
+      "lineas": 427,
+      "funciones": {
+        "emitir_evento": 70,
+        "_ejecutar_regla": 64
+      }
     },
     "NORMA/norma/msda/outbox.py": {
       "lineas": 472
     },
+    "NORMA/norma/msda/planificador.py": {
+      "lineas": 351,
+      "funciones": {
+        "calcular_orden_topologico": 88
+      }
+    },
     "NORMA/norma/msda/validacion.py": {
-      "lineas": 561
+      "lineas": 561,
+      "funciones": {
+        "aplicar_paquete_actualizacion": 107,
+        "validar_integridad_referencial": 109,
+        "validar_estado_sincronizacion": 62,
+        "validar_esquemas": 75
+      }
     },
     "NORMA/norma/persistence/connection.py": {
-      "lineas": 963
+      "lineas": 960,
+      "funciones": {
+        "_create_schema": 302
+      }
     },
     "NORMA/norma/persistence/factories.py": {
       "lineas": 408
     },
+    "NORMA/norma/persistence/migrations.py": {
+      "lineas": 347,
+      "funciones": {
+        "get_migration_status_readonly": 74
+      }
+    },
     "NORMA/norma/persistence/repositories.py": {
-      "lineas": 1174
+      "lineas": 1174,
+      "funciones": {
+        "save": 67
+      }
+    },
+    "NORMA/norma/reporting/html.py": {
+      "lineas": 259,
+      "funciones": {
+        "generate": 72
+      }
+    },
+    "NORMA/norma/reporting/roadmap.py": {
+      "lineas": 344,
+      "funciones": {
+        "generate_operational_summary": 68,
+        "generate_detailed_roadmap": 81
+      }
     },
     "NORMA/norma/reporting/roadmap_sync.py": {
-      "lineas": 612
+      "lineas": 612,
+      "funciones": {
+        "load_roadmap_from_db": 85,
+        "sync_roadmap_md": 69,
+        "sync_changelog_md": 105
+      }
     },
     "NORMA/norma/retrieval/ast_retrieval.py": {
       "lineas": 464
     },
+    "NORMA/norma/retrieval/fts_retrieval.py": {
+      "lineas": 353,
+      "funciones": {
+        "_ensure_fts_tables": 74,
+        "search": 106
+      }
+    },
     "NORMA/norma/retrieval/hybrid.py": {
       "lineas": 587
     },
+    "NORMA/norma/retrieval/sql_retrieval.py": {
+      "lineas": 339,
+      "funciones": {
+        "retrieve_relational": 103
+      }
+    },
+    "NORMA/norma/runners/baterias.py": {
+      "lineas": 199,
+      "funciones": {
+        "ejecutar_bateria": 98
+      }
+    },
     "NORMA/norma/storage/backup.py": {
-      "lineas": 548
+      "lineas": 548,
+      "funciones": {
+        "create_backup": 102
+      }
     },
     "NORMA/norma/storage/git_local.py": {
-      "lineas": 447
+      "lineas": 447,
+      "funciones": {
+        "status": 100
+      }
     },
     "NORMA/norma/storage/migration.py": {
-      "lineas": 542
+      "lineas": 542,
+      "funciones": {
+        "migrate_project_data": 66
+      }
     },
     "NORMA/norma/updater/service.py": {
-      "lineas": 567
+      "lineas": 567,
+      "funciones": {
+        "_init_updater_schema": 61
+      }
+    },
+    "NORMA/norma/verificar.py": {
+      "lineas": 221,
+      "funciones": {
+        "_verificar_en_sesion": 71
+      }
+    },
+    "scripts/benchmark_ab.py": {
+      "lineas": 189,
+      "funciones": {
+        "main": 112
+      }
+    },
+    "scripts/check_ficheros_grandes.py": {
+      "lineas": 240,
+      "funciones": {
+        "main": 75
+      }
+    },
+    "scripts/registrar_experimento.py": {
+      "lineas": 178,
+      "funciones": {
+        "main": 114
+      }
     }
   }
 }

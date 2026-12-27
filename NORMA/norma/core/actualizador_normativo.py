@@ -18,16 +18,19 @@ Principios (ADR-0003 §2.3):
 from __future__ import annotations
 
 import hashlib
-import html
-import re
 import sqlite3
 import urllib.error
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
 from ..dependencias import GLOBAL_DB_FILE_NAME, directorio_global_defecto
+from .normativa_http import (  # noqa: F401 - reexportado por compatibilidad
+    MAX_BYTES_NORMATIVA,
+    _fetcher_stdlib,
+    normalizar_contenido_normativo,
+    validar_url_normativa,
+)
 from .output import build_result
 
 TIPO = "normativa"
@@ -124,48 +127,6 @@ def ensure_normative_tables(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
-_RE_HTML_NOISE = re.compile(
-    r"<!--.*?-->|<(script|style|noscript)\b[^>]*>.*?</\1>",
-    re.IGNORECASE | re.DOTALL,
-)
-_RE_HTML_TAG = re.compile(r"<[^>]+>")
-_RE_WS = re.compile(r"\s+")
-
-
-def normalizar_contenido_normativo(payload: bytes) -> bytes:
-    """Normaliza HTML/texto eliminando scripts, estilos, comentarios y espacios extra.
-
-    Reduce falsos positivos de cambio (`REG-002`) por ruido cosmetico en webs
-    oficiales (BOE, EUR-Lex). Si el contenido parece XML/binario no HTML,
-    conserva los bytes tal cual.
-    """
-    try:
-        texto = payload.decode("utf-8")
-    except UnicodeDecodeError:
-        try:
-            texto = payload.decode("latin-1")
-        except UnicodeDecodeError:
-            return payload
-    bajo = texto[:2000].lower()
-    if "<html" not in bajo and "<body" not in bajo and "<!doctype html" not in bajo:
-        return payload
-    limpio = _RE_HTML_NOISE.sub(" ", texto)
-    limpio = _RE_HTML_TAG.sub(" ", limpio)
-    limpio = html.unescape(limpio)
-    limpio = _RE_WS.sub(" ", limpio).strip()
-    return limpio.encode("utf-8")
-
-
-def _fetcher_stdlib(url: str, timeout: int = 15) -> bytes:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "NORMA-ActualizadorNormativo/1.0"},
-        method="GET",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-        return resp.read()
-
-
 def _row_to_dict(row: sqlite3.Row) -> dict:
     return {
         "id": row["id"],
@@ -227,6 +188,23 @@ def agregar_fuente(
                     "severidad": "error",
                     "referencia": fid or "fuente",
                     "detalle": "id, nombre y url son obligatorios",
+                }
+            ],
+            evidencia="fuente normativa invalida",
+        )
+    url_ok, motivo_url = validar_url_normativa(url)
+    if not url_ok:
+        return build_result(
+            tipo=TIPO,
+            estado="error",
+            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+            incidencias=[
+                {
+                    "identificador": "REG-003",
+                    "tipo": TIPO,
+                    "severidad": "error",
+                    "referencia": fid,
+                    "detalle": f"url invalida: {motivo_url}",
                 }
             ],
             evidencia="fuente normativa invalida",

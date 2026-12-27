@@ -38,9 +38,6 @@ from norma.dependencias import (
 DEFAULT_GLOBAL_DIR = directorio_global_defecto()
 DEFAULT_EPHEMERAL_DIR = directorio_efimero_defecto()
 
-# Almacenamiento thread-local para conexiones
-_thread_local = threading.local()
-
 # Instancias globales (singletons por proceso)
 _global_db: Optional["GlobalDatabase"] = None
 _project_dbs: dict[str, "ProjectDatabase"] = {}
@@ -84,7 +81,7 @@ class DatabaseConnection:
                             uri_imm, uri=True, check_same_thread=False, timeout=0.5
                         )
                 else:
-                    uri = f"file:{self.db_path}?mode=rwc"
+                    uri = f"{self.db_path.resolve().as_uri()}?mode=rwc"
                     self._conn = sqlite3.connect(
                         uri, uri=True, check_same_thread=False, timeout=0.5
                     )
@@ -100,8 +97,8 @@ class DatabaseConnection:
         # Habilita las claves ajenas
         conn.execute("PRAGMA foreign_keys = ON")
 
-        # Modo WAL para mejor concurrencia
-        if self.wal:
+        # Modo WAL para mejor concurrencia (solo escritura; en readonly fallaría)
+        if self.wal and not self.readonly:
             conn.execute("PRAGMA journal_mode = WAL")
 
         # Valores por defecto razonables

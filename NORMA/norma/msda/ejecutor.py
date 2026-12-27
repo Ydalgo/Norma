@@ -8,7 +8,7 @@ import json
 import sqlite3
 import importlib
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 from uuid import UUID
@@ -184,7 +184,7 @@ class ActionExecutor:
                 conn.execute(f"""
                     UPDATE bateria SET estado = 'pendiente_revision', fecha_modificacion = ?
                     WHERE id IN (SELECT bateria_id FROM bateria_check WHERE check_id IN ({placeholders}))
-                """, [datetime.utcnow().isoformat()] + controles_afectados)
+                """, [datetime.now(timezone.utc).isoformat()] + controles_afectados)
             else:
                 # Invalidar todas las baterías que usen controles afectados
                 conn.execute("""
@@ -194,7 +194,7 @@ class ActionExecutor:
                         JOIN control c ON bc.check_id = c.id
                         WHERE c.id IN (SELECT id FROM control WHERE criticidad IN ('C0','C1','C2'))
                     )
-                """, (datetime.utcnow().isoformat(),))
+                """, (datetime.now(timezone.utc).isoformat(),))
             
             conn.commit()
         
@@ -260,7 +260,7 @@ class ActionExecutor:
                 placeholders = ",".join("?" * len(evaluaciones_ids))
                 conn.execute(f"""
                     UPDATE evaluacion_proyecto 
-                    SET estado = 'desactualizada', observaciones = COALESCE(observaciones, '') || ' [Desactualizada por cambio normativo: {datetime.utcnow().isoformat()}]'
+                    SET estado = 'desactualizada', observaciones = COALESCE(observaciones, '') || ' [Desactualizada por cambio normativo: {datetime.now(timezone.utc).isoformat()}]'
                     WHERE id IN ({placeholders})
                 """, evaluaciones_ids)
             else:
@@ -369,7 +369,7 @@ class ActionExecutor:
                 params.get("categoria", "configuracion_insegura"),
                 params.get("vector_ataque", "configuracion_insegura"),
                 params.get("responsable_id"),
-                datetime.utcnow().isoformat(),
+                datetime.now(timezone.utc).isoformat(),
             ))
         
         return True, "Incidencia creada", {"incidencia_id": str(uuid7())}

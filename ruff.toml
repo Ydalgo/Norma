@@ -3,7 +3,7 @@ target-version = "py39"
 line-length = 120
 
 [lint]
-select = ["E", "F"]
+select = ["E", "F", "DTZ003"]
 ignore = ["E501"]
 
 [lint.per-file-ignores]

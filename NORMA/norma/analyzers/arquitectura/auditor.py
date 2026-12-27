@@ -20,6 +20,7 @@ from .config import (
 from .metricas import (
     detectar_bloques_duplicados,
     detectar_ciclos_imports,
+    detectar_complejidad_alta,
     detectar_funciones_fusionables,
     evaluar_cohesion_entrypoint,
     extraer_funciones,
@@ -127,19 +128,33 @@ def _evaluar_funciones_archivo(
     nuevos: set[str],
     incidencias: list[dict],
 ) -> None:
+    base_funcs = (base_entry or {}).get("funciones") or {}
     for f in funcs:
         if f["lineas"] > cfg["max_lineas_funcion"]:
-            en_base_legacy = modo == "legacy" and base_entry is not None
-            if en_base_legacy and rel not in nuevos:
+            nombre_fn = f["funcion"]
+            limite_base_fn = base_funcs.get(nombre_fn) if isinstance(base_funcs, dict) else None
+            if modo == "legacy" and isinstance(limite_base_fn, int) and limite_base_fn > 0:
+                if f["lineas"] <= limite_base_fn:
+                    incidencias.append(_incidencia(
+                        "ARQ-004", f"{rel}:{f['linea']}",
+                        f"funcion legacy '{nombre_fn}' congelada en baseline ({f['lineas']} <= {limite_base_fn})",
+                        severidad="advertencia",
+                    ))
+                else:
+                    incidencias.append(_incidencia(
+                        "ARQ-004", f"{rel}:{f['linea']}",
+                        f"funcion legacy '{nombre_fn}' crecio sobre la baseline ({limite_base_fn} -> {f['lineas']})",
+                    ))
+            elif modo == "legacy" and base_entry is not None and not base_funcs and rel not in nuevos:
                 incidencias.append(_incidencia(
                     "ARQ-004", f"{rel}:{f['linea']}",
-                    f"funcion legacy '{f['funcion']}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
+                    f"funcion legacy '{nombre_fn}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
                     severidad="advertencia",
                 ))
             else:
                 incidencias.append(_incidencia(
                     "ARQ-004", f"{rel}:{f['linea']}",
-                    f"funcion '{f['funcion']}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
+                    f"funcion '{nombre_fn}' supera max_lineas_funcion ({f['lineas']} > {cfg['max_lineas_funcion']})",
                 ))
         elif f["lineas"] > cfg["aviso_lineas_funcion"]:
             incidencias.append(_incidencia(
@@ -232,6 +247,18 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             severidad="advertencia",
         ))
 
+    complejidad_alta = detectar_complejidad_alta(archivos_lineas)
+    for item in complejidad_alta:
+        incidencias.append(_incidencia(
+            "ARQ-013",
+            f"{item['archivo']}:{item['linea']}",
+            (
+                f"funcion '{item['funcion']}' supera complejidad ciclomatica "
+                f"({item['complejidad']} > {item['limite']}); simplificar ramas"
+            ),
+            severidad="advertencia",
+        ))
+
     fallidos = sum(1 for i in incidencias if i["severidad"] == "error")
     advertencias = sum(1 for i in incidencias if i["severidad"] == "advertencia")
     verificados = max(1, len(archivos_lineas))
@@ -274,32 +301,57 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             "cohesion_entrypoints": cohesion_hallazgos,
             "modulos_sin_test": modulos_sin_test,
             "funciones_fusionables": funciones_fusionables,
+            "complejidad_alta": complejidad_alta,
             "boy_scout_pendientes": boy_scout,
             "sugerencias": sugerencias[:10],
         },
     )
 
 
+def _funciones_largas_por_archivo(
+    root: Path,
+    archivos_lineas: dict[str, list[str]],
+    max_fn: int,
+) -> dict[str, dict[str, int]]:
+    mapa: dict[str, dict[str, int]] = {}
+    for rel, lineas in sorted(archivos_lineas.items()):
+        funcs = extraer_funciones(rel, root / rel, lineas)
+        largas = {f["funcion"]: int(f["lineas"]) for f in funcs if f["lineas"] > max_fn}
+        if largas:
+            mapa[rel] = largas
+    return mapa
+
+
 def generar_baseline(repo: str = ".") -> dict:
-    """Genera o encoge la baseline de arquitectura. Nunca permite crecer deuda."""
+    """Genera o encoge la baseline de arquitectura (archivos y funciones). Nunca permite crecer deuda."""
     root = Path(repo).resolve()
     cfg = cargar_config_arquitectura(root)
     existe, ruta_base, baseline_map = leer_baseline(root, cfg)
-    _, _, conteo = _recolectar_archivos(root, cfg)
+    _, archivos_lineas, conteo = _recolectar_archivos(root, cfg)
+    funcs_largas = _funciones_largas_por_archivo(root, archivos_lineas, cfg["max_lineas_funcion"])
 
-    nuevos_archivos = {
-        rel: {"lineas": n}
-        for rel, n in sorted(conteo.items())
-        if n > cfg["max_lineas_archivo"]
-    }
+    nuevos_archivos: dict[str, dict] = {}
+    for rel, n in sorted(conteo.items()):
+        fns = funcs_largas.get(rel, {})
+        if n > cfg["max_lineas_archivo"] or fns:
+            entrada: dict = {"lineas": n}
+            if fns:
+                entrada["funciones"] = fns
+            nuevos_archivos[rel] = entrada
 
     if existe:
         crecimientos = []
         for rel, info in sorted(baseline_map.items()):
             antes = int(info.get("lineas") or 0)
             ahora = conteo.get(rel, 0)
-            if ahora > antes:
+            if antes > cfg["max_lineas_archivo"] and ahora > antes:
                 crecimientos.append(f"{rel} ({antes} -> {ahora})")
+            base_fns = info.get("funciones") or {}
+            actual_fns = funcs_largas.get(rel, {})
+            for fname, flin_antes in sorted(base_fns.items()):
+                flin_ahora = actual_fns.get(fname, 0)
+                if flin_ahora > int(flin_antes):
+                    crecimientos.append(f"{rel}:{fname} ({flin_antes} -> {flin_ahora})")
         if crecimientos:
             return build_result(
                 tipo=TIPO,
@@ -311,12 +363,33 @@ def generar_baseline(repo: str = ".") -> dict:
                 )],
                 evidencia={"crecimientos": crecimientos},
             )
-        # Solo conservar los que siguen por encima del umbral y no crecieron
-        nuevos_archivos = {
-            rel: {"lineas": min(conteo[rel], baseline_map[rel]["lineas"])}
-            for rel in sorted(baseline_map)
-            if rel in conteo and conteo[rel] > cfg["max_lineas_archivo"]
-        }
+        # Encoger archivos y funciones registradas; permitir completar funciones en migracion desde v1 solo-archivo
+        encogidos: dict[str, dict] = {}
+        hay_funciones_en_base = any(bool(info.get("funciones")) for info in baseline_map.values())
+        for rel, n in sorted(conteo.items()):
+            info = baseline_map.get(rel)
+            actual_fns = funcs_largas.get(rel, {})
+            if info is not None:
+                lineas_lim = min(n, int(info.get("lineas") or n))
+                base_fns = info.get("funciones") or {}
+                if base_fns:
+                    fns_lim = {
+                        fn: min(actual_fns[fn], int(base_fns[fn]))
+                        for fn in sorted(base_fns)
+                        if fn in actual_fns and actual_fns[fn] > cfg["max_lineas_funcion"]
+                    }
+                elif not hay_funciones_en_base:
+                    fns_lim = dict(actual_fns)
+                else:
+                    fns_lim = {}
+                if lineas_lim > cfg["max_lineas_archivo"] or fns_lim:
+                    item: dict = {"lineas": lineas_lim}
+                    if fns_lim:
+                        item["funciones"] = fns_lim
+                    encogidos[rel] = item
+            elif not hay_funciones_en_base and actual_fns:
+                encogidos[rel] = {"lineas": n, "funciones": dict(actual_fns)}
+        nuevos_archivos = encogidos
 
     ruta_base.parent.mkdir(parents=True, exist_ok=True)
     payload = {"version": 1, "archivos": nuevos_archivos}

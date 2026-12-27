@@ -196,13 +196,13 @@ TOOLS = [
     # Capacidades consolidadas (ADR-0007 Fase 3)
     {
         "name": "norma_inspeccionar",
-        "description": "Inspecciona el repo: contexto, cambios, estado, preflight o comparar.",
+        "description": "Inspecciona el repo: contexto, cambios, estado, preflight, comparar, doctor o normativa.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "accion": {
                     "type": "string",
-                    "enum": ["contexto", "cambios", "estado", "preflight", "comparar"],
+                    "enum": ["contexto", "cambios", "estado", "preflight", "comparar", "doctor", "normativa"],
                     "default": "preflight",
                 },
                 "repo": {"type": "string", "default": "."},
@@ -248,13 +248,13 @@ TOOLS = [
     },
     {
         "name": "norma_documentar",
-        "description": "Gestiona documentación: documentar, generar_documento, doc_tecnico o roadmap_sync.",
+        "description": "Gestiona documentación e integridad: documentar, generar_documento, doc_tecnico, roadmap_sync o sello_verificar.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "accion": {
                     "type": "string",
-                    "enum": ["documentar", "generar_documento", "doc_tecnico", "roadmap_sync"],
+                    "enum": ["documentar", "generar_documento", "doc_tecnico", "roadmap_sync", "sello_verificar"],
                     "default": "doc_tecnico",
                 },
                 "repo": {"type": "string", "default": "."},
@@ -287,13 +287,13 @@ TOOLS = [
     },
     {
         "name": "norma_resultados",
-        "description": "Consulta runs almacenados o métricas de tokens bajo demanda.",
+        "description": "Consulta runs almacenados, beneficios o métricas de tokens bajo demanda.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "accion": {
                     "type": "string",
-                    "enum": ["listar", "consultar", "tokens"],
+                    "enum": ["listar", "consultar", "tokens", "beneficios"],
                     "default": "listar",
                 },
                 "repo": {"type": "string", "default": "."},

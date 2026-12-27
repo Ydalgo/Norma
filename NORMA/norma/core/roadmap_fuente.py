@@ -67,13 +67,118 @@ def sincronizar_fases_desde_json(
     return len(ids_activos), len(a_borrar)
 
 
+def _asegurar_anclas_tareas(conn: sqlite3.Connection) -> tuple[str, str]:
+    """Garantiza registros mínimos de project/requirement/assessment/finding para FKs."""
+    fila_prj = conn.execute("SELECT id FROM project LIMIT 1").fetchone()
+    project_id = str(fila_prj[0]) if fila_prj and fila_prj[0] else "PRJ-1"
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO project (id, name, description, profile_json)
+        VALUES (?, 'NORMA', 'Proyecto gestionado por roadmap.json', '{}')
+        """,
+        (project_id,),
+    )
+    req_id = "REQ-ROADMAP-JSON"
+    asm_id = "ASM-ROADMAP-JSON"
+    fnd_id = "FND-ROADMAP-JSON"
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO project_requirements (id, title, applicability_status, criticality)
+        VALUES (?, 'Trazabilidad declarativa del roadmap', 'APPLICABLE', 'MEDIA')
+        """,
+        (req_id,),
+    )
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO assessments (id, project_id, catalog_id, catalog_version, profile_json)
+        VALUES (?, ?, 'roadmap_json', '1.0', '{}')
+        """,
+        (asm_id, project_id),
+    )
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO findings (id, requirement_id, assessment_id, description)
+        VALUES (?, ?, ?, 'Origen declarativo .norma/roadmap.json')
+        """,
+        (fnd_id, req_id, asm_id),
+    )
+    return req_id, fnd_id
+
+
+def sincronizar_tareas_desde_json(
+    conn: sqlite3.Connection,
+    datos: dict,
+) -> tuple[int, int]:
+    """Propaga altas, cambios y bajas de `tareas` desde JSON a `roadmap_tasks` (AUD-008)."""
+    tareas_raw = datos.get("tareas")
+    if not isinstance(tareas_raw, list):
+        return 0, 0
+
+    req_id, fnd_id = _asegurar_anclas_tareas(conn)
+    ids_activos: set[str] = set()
+    for item in tareas_raw:
+        if not isinstance(item, dict) or not item.get("id") or not item.get("titulo"):
+            continue
+        tid = str(item["id"]).strip()
+        if not tid:
+            continue
+        ids_activos.add(tid)
+        estado = str(item.get("estado") or "PENDING").strip().upper()
+        if estado not in ("PENDING", "IN_PROGRESS", "BLOCKED", "COMPLETED", "CANCELLED"):
+            estado = "PENDING"
+        conn.execute(
+            """
+            INSERT INTO roadmap_tasks (
+                id, finding_id, requirement_id, title, description,
+                intrinsic_criticality, effective_priority, state,
+                phase_id, release_version, completed_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                title = excluded.title,
+                description = excluded.description,
+                intrinsic_criticality = excluded.intrinsic_criticality,
+                effective_priority = excluded.effective_priority,
+                state = excluded.state,
+                phase_id = excluded.phase_id,
+                release_version = excluded.release_version,
+                completed_at = excluded.completed_at
+            """,
+            (
+                tid,
+                fnd_id,
+                req_id,
+                str(item["titulo"]),
+                str(item.get("descripcion") or ""),
+                str(item.get("criticidad") or "MEDIA").upper(),
+                int(item.get("prioridad") or 0),
+                estado,
+                item.get("fase_id"),
+                item.get("release_version"),
+                item.get("completada_en"),
+            ),
+        )
+
+    existentes = {
+        str(fila[0])
+        for fila in conn.execute("SELECT id FROM roadmap_tasks").fetchall()
+    }
+    a_borrar = sorted(existentes - ids_activos)
+    for tid in a_borrar:
+        conn.execute("DELETE FROM roadmap_tasks WHERE id = ?", (tid,))
+    conn.commit()
+    return len(ids_activos), len(a_borrar)
+
+
 def reconstruir_fases_si_existe_json(
     root: Path,
     conn: sqlite3.Connection,
     rel_path: str = RUTA_ROADMAP_JSON,
 ) -> tuple[int, int] | None:
-    """Sincroniza `roadmap_phases` solo si existe `.norma/roadmap.json`."""
+    """Sincroniza `roadmap_phases` (y `roadmap_tasks` si existe `tareas`) desde JSON."""
     datos = cargar_roadmap_json(root, rel_path)
     if datos is None:
         return None
-    return sincronizar_fases_desde_json(conn, datos)
+    res_fases = sincronizar_fases_desde_json(conn, datos)
+    if isinstance(datos.get("tareas"), list):
+        sincronizar_tareas_desde_json(conn, datos)
+    return res_fases

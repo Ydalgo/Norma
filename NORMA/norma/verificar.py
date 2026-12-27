@@ -29,7 +29,7 @@ from .analyzers.changes import analyze
 from .analyzers.arquitectura import auditar_arquitectura
 from .core.comandos import ejecutar_comandos, limite_timeout
 from .core.config import leer_config
-from .core.herramientas_dev import detectar_herramientas_dev
+from .core.herramientas_dev import detectar_herramientas_dev, ejecutar_herramientas_dev
 from .core.output import build_result
 from .core.versionado import verificar_versionado
 from .core.walker import sesion_cache_archivos
@@ -186,15 +186,19 @@ def _verificar_en_sesion(root: Path) -> dict:
 
     arq_res = auditar_arquitectura(str(root))
     tecs = _tecnologias(root)
+    dev_exec, dev_inc, dev_fallos, dev_superados = ejecutar_herramientas_dev(
+        root, tecs, cfg.get("dev_tools"), timeout=limite
+    )
+    incidencias.extend(dev_inc)
     arq_inc = arq_res.get("incidencias") or []
     arq_resumen = arq_res.get("resumen") or {}
     incidencias.extend(arq_inc)
 
     resumen_base = analisis["resumen"]
     resumen = {
-        "verificados": resumen_base["verificados"] + len(ejecutados) + version_verificados + int(arq_resumen.get("verificados", 0)),
-        "superados": resumen_base["superados"] + superados_extra + version_superados + int(arq_resumen.get("superados", 0)),
-        "fallidos": resumen_base["fallidos"] + fallos_extra + len(version_inc) + int(arq_resumen.get("fallidos", 0)),
+        "verificados": resumen_base["verificados"] + len(ejecutados) + len(dev_exec) + version_verificados + int(arq_resumen.get("verificados", 0)),
+        "superados": resumen_base["superados"] + superados_extra + dev_superados + version_superados + int(arq_resumen.get("superados", 0)),
+        "fallidos": resumen_base["fallidos"] + fallos_extra + dev_fallos + len(version_inc) + int(arq_resumen.get("fallidos", 0)),
         "advertencias": resumen_base["advertencias"] + advertencias_extra + int(arq_resumen.get("advertencias", 0)),
     }
     estado = "error" if (analisis["estado"] == "error" and not ejecutados) else ("incidencias" if incidencias else "ok")
@@ -216,6 +220,7 @@ def _verificar_en_sesion(root: Path) -> dict:
             "comandos_configurados": isinstance(comandos_cfg, list),
             "comandos": ejecutados,
             "herramientas_dev": detectar_herramientas_dev(tecs),
+            "herramientas_dev_ejecutadas": dev_exec,
             "arquitectura": arq_res.get("evidencia"),
         },
     )

@@ -127,34 +127,32 @@ def _error_accion(referencia: str, detalle: str) -> dict:
     )
 
 
-def _con_detalle(resultado: dict, args: dict, defecto: str = "resumen") -> dict:
-    det = args.get("detalle", defecto)
-    if det not in DETALLES_VALIDOS:
-        det = defecto
-    return aplicar_detalle(resultado, det)
-
-
 def _cap_inspeccionar(args: dict) -> dict:
     accion = args.get("accion", "preflight")
     repo = args.get("repo", ".")
     if accion == "contexto":
-        res = generar_contexto(repo)
-    elif accion == "cambios":
-        res = analyze(repo)
-    elif accion == "estado":
-        res = estado(repo)
-    elif accion == "preflight":
-        res = generar_preflight(repo, tarea=str(args.get("tarea") or ""), archivos=args.get("archivos"))
-    elif accion == "comparar":
-        res = comparar(repo, args.get("base", "HEAD"), args.get("head", "HEAD"))
-    else:
-        return _error_accion("norma_inspeccionar", f"accion no soportada: {accion}")
-    return _con_detalle(res, args, "resumen")
+        return generar_contexto(repo)
+    if accion == "cambios":
+        return analyze(repo)
+    if accion == "estado":
+        return estado(repo)
+    if accion == "preflight":
+        return generar_preflight(repo, tarea=str(args.get("tarea") or ""), archivos=args.get("archivos"))
+    if accion == "comparar":
+        return comparar(repo, args.get("base", "HEAD"), args.get("head", "HEAD"))
+    if accion == "doctor":
+        from ..ecosistema import diagnosticar_entorno
+
+        return diagnosticar_entorno(repo)
+    if accion == "normativa":
+        from ..core.actualizador_normativo import listar_fuentes
+
+        return listar_fuentes()
+    return _error_accion("norma_inspeccionar", f"accion no soportada: {accion}")
 
 
 def _cap_ejecutar(args: dict) -> dict:
-    res = ejecutar_flujo(args.get("repo", "."), flujo=str(args.get("flujo", "cambios")))
-    return _con_detalle(res, args, "minimo")
+    return ejecutar_flujo(args.get("repo", "."), flujo=str(args.get("flujo", "cambios")))
 
 
 def _cap_auditar(args: dict) -> dict:
@@ -169,7 +167,7 @@ def _cap_auditar(args: dict) -> dict:
     fn = mapa.get(area)
     if fn is None:
         return _error_accion("norma_auditar", f"area no soportada: {area}")
-    return _con_detalle(fn(repo), args, "resumen")
+    return fn(repo)
 
 
 def _cap_documentar(args: dict) -> dict:
@@ -190,6 +188,10 @@ def _cap_documentar(args: dict) -> dict:
         )
     if accion == "roadmap_sync":
         return _tool_roadmap_sync(args)
+    if accion == "sello_verificar":
+        from ..core.sello import verificar_sello
+
+        return verificar_sello(repo)
     return _error_accion("norma_documentar", f"accion no soportada: {accion}")
 
 
@@ -217,6 +219,10 @@ def _cap_resultados(args: dict) -> dict:
         return consultar_run(repo, str(args.get("run_id") or ""), incidencia_id=inc)
     if accion == "tokens":
         return medir_tokens(repo, args.get("operacion", "contexto"))
+    if accion == "beneficios":
+        from ..core.metricas import generar_informe_beneficios
+
+        return generar_informe_beneficios(repo=repo)
     return _error_accion("norma_resultados", f"accion no soportada: {accion}")
 
 
@@ -276,6 +282,44 @@ def _error_jsonrpc(rid, code: int, message: str) -> dict:
     return {"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": message}}
 
 
+_SCHEMAS_POR_TOOL: dict[str, dict] = {t["name"]: t.get("inputSchema") or {} for t in TOOLS}
+_DETALLE_DEFECTO_TOOL: dict[str, str] = {
+    "norma_ejecutar": "minimo",
+    "norma_inspeccionar": "resumen",
+    "norma_auditar": "resumen",
+}
+
+
+def _validar_argumentos_mcp(name: str, args: dict) -> str | None:
+    """Valida tipos, required y enums declarados en `inputSchema` (AUD-009)."""
+    schema = _SCHEMAS_POR_TOOL.get(name)
+    if not schema:
+        return None
+    for req in schema.get("required") or ():
+        if req not in args or args[req] is None:
+            return f"missing required argument '{req}'"
+    props = schema.get("properties") or {}
+    for clave, valor in args.items():
+        spec = props.get(clave)
+        if not isinstance(spec, dict) or valor is None:
+            continue
+        tipo = spec.get("type")
+        if tipo == "string" and not isinstance(valor, str):
+            return f"argument '{clave}' must be string"
+        if tipo == "integer" and (not isinstance(valor, int) or isinstance(valor, bool)):
+            return f"argument '{clave}' must be integer"
+        if tipo == "boolean" and not isinstance(valor, bool):
+            return f"argument '{clave}' must be boolean"
+        if tipo == "array" and not isinstance(valor, list):
+            return f"argument '{clave}' must be array"
+        if tipo == "object" and not isinstance(valor, dict):
+            return f"argument '{clave}' must be object"
+        enum_vals = spec.get("enum")
+        if name.startswith("norma_") and isinstance(enum_vals, list) and valor not in enum_vals:
+            return f"argument '{clave}' must be one of {enum_vals}"
+    return None
+
+
 def _llamar_tool(rid, params) -> dict:
     if not isinstance(params, dict):
         return _error_jsonrpc(rid, -32602, "Invalid params: expected object")
@@ -287,13 +331,26 @@ def _llamar_tool(rid, params) -> dict:
         args = {}
     elif not isinstance(args, dict):
         return _error_jsonrpc(rid, -32602, "Invalid params: 'arguments' must be an object")
+    err_validacion = _validar_argumentos_mcp(name, args)
+    if err_validacion is not None:
+        return _error_jsonrpc(rid, -32602, f"Invalid params: {err_validacion}")
+
+    detalle_solicitado = args.get("detalle", _DETALLE_DEFECTO_TOOL.get(name, "completo"))
+    if detalle_solicitado not in DETALLES_VALIDOS:
+        detalle_solicitado = "completo"
+
     try:
-        resultado = compactar(_ejecutar_tool(name, args))
+        resultado_completo = _ejecutar_tool(name, args)
         repo_arg = args.get("repo") if isinstance(args.get("repo"), str) else None
+        resultado_compacto = compactar(
+            resultado_completo,
+            omitir_incidencias_en_resumen=(detalle_solicitado != "minimo"),
+        )
+        resultado = aplicar_detalle(resultado_compacto, detalle_solicitado)
         if repo_arg:
             registrar_run(
                 repo_arg,
-                resultado,
+                resultado_completo,
                 bytes_salida=len(json.dumps(resultado).encode("utf-8")),
                 exit_code=1
                 if resultado.get("estado") == "error"

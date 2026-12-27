@@ -7,6 +7,17 @@ y el proyecto usa versionado semantico.
 
 ## [Unreleased]
 
+<!-- NORMA:CHANGELOG:AUTO:START -->
+## [0.1.2] - 2026-12-27
+
+### Corregido
+- Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007)
+- Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010)
+- Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push
+
+<!-- NORMA:CHANGELOG:AUTO:END -->
+
+
 ### Añadido
 
 - Contrato `norma/v1`: campo `schema`, `ok` booleano y `evidencia` estructurada
