@@ -11,6 +11,12 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from .calidad_ast import (  # noqa: F401 - reexportado por compatibilidad
+    _parse_python_ast,
+    detectar_complejidad_alta,
+    detectar_funciones_fusionables,
+    detectar_sobrefragmentacion,
+)
 from .config import EXTENSIONES_CSS, EXTENSIONES_JS, EXTENSIONES_PYTHON
 
 _RE_FUNCION_JS = re.compile(
@@ -39,15 +45,6 @@ def leer_lineas(ruta: Path) -> list[str]:
         return list(_leer_lineas_cacheado(str(ruta.resolve()), st.st_mtime_ns, st.st_size))
     except OSError:
         return []
-
-
-@lru_cache(maxsize=256)
-def _parse_python_ast(rel: str, contenido: str) -> ast.Module | None:
-    """Parsea un módulo Python una única vez por `(ruta, contenido)`."""
-    try:
-        return ast.parse(contenido, filename=rel)
-    except (SyntaxError, ValueError):
-        return None
 
 
 def _funciones_python(rel: str, contenido: str) -> list[dict]:
@@ -327,10 +324,3 @@ def sugerir_extraccion(rel: str, lineas: int, funciones: list[dict]) -> str:
         nombres = ", ".join(f"{f['funcion']} ({f['lineas']}L)" for f in top)
         return f"Extraer responsabilidades [{nombres}] de {rel} hacia servicios/, comun/ o submodulos."
     return f"Dividir {rel} ({lineas} lineas) en modulos cohesivos por responsabilidad."
-
-
-from .calidad_ast import (  # noqa: E402, F401 - reexportado por compatibilidad
-    detectar_complejidad_alta,
-    detectar_funciones_fusionables,
-    detectar_sobrefragmentacion,
-)

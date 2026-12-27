@@ -7,9 +7,19 @@ from __future__ import annotations
 
 import ast
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from .config import EXTENSIONES_PYTHON
+
+
+@lru_cache(maxsize=256)
+def _parse_python_ast(rel: str, contenido: str) -> ast.Module | None:
+    """Parsea un módulo Python una única vez por `(ruta, contenido)`."""
+    try:
+        return ast.parse(contenido, filename=rel)
+    except (SyntaxError, ValueError):
+        return None
 
 _RE_BLOQUE_VACIO = re.compile(r"^\s*(#.*|//.*|/\*.*\*/|\*.*)?$")
 
@@ -159,8 +169,6 @@ def detectar_funciones_fusionables(
 ) -> list[dict]:
     """Detecta wrappers pasamanos y pares guardia+accion fusionables (`ARQ-012`)."""
     if parse_fn is None:
-        from .metricas import _parse_python_ast
-
         parse_fn = _parse_python_ast
     hallazgos: list[dict] = []
     for rel, lineas in sorted(archivos_lineas.items()):
@@ -228,8 +236,6 @@ def detectar_complejidad_alta(
 ) -> list[dict]:
     """Detecta funciones Python con complejidad ciclomática > `max_complejidad` (`ARQ-013`)."""
     if parse_fn is None:
-        from .metricas import _parse_python_ast
-
         parse_fn = _parse_python_ast
     hallazgos: list[dict] = []
     for rel, lineas in sorted(archivos_lineas.items()):

@@ -15,8 +15,9 @@
    - **Consolidar (`P2-2`):**
      - **`core/actualizador_normativo.py`** es la fuente activa de `norma normativa`.
      - **`updater/`** (1.853 L) no se expone de forma paralela: sus utilidades reutilizables (p. ej. `diff.py` y conectores) se integrarán progresivamente bajo `norma normativa`, retirando duplicaciones una vez cubiertas por pruebas.
-   - **Diferir con honestidad (no declarar implementados en runtime):**
-     - **`msda/`** (9 bases SQLite + DAG + *Transactional Outbox*) permanece como arquitectura objetivo en desarrollo hasta completar la migración desde las 2 BD actuales; no se presentará como motor activo en CLI/MCP.
+   - **En replanteamiento arquitectónico (`P2-3` — actualizado 2026-12-27):**
+     - La estrategia original de fragmentar la persistencia en **9 bases SQLite + `msda/`** (*Transactional Outbox* entre 9 ficheros) pasa de «diferida» a **«en replanteamiento arquitectónico»**: hoy 2–3 BD locales (`GlobalDatabase`, `ProjectDatabase`, `EphemeralDatabase`), fuentes JSON declarativas versionables (`.norma/roadmap.json`) y el motor DAG en proceso (`core/flujos.py`, [ADR-0007](ADR-0007-motor-flujos-y-detalle.md)) cubren las necesidades reales con mucho menor coste operativo. Antes de activar `msda/`, se evaluarán alternativas más simples (esquemas particionados en una única BD de proyecto o proyecciones derivadas desde JSON).
+     - Se **desestima `AUD-011`** (partición masiva de archivos >650 L solo por número de líneas): cualquier futura división debe responder a un cambio funcional o de acoplamiento real ([ADR-0005](ADR-0005-modularidad-idiomatica-por-lenguaje.md)).
 3. **Prioridad de calidad antes de conectar:**
    - Ningún paquete v2 se expone en CLI/MCP con errores `F821`/`E722`/`DTZ003` (cerrados en `P0-3` y `AUD-007`), sin cobertura de pruebas y sin respetar `DEV-LANG-PY`.
 4. **Frontera congelada para paquetes sin llamadores (`AUD-007`, actualizado 2026-12-27):**

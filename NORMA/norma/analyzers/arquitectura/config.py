@@ -134,6 +134,20 @@ def leer_baseline(root: Path, cfg: dict) -> tuple[bool, Path, dict]:
     return True, ruta, limpio
 
 
+def leer_duplicados_baseline(ruta: Path) -> set[str]:
+    """Lee el conjunto opcional de hashes `duplicados_hashes` congelados en la baseline."""
+    if not ruta.is_file():
+        return set()
+    try:
+        crudo = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    raw = crudo.get("duplicados_hashes") if isinstance(crudo, dict) else None
+    if not isinstance(raw, list):
+        return set()
+    return {str(h).strip() for h in raw if isinstance(h, str) and h.strip()}
+
+
 def es_archivo_test(rel: str) -> bool:
     """Indica si una ruta relativa corresponde a un archivo de pruebas."""
     norm = normalizar_rel(rel)

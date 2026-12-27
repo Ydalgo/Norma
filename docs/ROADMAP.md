@@ -61,17 +61,19 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 - [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
 - [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
-- [ ] Refactor oportunista de modulos >650L y SBOM multi-ecosistema (AUD-011 / P2) (MEDIA) [phase: F4.2]
+- [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 0.1.2] (COMPLETED)
+- [ ] Replanteamiento arquitectonico de P2-3 (alternativas mas simples a 9 BD/MSDA) (MEDIA) [phase: F4.2]
 
 ## Activos
 
-- [ ] Refactor oportunista de modulos >650L y SBOM multi-ecosistema (AUD-011 / P2) (MEDIA) [phase: F4.2]
+- [ ] Replanteamiento arquitectonico de P2-3 (alternativas mas simples a 9 BD/MSDA) (MEDIA) [phase: F4.2]
 
 ## Completados
 
 - [x] Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007) (ALTA) [phase: F4.1] [release: 0.1.2]
 - [x] Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010) (CRITICA) [phase: F4.2] [release: 0.1.2]
 - [x] Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push (ALTA) [phase: F4.2] [release: 0.1.2]
+- [x] SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2 (ALTA) [phase: F4.2] [release: 0.1.2]
 
 <!-- NORMA:AUTO:END -->
 
@@ -123,7 +125,7 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 - **`P2-1` · Puente explícito entre runtime v1 y paquetes v2 (cerrado como decisión en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** clasificados todos los paquetes v2 (conectar por fases `catalog`/`evaluation`/`reporting`/`persistence`/`storage`, mantener `retrieval` como librería opcional, consolidar `updater/` bajo `core/actualizador_normativo.py` y diferir `msda/` hasta completar migración de BD).
 - **`P2-2` · Unificar los dos actualizadores normativos (decidido en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** `core/actualizador_normativo.py` queda como fuente activa; pendiente integrar utilidades reutilizables de `updater/` (`diff.py`, conectores) con pruebas y retirar duplicaciones.
-- **`P2-3` · Convergencia de persistencia y MSDA ([ARQUITECTURA.md](ARQUITECTURA.md) / [ADR-0003](DECISIONES/ADR-0003-rediseño-arquitectónico.md)):** alinear las 2 BD actuales (`persistence/connection.py`) con las **9 bases SQLite independientes** (`NORMA/esquema/01_normativa.sql` … `09_automatizacion.sql`), conectar `norma.msda` (DAG, *Transactional Outbox*, integridad cross-BD, concurrencia optimista), `UUIDv7` (`BLOB` 16B), `norma_auditoria.sqlite` append-only con hash encadenado y registro cerrado `VERIFICADORES = {id: callable}`.
+- **`P2-3` · Persistencia multi-BD y MSDA (en replanteamiento arquitectónico — ver [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md)):** se replantea la necesidad de 9 bases SQLite separadas frente a alternativas más simples basadas en 2–3 BD + JSON declarativos versionables + `core/flujos.py` ([ADR-0007](DECISIONES/ADR-0007-motor-flujos-y-detalle.md)).
 - **`P2-4` · Paridad CLI (32) ↔ MCP (20) ↔ documentación (`UNIVERSALES/arquitectura.md`, en curso):**
   - *Hecho:* sincronizados recuentos y tablas en `AGENTS.md` (20 MCP, 481 pruebas) y [IDEAS/NORMA_API.md](IDEAS/NORMA_API.md) (añadido `auditar_arquitectura` y 20 herramientas MCP).
   - *Pendiente:* exponer en MCP las operaciones de lectura y gestión seguras pendientes (`doctor`, `version`, `versionar`, `beneficios`, `jobs`, `preferencias`, `puerto`, `sello`, `sbom`, `normativa`, `integrar`), manteniendo `renombrar` exclusivo de CLI por seguridad.
@@ -138,10 +140,10 @@ Definir la evolucion del estandar hacia un sistema de normas escalable, con carg
 
 ### 4.4 Seguridad avanzada, cadena de suministro y cumplimiento normativo (P2)
 
-- **SBOM multi-ecosistema y `SEC-SUP-004` avanzado:** ampliar analizadores SBOM más allá de Python y npm (Rust/Cargo, Go, Java/Maven-Gradle, C#/NuGet, PHP/Composer); cruzar vulnerabilidades offline (`core/sbom_vulns.py`) con licencias efectivas y sincronización opcional de bases de avisos.
-- **Matriz ENS medida a medida:** evolucionar [seguridad/matriz_ens.md](seguridad/matriz_ens.md) desde el mapeo por familias al desglose del Anexo II (incluidos refuerzos de categoría ALTA) por proyecto.
-- **Catálogo regulatorio España/UE:** poblar con fuentes oficiales verificables y reglas de aplicabilidad explícita (ENS RD 311/2022, Reglamento IA 2024/1689, RGPD/LOPDGDD, CRA, NIS2).
-- **Sello `sello/v1` Fase 2+:** procedencia de dependencias externas, reproducibilidad de builds, atestaciones JSON vinculando commits/pruebas/auditorías y puerta `trust verify`; ver [IDEAS/SELLO.md](IDEAS/SELLO.md).
+- **SBOM multi-ecosistema (cerrado):** analizadores stdlib implementados en `core/sbom_ecosistemas.py` para **Python, npm, Rust (`Cargo.toml`/`Cargo.lock`), Go (`go.mod`), Java (`pom.xml`), C# (`*.csproj`) y PHP (`composer.json`/`composer.lock`)**, junto con cruce offline `SEC-SUP-004` (`core/sbom_vulns.py`).
+- **Matriz ENS Anexo II medida a medida (cerrado):** [seguridad/matriz_ens.md](seguridad/matriz_ens.md) incluye desglose medida a medida RD 311/2022 + categoría ALTA y tabla verificable separando controles automatizados de medidas organizativas/manuales.
+- **Catálogo regulatorio España/UE:** seguimiento automatizado cada 24 h en `core/actualizador_normativo.py` + `core/normativa_http.py` (ENS, EU AI Act, RGPD, NIS2, CRA).
+- **Sello `sello/v1` Fase 2 (cerrado):** `core/sello.py` vincula atestación de `HEAD`, `ultimo_run_id` y SHA-256 de `sbom.spdx.json` con detección de deriva `SEL-SBOM-001`.
 
 ### 4.5 Optimizaciones de rendimiento, ahorro de tokens y DX (P2/P3)
 
@@ -163,7 +165,7 @@ Detalle completo de contratos, archivos, criterios de aceptación y orden de eje
 - **Fase A (Seguridad y recursos — cerrada):** `AUD-001` (`walker.py` separa `seguridad.excluir` y `.norma/config.json` deja de excluir `security.py` y `UNIVERSALES/**`), `AUD-002` (`normativa_http.py` valida esquema `https`/`http`, bloquea loopback/IP privadas y acota descargas a 10 MiB), `AUD-004` (`with Popen` + cierre de pipes en `comandos.py` y captura acotada de 2 MiB en `jobs.py`).
 - **Fase B (Concurrencia e integridad SQLite — cerrada):** `AUD-003` (`CacheSesionArchivos` con `RLock` + `ContextVar` propagado en `ThreadPoolExecutor` de `flujos.py`), `AUD-005` (`core/locks.py` con stale-lock y `TimeoutError`, aplicado a `jobs.py`/`runs.py` + cierre de `ProjectDatabase` en `finally`), `AUD-006` (`as_uri()` en escritura, sin `WAL` en `readonly=True` y retirada de `_thread_local` en `persistence/connection.py`).
 - **Fase C (Gobernanza y contratos CLI/MCP — cerrada):** `AUD-008` (`.norma/roadmap.json` y `roadmap_fuente.py` sincronizan fases y tareas), `AUD-009` (`ContextoSalida` inmutable en `cli.py`, validación `-32602` y orden `compactar → aplicar_detalle` en `mcp/server.py`), `AUD-010` (baseline extendida a funciones `ARQ-004`, 68 archivos congelados, y actualización de las 6 plantillas de `norma integrar`).
-- **Fase D (Consolidación v1/v2 — `AUD-007` cerrado, `AUD-011` oportunista):** eliminados los 28 `datetime.utcnow()` en `msda/`, regla Ruff `DTZ003` activada en `ruff.toml`, frontera experimental congelada en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md); `AUD-011` (descomposición de `repositories.py` y `security.py`) queda como refactor oportunista.
+- **Fase D (Consolidación v1/v2 — `AUD-007` cerrado, `AUD-011` desestimado):** eliminados los 28 `datetime.utcnow()` en `msda/`, regla Ruff `DTZ003` activada en `ruff.toml`, frontera experimental congelada en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md); `AUD-011` queda formalmente desestimado (solo se refactoriza ante cambio funcional, `ADR-0005`).
 
 ## 5. Documentos relacionados
 

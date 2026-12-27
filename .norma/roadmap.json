@@ -84,10 +84,20 @@
     {
       "id": "TSK-F42-03",
       "fase_id": "F4.2",
-      "titulo": "Refactor oportunista de modulos >650L y SBOM multi-ecosistema (AUD-011 / P2)",
+      "titulo": "SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 80,
+      "release_version": "0.1.2",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F42-04",
+      "fase_id": "F4.2",
+      "titulo": "Replanteamiento arquitectonico de P2-3 (alternativas mas simples a 9 BD/MSDA)",
       "estado": "PENDING",
       "criticidad": "MEDIA",
-      "prioridad": 40
+      "prioridad": 30
     }
   ]
 }

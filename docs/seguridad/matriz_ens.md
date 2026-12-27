@@ -104,7 +104,23 @@
 
 ---
 
-## 3. Plantilla de matriz por proyecto (uso operativo)
+## 3. Trazabilidad verificable a comandos de NORMA (automatizado vs. organizativo)
+
+> Solo se marcan como **Automatizado** las medidas que tienen un comprobador determinista real ejecutado por código en NORMA. El resto requiere evidencia documental/organizativa por proyecto.
+
+| Medidas ENS (Anexo II) | Modo de verificación | Comando / verificador real de NORMA | Evidencia producida |
+|---|---|---|---|
+| `op.pl.3`, `op.exp.1`, `op.exp.4` | **Automatizado** | `norma sbom generar` / `norma sbom comprobar` (`SEC-SUP-001..004`) | `sbom.spdx.json` (Python, npm, Cargo, Go, Maven, NuGet, Composer) + cruce offline `vulns_db` |
+| `op.acc.2`, `op.exp.6`, `mp.com.2`, `mp.si.2`, `mp.info.5` | **Automatizado** | `norma auditar seguridad` (`security.py`, `security_excepciones.py`) | Secretos redactados, cripto débil multilenguaje, HTTP plano, workflows CI con SHA, PQC, ciclo de vida de excepciones |
+| `op.acc.3`, `op.exp.3`, `op.exp.5`, `mp.sw.1`, `mp.sw.2` | **Automatizado** | `norma preflight`, `norma --detalle minimo ejecutar --flujo entrega`, `scripts/verificar_dco.py` | Contrato previo, auditorías paralelas, DCO en PR y `push`, reglas no excepcionables en código |
+| `op.exp.8`, `op.mon.2`, `mp.info.4` | **Automatizado** | `norma resultados [run_id]`, `norma beneficios`, `norma doctor` | `.norma/runs.jsonl` (UTC ISO-8601 con bloqueo cooperativo) + diagnósticos |
+| `mp.com.3`, `mp.info.3` | **Automatizado** | `norma sello generar` / `norma sello verificar` (`sello/v1`) | Manifiesto SHA-256 + firma `HMAC-SHA256` opcional + atestación `HEAD`/SBOM/`run_id` |
+| `op.mon.3` | **Automatizado (24 h)** | `norma normativa comprobar` (`actualizador_normativo.py`) | Seguimiento SHA-256 de fuentes oficiales (BOE/EUR-Lex) con validación HTTPS y tope de 10 MiB |
+| `org.1..4`, `op.pl.1`, `op.exp.7/9`, `op.cont.1..3`, `mp.if.*`, `mp.per.*`, `mp.info.1/6` | **Organizativo / Manual** | Revisión documental y auditoría externa del proyecto (`norma auditar documentacion` solo comprueba coherencia formal) | Actas, análisis de riesgos, pruebas reales de restauración, RAT/RGPD |
+
+---
+
+## 4. Plantilla de matriz por proyecto (uso operativo)
 
 Copiar y completar en cada proyecto sujeto a ENS (sin declarar `CONFORME` si no existe evidencia verificable):
 

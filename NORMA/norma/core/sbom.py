@@ -38,6 +38,7 @@ from .sbom_base import (
     _slug,
 )
 from .walker import listar_archivos
+from .sbom_ecosistemas import despachar_ecosistema_extra
 from .sbom_npm import _lock_npm, _parse_package_json
 from .sbom_py import (
     _locks_python_json,
@@ -143,6 +144,8 @@ def descubrir(raiz, excluir=(), sbom_rel: str | None = None) -> Descubrimiento:
                     "advertencia", rel,
                     "lockfile yarn/pnpm catalogado pero sin analizador en "
                     "esta version; dependencias declaradas no resueltas"))
+        elif eco in ("cargo", "go", "maven", "nuget", "composer"):
+            despachar_ecosistema_extra(desc, eco, tipo, raiz_path, ruta, rel)
     if not desc.raiz_paquete.get("nombre") and desc.manifiesto_impl:
         desc.raiz_paquete = {
             "nombre": raiz_path.name, "version": "", "licencia": "",

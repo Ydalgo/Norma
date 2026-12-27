@@ -33,18 +33,18 @@ CATALOGO = {
         "locks": ("package-lock.json", "yarn.lock", "pnpm-lock.yaml"),
         "implementado": True,
     },
-    "cargo": {"manifiestos": ("Cargo.toml",), "locks": ("Cargo.lock",), "implementado": False},
-    "go": {"manifiestos": ("go.mod",), "locks": ("go.sum",), "implementado": False},
-    "maven": {"manifiestos": ("pom.xml",), "locks": (), "implementado": False},
+    "cargo": {"manifiestos": ("Cargo.toml",), "locks": ("Cargo.lock",), "implementado": True},
+    "go": {"manifiestos": ("go.mod",), "locks": ("go.sum",), "implementado": True},
+    "maven": {"manifiestos": ("pom.xml",), "locks": (), "implementado": True},
     "nuget": {
         "manifiestos": ("*.csproj", "packages.config"),
         "locks": ("packages.lock.json",),
-        "implementado": False,
+        "implementado": True,
     },
     "composer": {
         "manifiestos": ("composer.json",),
         "locks": ("composer.lock",),
-        "implementado": False,
+        "implementado": True,
     },
     "rubygems": {"manifiestos": ("Gemfile",), "locks": ("Gemfile.lock",), "implementado": False},
 }

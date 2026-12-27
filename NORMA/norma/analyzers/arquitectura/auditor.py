@@ -16,6 +16,7 @@ from .config import (
     debe_omitir_archivo,
     es_archivo_test,
     leer_baseline,
+    leer_duplicados_baseline,
 )
 from .metricas import (
     detectar_bloques_duplicados,
@@ -208,12 +209,15 @@ def auditar_arquitectura(repo: str = ".") -> dict:
                 sev = "advertencia" if (modo == "legacy" and base_entry) else "error"
                 incidencias.append(_incidencia("ARQ-008", rel, hall["motivo"], severidad=sev))
 
+    duplicados_base = leer_duplicados_baseline(ruta_base) if existe_base else set()
     duplicados = detectar_bloques_duplicados(archivos_lineas, cfg["max_duplicacion_bloque"])
     for dup in duplicados:
         refs = ", ".join(f"{o['archivo']}:{o['inicio']}" for o in dup["ocurrencias"])
+        en_base_dup = modo == "legacy" and dup["hash"] in duplicados_base
         incidencias.append(_incidencia(
             "ARQ-006", dup["ocurrencias"][0]["archivo"],
             f"bloque duplicado de >= {dup['lineas']} lineas en {refs}; extraer a fuente unica",
+            severidad="advertencia" if en_base_dup else "error",
         ))
 
     ciclos = detectar_ciclos_imports(archivos_lineas) if cfg.get("prohibir_imports_circulares", True) else []
@@ -391,8 +395,17 @@ def generar_baseline(repo: str = ".") -> dict:
                 encogidos[rel] = {"lineas": n, "funciones": dict(actual_fns)}
         nuevos_archivos = encogidos
 
+    duplicados_actuales = [
+        d["hash"] for d in detectar_bloques_duplicados(archivos_lineas, cfg["max_duplicacion_bloque"])
+    ]
+    duplicados_base = leer_duplicados_baseline(ruta_base) if existe else set()
+    if existe and duplicados_base:
+        duplicados_final = sorted(set(duplicados_actuales) & duplicados_base)
+    else:
+        duplicados_final = sorted(set(duplicados_actuales))
+
     ruta_base.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"version": 1, "archivos": nuevos_archivos}
+    payload = {"version": 1, "archivos": nuevos_archivos, "duplicados_hashes": duplicados_final}
     ruta_base.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return build_result(
         tipo=TIPO,

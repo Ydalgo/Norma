@@ -228,10 +228,10 @@ class TestSbomGeneral(CasoSbom):
         self.assertNotIn("./sbom.spdx.json", nombres_ficheros)
 
     def test_ecosistema_no_soportado_se_declara(self):
-        _escribir(self.raiz / "Cargo.toml", '[package]\nname = "x"\n')
+        _escribir(self.raiz / "Gemfile", 'source "https://rubygems.org"\ngem "rack"\n')
         documento = generar(self.raiz)
-        self.assertIn("ecosistema cargo sin analizador", documento["comment"])
-        self.assertIn("Cargo.toml", documento["comment"])
+        self.assertIn("ecosistema rubygems sin analizador", documento["comment"])
+        self.assertIn("Gemfile", documento["comment"])
 
     def test_conformidad_spdx_minima(self):
         _escribir(self.raiz / "requirements.txt", "requests>=2.31\n")

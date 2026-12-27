@@ -39,7 +39,8 @@ from ..dependencias import (
 )
 from .git import run_git
 from .output import build_result
-from .sbom import evaluar_suministro
+from .runs import _leer_runs_jsonl
+from .sbom import evaluar_suministro, ruta_sbom_defecto
 from .walker import listar_archivos
 
 TIPO = "sello"
@@ -130,6 +131,22 @@ def _resolver_ruta_sello(root: Path, ruta_personalizada: Optional[str]) -> Path:
     return candidata if candidata.is_absolute() else (root / candidata)
 
 
+def _atestacion_ejecucion(root: Path) -> dict[str, Any]:
+    """Vincula el último run registrado y el SHA-256 del SBOM (`sello/v1` Fase 2)."""
+    runs = _leer_runs_jsonl(root)
+    ultimo = runs[-1] if runs else None
+    sbom_rel = ruta_sbom_defecto(root, None)
+    sbom_path = root / sbom_rel
+    sbom_sha = sha256_archivo(sbom_path) if es_archivo_seguro(sbom_path) else None
+    return {
+        "ultimo_run_id": ultimo.get("run_id") if isinstance(ultimo, dict) else None,
+        "ultimo_run_tipo": ultimo.get("tipo") if isinstance(ultimo, dict) else None,
+        "ultimo_run_estado": ultimo.get("estado") if isinstance(ultimo, dict) else None,
+        "sbom_ruta": sbom_rel if sbom_sha else None,
+        "sbom_sha256": sbom_sha,
+    }
+
+
 def generar_sello(
     repo: str = ".",
     *,
@@ -166,6 +183,7 @@ def generar_sello(
         "licencia": APP_LICENCIA,
         "procedencia": _procedencia_git(root),
         "sbom": _estado_sbom(root),
+        "atestacion": _atestacion_ejecucion(root),
         "total_artefactos": len(artefactos),
         "digest_raiz": digest_raiz,
         "artefactos": artefactos,
@@ -320,6 +338,23 @@ def verificar_sello(
             )
 
     firma_estado = _verificar_firma_sello(manifiesto, ruta_manifiesto, clave_firma, incidencias)
+    atest = manifiesto.get("atestacion") if isinstance(manifiesto.get("atestacion"), dict) else {}
+    sbom_esperado = atest.get("sbom_sha256")
+    sbom_rel = atest.get("sbom_ruta")
+    sbom_atestacion_ok: Optional[bool] = None
+    if isinstance(sbom_esperado, str) and isinstance(sbom_rel, str):
+        sbom_actual = sha256_archivo(root / sbom_rel) if es_archivo_seguro(root / sbom_rel) else None
+        sbom_atestacion_ok = sbom_actual == sbom_esperado
+        if not sbom_atestacion_ok:
+            incidencias.append(
+                {
+                    "identificador": "SEL-SBOM-001",
+                    "tipo": TIPO,
+                    "severidad": "error",
+                    "referencia": sbom_rel,
+                    "detalle": "hash SHA-256 del SBOM difiere del atestado en el sello",
+                }
+            )
     fallos = sum(1 for i in incidencias if i["severidad"] == "error")
     advertencias = sum(1 for i in incidencias if i["severidad"] == "advertencia")
     verificados = len(esperados)
@@ -342,6 +377,7 @@ def verificar_sello(
             "digest_esperado": digest_esperado,
             "digest_actual": digest_actual,
             "firma_estado": firma_estado,
+            "sbom_atestacion_ok": sbom_atestacion_ok,
             "modificados": modificados,
             "ausentes": ausentes,
             "nuevos": nuevos,

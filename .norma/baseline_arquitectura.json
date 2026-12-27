@@ -23,14 +23,11 @@
       }
     },
     "NORMA/norma/analyzers/arquitectura/auditor.py": {
-      "lineas": 393,
+      "lineas": 420,
       "funciones": {
-        "auditar_arquitectura": 129,
-        "generar_baseline": 83
+        "auditar_arquitectura": 145,
+        "generar_baseline": 92
       }
-    },
-    "NORMA/norma/analyzers/arquitectura/metricas.py": {
-      "lineas": 507
     },
     "NORMA/norma/analyzers/documentation.py": {
       "lineas": 429,
@@ -45,7 +42,7 @@
       }
     },
     "NORMA/norma/analyzers/security.py": {
-      "lineas": 676,
+      "lineas": 633,
       "funciones": {
         "_contents_write_acotado": 72,
         "_escanear_cripto_y_http_archivo": 62,
@@ -88,9 +85,9 @@
       }
     },
     "NORMA/norma/cli_handlers_gobernanza.py": {
-      "lineas": 382,
+      "lineas": 383,
       "funciones": {
-        "despachar_gobernanza": 329
+        "despachar_gobernanza": 330
       }
     },
     "NORMA/norma/cli_handlers_sistema.py": {
@@ -100,9 +97,9 @@
       }
     },
     "NORMA/norma/cli_parsers.py": {
-      "lineas": 523,
+      "lineas": 526,
       "funciones": {
-        "construir_parser": 491
+        "construir_parser": 494
       }
     },
     "NORMA/norma/comparar.py": {
@@ -156,9 +153,9 @@
       }
     },
     "NORMA/norma/core/preflight.py": {
-      "lineas": 230,
+      "lineas": 300,
       "funciones": {
-        "generar_preflight": 82
+        "generar_preflight": 99
       }
     },
     "NORMA/norma/core/roadmap_fuente.py": {
@@ -174,7 +171,7 @@
       }
     },
     "NORMA/norma/core/sbom.py": {
-      "lineas": 552,
+      "lineas": 555,
       "funciones": {
         "_fusionar": 70,
         "generar": 126,
@@ -188,10 +185,10 @@
       }
     },
     "NORMA/norma/core/sello.py": {
-      "lineas": 349,
+      "lineas": 385,
       "funciones": {
-        "generar_sello": 64,
-        "verificar_sello": 74
+        "generar_sello": 65,
+        "verificar_sello": 92
       }
     },
     "NORMA/norma/dependencias.py": {
@@ -247,7 +244,7 @@
       }
     },
     "NORMA/norma/mcp/server.py": {
-      "lineas": 426,
+      "lineas": 442,
       "funciones": {
         "_llamar_tool": 63
       }
@@ -342,7 +339,7 @@
       }
     },
     "NORMA/norma/runners/baterias.py": {
-      "lineas": 199,
+      "lineas": 205,
       "funciones": {
         "ejecutar_bateria": 98
       }
@@ -372,9 +369,9 @@
       }
     },
     "NORMA/norma/verificar.py": {
-      "lineas": 221,
+      "lineas": 226,
       "funciones": {
-        "_verificar_en_sesion": 71
+        "_verificar_en_sesion": 76
       }
     },
     "scripts/benchmark_ab.py": {
@@ -395,5 +392,27 @@
         "main": 114
       }
     }
-  }
+  },
+  "duplicados_hashes": [
+    "1501542cb855",
+    "1a0e781f19e9",
+    "1dcce163ed6d",
+    "39ed6c44493a",
+    "46bcf6570fb4",
+    "50d41e9efe81",
+    "6c9333461946",
+    "750b7caac69d",
+    "92930c8d303a",
+    "9e4eb6211b63",
+    "a957dda03e69",
+    "aade6afdd424",
+    "cbb91a6fc381",
+    "cc2532a059ad",
+    "d50320502178",
+    "ddb3a22527f4",
+    "dfd8e9025970",
+    "e2246c6d8a59",
+    "f5ccb2919cad",
+    "fb0bf9c49917"
+  ]
 }

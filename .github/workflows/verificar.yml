@@ -66,10 +66,8 @@ jobs:
       - name: Auditar codigo
         run: norma --modo vibecoding auditar codigo --repo .
 
-      # Baseline de archivo activa (.norma/baseline_arquitectura.json, 29 archivos).
-      # Informativo hasta reducir/baselinar los ARQ-004 de funcion restantes.
-      - name: Auditar arquitectura (trinquete informativo)
-        continue-on-error: true
+      # Trinquete real (archivos, funciones y duplicados congelados en .norma/baseline_arquitectura.json).
+      - name: Auditar arquitectura
         run: norma --modo vibecoding --detalle minimo auditar arquitectura --repo .
 
       - name: Comprobar sincronizacion roadmap/CHANGELOG

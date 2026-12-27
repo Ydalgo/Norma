@@ -69,8 +69,8 @@
 10. **`AUD-007` (Limpieza `datetime.utcnow()` y frontera v2):**
     - Sustituir las 28 llamadas a `datetime.utcnow()` por `datetime.now(timezone.utc)` (permitiendo activar regla Ruff `DTZ003`).
     - Documentar en [ADR-0006](DECISIONES/ADR-0006-convergencia-v1-v2.md) el estado explícito de los 5 paquetes sin llamadores (`msda`, `updater`, `retrieval`, `catalog`, `storage`) y la hoja de decisión (integrar utilidades útiles vs. archivar).
-11. **`AUD-011` (Refactor oportunista de módulos >650 L):**
-    - Descomponer `persistence/repositories.py` y `analyzers/security.py` únicamente cuando reciban cambios funcionales, conservando sus `__init__.py` como fachadas 100 % compatibles.
+11. **`AUD-011` — DESESTIMADO (2026-12-27):**
+    - Desestimado formalmente conforme a [ADR-0005](DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md): no se dividirán `persistence/repositories.py`, `persistence/connection.py` ni `domain/*` únicamente por conteo de líneas sin un cambio funcional que lo motive. Las únicas extracciones realizadas (`calidad_ast.py`, `security_excepciones.py`, `normativa_http.py`) respondieron a nuevas responsabilidades reales.
 
 ---
 
