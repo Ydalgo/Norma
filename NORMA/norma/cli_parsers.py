@@ -10,6 +10,7 @@ from .core.flujos import FLUJOS_VALIDOS
 from .core.output import DETALLES_VALIDOS
 from .core.preferencias import AMBITOS_VALIDOS, CLAVES_EDITABLES
 from .core.versionado import NIVELES_VALIDOS
+from .cli_gobernanza_json import registrar_parsers as _registrar_gobernanza_json
 from .licencias import PRESET_POR_DEFECTO
 
 MODOS = ("vibecoding", "governance")
@@ -514,5 +515,6 @@ def construir_parser() -> argparse.ArgumentParser:
     parser_resultados.add_argument("--incidencia", default=None, help="filtra por ID de incidencia")
     parser_resultados.add_argument("--verificar-cadena", action="store_true", help="verifica cadena SHA-256 local")
     _add_repo(parser_resultados)
+    _registrar_gobernanza_json(subparsers, _add_repo)
 
     return parser

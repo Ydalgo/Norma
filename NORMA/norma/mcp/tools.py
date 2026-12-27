@@ -305,3 +305,22 @@ TOOLS = [
         },
     },
 ]
+
+CAPACIDADES_COMPACTAS: tuple[str, ...] = (
+    "norma_inspeccionar",
+    "norma_ejecutar",
+    "norma_auditar",
+    "norma_documentar",
+    "norma_proyecto",
+    "norma_resultados",
+)
+
+
+def seleccionar_tools_mcp(perfil: str | None = None) -> list[dict]:
+    """Devuelve 6 capacidades en perfil 'compacto' o las 26 herramientas en 'completo'."""
+    import os
+
+    efectivo = (perfil or os.environ.get("NORMA_MCP_PERFIL") or "completo").strip().lower()
+    if efectivo == "compacto":
+        return [t for t in TOOLS if t.get("name") in CAPACIDADES_COMPACTAS]
+    return TOOLS

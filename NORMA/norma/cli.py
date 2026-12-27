@@ -21,7 +21,7 @@ from .cli_handlers import despachar_comando
 from .cli_parsers import MODOS, _add_repo, construir_parser  # noqa: F401 - reexportado por compatibilidad
 from .core.jobs import crear_job, ejecutar_worker_job, lanzar_worker_desacoplado
 from .core.metricas import registrar_metrica_raw
-from .core.output import aplicar_detalle, compactar, emit
+from .core.output import aplicar_detalle, compactar, emit, inyectar_run_id
 from .core.runs import registrar_run
 
 
@@ -61,9 +61,11 @@ def _salida(
     *,
     contexto: ContextoSalida | None = None,
 ) -> int:
-    """Emite el resultado, compacta en vibecoding y registra run y metrica raw."""
+    """Emite el resultado, compacta en vibecoding, inyecta run_id y registra metrica raw."""
     ctx = contexto or ContextoSalida()
     resultado_completo = resultado
+    exit_code = _codigo_salida(resultado_completo)
+    run_id = registrar_run(repo, resultado_completo, exit_code=exit_code) if repo else None
     if modo == "vibecoding":
         resultado = compactar(
             resultado,
@@ -71,7 +73,7 @@ def _salida(
             omitir_incidencias_en_resumen=(ctx.detalle != "minimo"),
             compactar_evidencia=True,
         )
-    resultado_emitido = aplicar_detalle(resultado, ctx.detalle)
+    resultado_emitido = inyectar_run_id(aplicar_detalle(resultado, ctx.detalle), run_id)
     if pretty:
         texto = emit(resultado_emitido, pretty=True)
     elif compact or modo == "vibecoding":
@@ -83,13 +85,6 @@ def _salida(
     duracion_ms = None
     if ctx.inicio_ns is not None:
         duracion_ms = max(0, int((time.perf_counter_ns() - ctx.inicio_ns) / 1_000_000))
-    if repo:
-        registrar_run(
-            repo,
-            resultado_completo,
-            bytes_salida=bytes_salida,
-            exit_code=exit_code,
-        )
     if resultado_emitido.get("tipo") != "beneficios":
         registrar_metrica_raw(
             resultado_emitido,

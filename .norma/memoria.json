@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "herramientas_ia": [
+    {
+      "app": "Antigravity",
+      "proveedor": "Google",
+      "modelo": ""
+    }
+  ],
+  "hitos": [
+    {
+      "fecha": "2026-12-27",
+      "resumen": "Cierre de F5.1, F5.2 y F5.3 en local",
+      "entrada_id": "3f2fc7493057"
+    },
+    {
+      "fecha": "2026-12-27",
+      "resumen": "Cierre de F5.4 en local",
+      "entrada_id": "40b832889f64"
+    },
+    {
+      "fecha": "2026-12-27",
+      "resumen": "Cierre de F5.5 en local",
+      "entrada_id": "989a6d4329ea"
+    }
+  ],
+  "total_entradas": 3
+}

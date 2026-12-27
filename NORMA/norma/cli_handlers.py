@@ -36,6 +36,7 @@ from .runners.entrega import preparar_entrega
 from .tokens import medir_tokens
 from .verificar import verificar
 
+from .cli_gobernanza_json import despachar_gobernanza_json
 from .cli_handlers_gobernanza import despachar_gobernanza
 from .cli_handlers_sistema import despachar_sistema
 
@@ -208,7 +209,7 @@ def despachar_proyecto(args, repo: str, compact: bool, pretty: bool, _salida):
     return None
 
 
-_DESPACHADORES = (despachar_sistema, despachar_proyecto, despachar_gobernanza)
+_DESPACHADORES = (despachar_sistema, despachar_proyecto, despachar_gobernanza, despachar_gobernanza_json)
 
 
 def despachar_comando(args, repo: str, compact: bool, pretty: bool, _salida):

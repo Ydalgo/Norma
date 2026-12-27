@@ -2,104 +2,234 @@
   "version": 1,
   "fases": [
     {
-      "id": "F0",
-      "nombre": "Fase 0 - Fundacion",
-      "orden": 0,
-      "descripcion": "Fundacion del proyecto: AGENTS.md, INDICE.md, niveles UNIVERSALES/TECNOLOGIAS/PROCEDIMIENTOS/VERIFICACION"
-    },
-    {
-      "id": "F1",
-      "nombre": "Fase 1 - Contenido semilla",
+      "id": "F5.1",
+      "nombre": "Fase 5.1 - Salidas precisas y concisas (ADR-0007)",
       "orden": 1,
-      "descripcion": "Contenido semilla: normas universales, tecnologias, procedimientos, criterios de verificacion"
+      "descripcion": "Prioridad absoluta a errores sobre advertencias, --detalle minimo preciso sin ruido, run_id garantizado bajo demanda y modo MCP compacto de 6 capacidades"
     },
     {
-      "id": "F2",
-      "nombre": "Fase 2 - Funciones de normas",
+      "id": "F5.2",
+      "nombre": "Fase 5.2 - NORMA cumple NORMA al 100% (Dogfooding estricto)",
       "orden": 2,
-      "descripcion": "Funciones de normas: esquema v1, acciones CLI, herramientas MCP, API formal, personalizacion, adoptar"
+      "descripcion": "Cierre de SEL-002 (.norma/sello.json), cero advertencias en auditar seguridad y drenaje progresivo de advertencias congeladas en baseline"
     },
     {
-      "id": "F2.1",
-      "nombre": "Fase 2.1 - Coherencia y pruebas",
+      "id": "F5.3",
+      "nombre": "Fase 5.3 - Gobernanza JSON-first, Markdown autogenerado y memoria de vibecoding",
       "orden": 3,
-      "descripcion": "Coherencia y pruebas: seccion Reglas, recuentos sincronizados, tokens en MCP, suite de tests en CI"
+      "descripcion": "Fuente declarativa JSON unificada en .norma/ (ideas, roadmap, ADRs, excepciones, creditos, componentes y memoria/bitacora de vibecoding sanitizada) con generacion automatica de .md bajo demanda o al publicar, aplicable a todos los proyectos NORMA"
     },
     {
-      "id": "F3",
-      "nombre": "Fase 3 - Adopcion",
+      "id": "F5.4",
+      "nombre": "Fase 5.4 - Personalizacion unificada, validada y documentada",
       "orden": 4,
-      "descripcion": "Adopcion: repositorio publico, DCO, PQC, licencia/estructura, adoptar, primer proyecto real (GTM)"
+      "descripcion": "Esquema unico validado para .norma/config.json y preferencias.json, guia completa docs/PERSONALIZACION.md, perfiles de exigencia y reglas locales de proyecto"
     },
     {
-      "id": "F4",
-      "nombre": "Fase 4 - Consolidacion",
+      "id": "F5.5",
+      "nombre": "Fase 5.5 - Aceleradores opcionales Python/pip y verificadores faltantes",
       "orden": 5,
-      "descripcion": "Consolidacion: baterias genericas, verificar real, SBOM/SEC-SUP, controles v2, fragmentacion, auditoria seguridad, NORMA-SEC-001, ADR-0005/0006"
+      "descripcion": "Extras opcionales pip (tree-sitter, ruff, uv, pytest-xdist, orjson, pathspec, pip-audit), SQLite FTS5 y verificadores deterministas de Docker/SQL/Shell/TLS/CORS/PII e impacto documental manteniendo nucleo stdlib offline"
     },
     {
-      "id": "F4.1",
-      "nombre": "Fase 4.1 - Automatizacion roadmap/CHANGELOG",
+      "id": "F5.6",
+      "nombre": "Fase 5.6 - Saneamiento final del repositorio y memoria consolidada",
       "orden": 6,
-      "descripcion": "Automatizacion determinista roadmap/CHANGELOG, preflight, motor de flujos DAG (ADR-0007), detalle adaptativo y pipeline unico"
-    },
-    {
-      "id": "F4.2",
-      "nombre": "Fase 4.2 - Remediacion auditoria tecnica (AUD-001..011)",
-      "orden": 7,
-      "descripcion": "Cierre de hallazgos de seguridad, concurrencia, fugas de recursos, SQLite, contratos CLI/MCP, baseline CI y consolidacion v1/v2"
+      "descripcion": "Limpieza integral dejando solo lo versionado y vigente (retiro/archivo de esquemas 01..09.sql, paquetes v2 sin uso, experimentos y plantillas duplicadas) registrando toda la historia y decisiones en la memoria JSON del proyecto"
     }
   ],
   "tareas": [
     {
-      "id": "TSK-F41-01",
-      "fase_id": "F4.1",
-      "titulo": "Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007)",
-      "estado": "COMPLETED",
-      "criticidad": "ALTA",
-      "prioridad": 90,
-      "release_version": "1.0.0",
-      "completada_en": "2026-12-27"
-    },
-    {
-      "id": "TSK-F42-01",
-      "fase_id": "F4.2",
-      "titulo": "Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010)",
+      "id": "TSK-F51-01",
+      "fase_id": "F5.1",
+      "titulo": "Redisenar output.py (preciso y conciso): ordenar errores primero, 0 advertencias en --detalle minimo cuando ok=true, solo errores cuando ok=false con errores_omitidos y preservar campos clave en preflight/contexto/cambios/estado/doctor/resultados",
       "estado": "COMPLETED",
       "criticidad": "CRITICA",
       "prioridad": 100,
-      "release_version": "1.0.0",
+      "release_version": "1.1.0",
       "completada_en": "2026-12-27"
     },
     {
-      "id": "TSK-F42-02",
-      "fase_id": "F4.2",
-      "titulo": "Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push",
+      "id": "TSK-F51-02",
+      "fase_id": "F5.1",
+      "titulo": "Inyectar run_id antes de aplicar_detalle en toda salida de verificacion, auditoria y flujo para consulta bajo demanda real via norma resultados",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 95,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F51-03",
+      "fase_id": "F5.1",
+      "titulo": "Modo MCP compacto (6 capacidades consolidadas en tools/list por perfil/configuracion) para reducir tokens de esquema por turno",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 88,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F52-01",
+      "fase_id": "F5.2",
+      "titulo": "Generar y mantener .norma/sello.json en el propio repo para cerrar SEL-002 (norma sello verificar ok=true)",
+      "estado": "COMPLETED",
+      "criticidad": "CRITICA",
+      "prioridad": 98,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F52-02",
+      "fase_id": "F5.2",
+      "titulo": "Aislar fixtures de prueba en test_auditoria_fixes_3.py para lograr auditar seguridad con 0 fallidos y 0 advertencias",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 90,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F52-03",
+      "fase_id": "F5.2",
+      "titulo": "Reducir progresivamente y por riesgo las advertencias legacy congeladas en .norma/baseline_arquitectura.json",
+      "estado": "PENDING",
+      "criticidad": "MEDIA",
+      "prioridad": 74
+    },
+    {
+      "id": "TSK-F53-01",
+      "fase_id": "F5.3",
+      "titulo": "Motor JSON-first -> Markdown autogenerado (norma documentar render bajo demanda y al publicar): fuente declarativa en .norma/ sin requerir SQLite que renderiza en cascada docs/IDEAS/, docs/ROADMAP.md, CHANGELOG.md, docs/DECISIONES/README.md, docs/seguridad/excepciones.md, fichas tecnicas con plantillas reales, metricas en README/INDICE y DOCUMENTO_TECNICO_LOCAL.md",
+      "estado": "COMPLETED",
+      "criticidad": "CRITICA",
+      "prioridad": 96,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F53-02",
+      "fase_id": "F5.3",
+      "titulo": "Ciclo de vida declarativo de ideas, ADRs y excepciones (norma idea crear|listar|promover|descartar, norma adr crear|listar|sustituir, norma excepcion registrar|listar) con propagacion automatica en cascada hacia roadmap, changelog y memoria",
+      "estado": "COMPLETED",
+      "criticidad": "CRITICA",
+      "prioridad": 94,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F53-03",
+      "fase_id": "F5.3",
+      "titulo": "Bitacora estructurada de vibecoding y memoria del proyecto (.norma/memoria.json + .norma/bitacora_vibecoding.jsonl + norma memoria registrar|consultar|exportar): app usada (Antigravity, OpenCode, Codex, etc.), proveedor/modelo, prompts/intenciones, operaciones y decisiones con sanitizacion obligatoria de secretos/PII y norma transversal en UNIVERSALES/trazabilidad.md e ia.md",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 92,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F53-04",
+      "fase_id": "F5.3",
+      "titulo": "Completar scripts/publicar_norma.py (y flujo publicacion) con pre-gate bloqueante (flujo entrega + ruff + pytest), documentar render, versionar, sbom_generar, sello generar, integridad BD/migraciones + cadena SHA-256, gtm_ship, reinstalar_paquete, norma integrar y doc_tecnico",
+      "estado": "COMPLETED",
+      "criticidad": "CRITICA",
+      "prioridad": 95,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F54-01",
+      "fase_id": "F5.4",
+      "titulo": "Esquema declarativo unificado y comando norma config validar|fijar cubriendo .norma/config.json y preferencias.json (bloqueando rebaja de controles inmutables)",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 90,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F54-02",
+      "fase_id": "F5.4",
+      "titulo": "Generar y documentar guia completa docs/PERSONALIZACION.md (claves, defaults, ejemplos y frontera de reglas no excepcionables) enlazada desde README/INDICE",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 88,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F54-03",
+      "fase_id": "F5.4",
+      "titulo": "Perfiles de exigencia (estricto, estandar, legacy) y reglas personalizadas por proyecto (.norma/reglas/) evaluables en preflight y verificar",
+      "estado": "COMPLETED",
+      "criticidad": "MEDIA",
+      "prioridad": 76,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F54-04",
+      "fase_id": "F5.4",
+      "titulo": "Actualizar norma adoptar para proyectos ya empezados: crear .norma/roadmap.json, baseline_arquitectura.json, sello.json, sbom.spdx.json, DOCUMENTO_TECNICO_LOCAL.md, memoria JSON, workflow CI, cabeceras SPDX multilenguaje y desacoplar ensure_phases_in_db() de las fases propias de NORMA",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 87
+    },
+    {
+      "id": "TSK-F55-01",
+      "fase_id": "F5.5",
+      "titulo": "Declarar extras opcionales pip en NORMA/pyproject.toml ([fast], [ast], [dev], [security]) manteniendo nucleo 100% stdlib y offline con fallback determinista",
       "estado": "COMPLETED",
       "criticidad": "ALTA",
       "prioridad": 85,
-      "release_version": "1.0.0",
+      "release_version": "1.1.0",
       "completada_en": "2026-12-27"
     },
     {
-      "id": "TSK-F42-03",
-      "fase_id": "F4.2",
-      "titulo": "SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2",
+      "id": "TSK-F55-02",
+      "fase_id": "F5.5",
+      "titulo": "Motor AST multilenguaje opcional con tree-sitter (JS/TS, Go, Rust, Java, C#, PHP) para security.py y arquitectura/ con fallback stdlib",
+      "estado": "COMPLETED",
+      "criticidad": "ALTA",
+      "prioridad": 82,
+      "release_version": "1.1.0",
+      "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F55-03",
+      "fase_id": "F5.5",
+      "titulo": "Verificadores deterministas hoy solo documentados: Docker (USER root/:latest), SQL (inyeccion basica), Shell (set -euo pipefail), TLS/CORS (HTTP sin TLS, comodin *), PII evidente en logs/fixtures, impacto documental y coherencia CREDITS/REUSE/NOTICE",
       "estado": "COMPLETED",
       "criticidad": "ALTA",
       "prioridad": 80,
-      "release_version": "1.0.0",
+      "release_version": "1.1.0",
       "completada_en": "2026-12-27"
     },
     {
-      "id": "TSK-F42-04",
-      "fase_id": "F4.2",
-      "titulo": "ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano",
+      "id": "TSK-F55-04",
+      "fase_id": "F5.5",
+      "titulo": "Aceleracion y supply-chain: pytest-xdist (<25s), uv opcional en publicacion/CI, orjson/pathspec opcionales, cache incremental (mtime_ns,size), SQLite FTS5 (stdlib), pip-audit (CVEs reales en SBOM) y ruff en auditar codigo",
       "estado": "COMPLETED",
-      "criticidad": "ALTA",
-      "prioridad": 85,
-      "release_version": "1.0.0",
+      "criticidad": "MEDIA",
+      "prioridad": 78,
+      "release_version": "1.1.0",
       "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F56-01",
+      "fase_id": "F5.6",
+      "titulo": "Limpieza integral del repositorio dejando solo lo versionado y vigente (retiro/archivo de NORMA/esquema/01..09.sql, paquetes v2 sin llamadores segun ADR-0006, experimentos historicos y plantillas duplicadas) con constancia completa en la memoria JSON",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 72
+    },
+    {
+      "id": "TSK-F56-02",
+      "fase_id": "F5.6",
+      "titulo": "Auditoria final de cierre 1.x sobre el repositorio saneado (0 fallidos y 0 advertencias evitables en todos los gates + exportacion completa de memoria e historia del proyecto desde JSON)",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 70
     }
   ]
 }

@@ -24,7 +24,7 @@ from ..comparar import comparar
 from ..contexto import generar_contexto
 from ..core.doc_tecnico import escribir_doc_tecnico_local
 from ..core.flujos import ejecutar_flujo
-from ..core.output import DETALLES_VALIDOS, aplicar_detalle, build_result, compactar
+from ..core.output import DETALLES_VALIDOS, aplicar_detalle, build_result, compactar, inyectar_run_id
 from ..core.politicas import validar_autorizacion_actor
 from ..core.preflight import generar_preflight
 from ..core.runs import consultar_run, listar_runs, registrar_run, verificar_cadena_runs
@@ -40,7 +40,7 @@ from ..verificar import verificar
 from ..reporting.roadmap_sync import sync_all, check_sync
 
 from ..dependencias import APP_SLUG, APP_VERSION
-from .tools import TOOLS
+from .tools import TOOLS, seleccionar_tools_mcp
 
 SERVER_INFO = {"name": APP_SLUG, "version": APP_VERSION}
 PROTOCOL_VERSION = "2024-11-05"
@@ -333,21 +333,13 @@ def _llamar_tool(rid, params) -> dict:
     try:
         resultado_completo = _ejecutar_tool(name, args)
         repo_arg = args.get("repo") if isinstance(args.get("repo"), str) else None
-        resultado_compacto = compactar(
-            resultado_completo,
-            omitir_incidencias_en_resumen=(detalle_solicitado != "minimo"),
+        es_fallo = (
+            resultado_completo.get("estado") == "error"
+            or resultado_completo.get("resumen", {}).get("fallidos", 0) > 0
         )
-        resultado = aplicar_detalle(resultado_compacto, detalle_solicitado)
-        if repo_arg:
-            registrar_run(
-                repo_arg,
-                resultado_completo,
-                bytes_salida=len(json.dumps(resultado).encode("utf-8")),
-                exit_code=1
-                if resultado.get("estado") == "error"
-                or resultado.get("resumen", {}).get("fallidos", 0) > 0
-                else 0,
-            )
+        run_id = registrar_run(repo_arg, resultado_completo, exit_code=1 if es_fallo else 0) if repo_arg else None
+        resultado_compacto = compactar(resultado_completo, omitir_incidencias_en_resumen=(detalle_solicitado != "minimo"))
+        resultado = inyectar_run_id(aplicar_detalle(resultado_compacto, detalle_solicitado), run_id)
     except Exception as exc:  # noqa: BLE001 - el servidor no debe caerse
         sys.stderr.write(f"[norma-mcp] error interno en tool '{name}': {exc}\n")
         resultado = build_result(
@@ -393,7 +385,7 @@ def _handle(request: dict) -> dict:
     if method == "notifications/initialized":
         return None
     if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}}
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": seleccionar_tools_mcp()}}
     if method == "tools/call":
         return _llamar_tool(rid, request.get("params"))
     if method == "ping":

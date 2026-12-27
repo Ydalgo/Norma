@@ -1,0 +1,1892 @@
+{
+  "schema": "sello/v1",
+  "generado_en": "2026-12-27T19:15:23.840313+00:00",
+  "herramienta": {
+    "nombre": "norma",
+    "version": "1.1.0"
+  },
+  "licencia": "EUPL-1.2 OR AGPL-3.0-only",
+  "procedencia": {
+    "es_git": true,
+    "commit": "440f222a8fd6b0536d0475d9ac3e33c7c1e2072d",
+    "rama": "main",
+    "arbol_limpio": false
+  },
+  "sbom": {
+    "aplica": true,
+    "ok": false,
+    "fallo": false,
+    "incidencias": 1
+  },
+  "atestacion": {
+    "ultimo_run_id": "e2dca4fc143044f5ace7e79bd4c542a3",
+    "ultimo_run_tipo": "roadmap_sync",
+    "ultimo_run_estado": "ok",
+    "sbom_ruta": "sbom.spdx.json",
+    "sbom_sha256": "661876f7656590d59bdc4f6d2414a89871a9a46a198e32dfe293855a74585852"
+  },
+  "total_artefactos": 372,
+  "digest_raiz": "5151c8d7f55321665a943515e56c619731c86b5570b725300e51ba9af61b2e02",
+  "artefactos": [
+    {
+      "ruta": ".editorconfig",
+      "sha256": "3701f25059286992e8857ba794a656e524357ecb5800e8932f1dcbf632427ff4",
+      "bytes": 189
+    },
+    {
+      "ruta": ".gitattributes",
+      "sha256": "a9970db946d9c182f272d4cd6bd1ca0fb66f45364b9fe76ecc7f41088033cb9c",
+      "bytes": 200
+    },
+    {
+      "ruta": ".github/FUNDING.yml",
+      "sha256": "0f819646813d42440c577c402921e91566b0ae40a581f022ce126c189525f070",
+      "bytes": 85
+    },
+    {
+      "ruta": ".github/PULL_REQUEST_TEMPLATE.md",
+      "sha256": "618dd1adbb555361cb641071020d32206f20a65b21dc4cfd5d2c03487a1c45d3",
+      "bytes": 552
+    },
+    {
+      "ruta": ".github/workflows/verificar.yml",
+      "sha256": "fe85eac7d8b78b7907385762ca00d270210de88650ee362ab0fda38b527b9cb9",
+      "bytes": 2660
+    },
+    {
+      "ruta": ".gitignore",
+      "sha256": "555e5d5858e51dd7ddedde270f8111b77ce205c7ee5d7d1d92fa5a1643776591",
+      "bytes": 543
+    },
+    {
+      "ruta": ".norma/baseline_arquitectura.json",
+      "sha256": "9b8ae5f81d75cd2a5f8eb32d09c499c6d68fdf1ca9519d4788949c9f7f4dbadc",
+      "bytes": 9792
+    },
+    {
+      "ruta": ".norma/bitacora_vibecoding.jsonl",
+      "sha256": "6ae6684acef6f7b0f9a11dfbd773352340898a412ee37743f011065aec3da668",
+      "bytes": 1568
+    },
+    {
+      "ruta": ".norma/config.json",
+      "sha256": "547a056e60419de8919d41d951a83eab9732e3df35e741f3ff4510cc6e3d2148",
+      "bytes": 130
+    },
+    {
+      "ruta": ".norma/memoria.json",
+      "sha256": "2b0ff78ebdb345d9c10eeb0616b3b8af8082e909c0bdecdb509f73aeab13783b",
+      "bytes": 579
+    },
+    {
+      "ruta": ".norma/roadmap.json",
+      "sha256": "4c8c98c8d1bad82d827782f9cce50089c5a220a131a44a5b67405900e6b9f3ed",
+      "bytes": 10828
+    },
+    {
+      "ruta": "AGENTS.md",
+      "sha256": "bbc3e2bd4d8c219dd1ade8761304b72f2f53beb0a5de7effe41c4877dce714d8",
+      "bytes": 13787
+    },
+    {
+      "ruta": "AREAS.md",
+      "sha256": "7fb3b6dafbf52f5c84829e41f2bafa5e99ac84fce8b5c6770f38c4c7ef501228",
+      "bytes": 2445
+    },
+    {
+      "ruta": "ATTRIBUTION.md",
+      "sha256": "8e120390e6c6c4f1fb9516a3b5a6ad0bbec3a45b634d22fe9ba7bdf294a6d29a",
+      "bytes": 2966
+    },
+    {
+      "ruta": "CHANGELOG.md",
+      "sha256": "e539b839647e149e87b39d1bba93a0e4e0adb417e9d5f7031f62d95097676b52",
+      "bytes": 32791
+    },
+    {
+      "ruta": "CHECKLIST.md",
+      "sha256": "dabedb6a61458d83ec6678f260d6a65d81f982333eb40c09462e15c3eec12f96",
+      "bytes": 1138
+    },
+    {
+      "ruta": "CONTRIBUTING.md",
+      "sha256": "3a53353bd418a5381f00888e3e50105dc4239f09800923e3053b35a4d65cd3a8",
+      "bytes": 3293
+    },
+    {
+      "ruta": "CREDITS.md",
+      "sha256": "8d0cf2d5b5bae15e5c7049216a9a549d946caa79f90f2f23717a07d0fcf8b3ad",
+      "bytes": 5808
+    },
+    {
+      "ruta": "DCO",
+      "sha256": "f7ac75b443f4ca16b503241344b41aeff9503b0c30bedc2b119551d83cb0fa90",
+      "bytes": 1366
+    },
+    {
+      "ruta": "DEPENDENCIAS.md",
+      "sha256": "88d1f2f9a72365a95b96a17d4d7da3c6d1df05ab80edc0e775c9e3df7f428c82",
+      "bytes": 3142
+    },
+    {
+      "ruta": "GLOSARIO.md",
+      "sha256": "2563d0cee41c68d8ae2e0e1715a8d50712c1223eaf1457517b40d26c325bf9dd",
+      "bytes": 8923
+    },
+    {
+      "ruta": "INDICE.md",
+      "sha256": "62d11de655e783a9c5e5a10d2e3870c4317e829f6eac8a7be8a33bb546b0959f",
+      "bytes": 5145
+    },
+    {
+      "ruta": "LICENSE",
+      "sha256": "ab9a5c942cdb7bbdae9972b7b35707b9b8fde1810f8880d0e2ced6b891439fa0",
+      "bytes": 52
+    },
+    {
+      "ruta": "LICENSES/AGPL-3.0-only.txt",
+      "sha256": "6f1e622c82a380075843bb084a7ec3b1f1d12a4a02526d75e78b0924a860aa75",
+      "bytes": 35184
+    },
+    {
+      "ruta": "LICENSES/EUPL-1.2.txt",
+      "sha256": "b697f5edaa9b6a67324895ebf86017bd4a674815856822c62474615a0209bf1a",
+      "bytes": 17208
+    },
+    {
+      "ruta": "LICENSING.md",
+      "sha256": "d436b98983fc8124556293ac7c15589d831a91cded191f769c9d62a0ee83cbfb",
+      "bytes": 3881
+    },
+    {
+      "ruta": "NORMA/README.md",
+      "sha256": "d2ed5ed17cd6c7db81c9aa3bf93283725dea67ae7fd3c10cd40d8e866cbefe33",
+      "bytes": 7865
+    },
+    {
+      "ruta": "NORMA/esquema/01_normativa.sql",
+      "sha256": "4a838568031625458b31d1dc333a876225d21ff85541656cc37c3bb2bd19e2d0",
+      "bytes": 20704
+    },
+    {
+      "ruta": "NORMA/esquema/02_proyectos.sql",
+      "sha256": "1e50b481719fc39f159810522679f937b62df080cea71c4a5e4a72e4b476973b",
+      "bytes": 14540
+    },
+    {
+      "ruta": "NORMA/esquema/03_verificacion.sql",
+      "sha256": "c18b9f6f89dfa318610207a61b841c1eea4957322aeb06df6f394c013bae9fa0",
+      "bytes": 14533
+    },
+    {
+      "ruta": "NORMA/esquema/04_evidencias.sql",
+      "sha256": "699997ab400f902eb3f6daa22e381d60080d65f001d63c74628ee97f9a56cf45",
+      "bytes": 15247
+    },
+    {
+      "ruta": "NORMA/esquema/05_conocimiento.sql",
+      "sha256": "a5fbc33efbd8cc559d22b93d4eade9421ad9a32c4ffee9186aa7c1f2ef8e7bcf",
+      "bytes": 12727
+    },
+    {
+      "ruta": "NORMA/esquema/06_generacion.sql",
+      "sha256": "212f879b300c9925efb9731bbf000dacf9d9a90378b1a287c42804d1745a940a",
+      "bytes": 22175
+    },
+    {
+      "ruta": "NORMA/esquema/07_auditoria.sql",
+      "sha256": "590e4765e09405ec3ea70b22ffdee0f2e8cb1bcae17f86d51f5828e368d5136f",
+      "bytes": 15093
+    },
+    {
+      "ruta": "NORMA/esquema/08_seguridad.sql",
+      "sha256": "270ef58dd13774e849622110eeb4d2df97ace785d3e009b54d4f874dcd70b77a",
+      "bytes": 27688
+    },
+    {
+      "ruta": "NORMA/esquema/09_automatizacion.sql",
+      "sha256": "f3c7795612a8b31ce278858cc043efef508e5dd97a9ebdfd252b8240b3e78676",
+      "bytes": 26446
+    },
+    {
+      "ruta": "NORMA/norma/__init__.py",
+      "sha256": "7dde08a2192ad56cf1dbcd3e8f35cd77197b4db41f00c8394a4c2d7ec3b35dec",
+      "bytes": 783
+    },
+    {
+      "ruta": "NORMA/norma/__main__.py",
+      "sha256": "fc79b8a79bad5b06320bf41ff42b9aed742ec31bf11ecafb562ffa84a583e486",
+      "bytes": 175
+    },
+    {
+      "ruta": "NORMA/norma/actualizador.py",
+      "sha256": "a75b2eabc345ff5db43b2ae3bd425fe6b6bad10971d944893c8c896c033a08bd",
+      "bytes": 18892
+    },
+    {
+      "ruta": "NORMA/norma/actualizador_desinstalar.py",
+      "sha256": "a3021104742d87db1f91b95c7d6ee8d8c3a9a18fde06a0dbcd2d3243dd0d2c7e",
+      "bytes": 6691
+    },
+    {
+      "ruta": "NORMA/norma/actualizador_integraciones.py",
+      "sha256": "f8e8acc68794063a527c449b3978bbb7d3d21d22e44f4032d1a87a5b329a20ae",
+      "bytes": 10534
+    },
+    {
+      "ruta": "NORMA/norma/adoptar.py",
+      "sha256": "674c73dacd75ff10564232bd92ae6083dc436dc4279f750da3e6940d902de55f",
+      "bytes": 13416
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/__init__.py",
+      "sha256": "86aad4dc11a2f880c57af6413c1cff7134c78495b5cbe2251c2090d3b7b515ee",
+      "bytes": 133
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/arquitectura/__init__.py",
+      "sha256": "ad62794cd71be59bd1dc40289c26a2fc503a982d8bec6e5a46bd64a96f19299f",
+      "bytes": 465
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/arquitectura/auditor.py",
+      "sha256": "e85977ed563918559256b2a6acb403c70df01920c83e8f6987176cd29757397a",
+      "bytes": 17473
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/arquitectura/calidad_ast.py",
+      "sha256": "61da1afa2d668375de865d054f9485151c5be44161b0050c12f9e16340fd3ee4",
+      "bytes": 9050
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/arquitectura/config.py",
+      "sha256": "79e01afeeb17504fc1ba85fc41111fccedb4c4971559dcf79847bcad5bb8b55c",
+      "bytes": 6346
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/arquitectura/metricas.py",
+      "sha256": "70aefba2190841dec98ca4f8e19f7e93d6312ef94159ec5c34324e08f6cac3f0",
+      "bytes": 12119
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/arquitectura/trinquete.py",
+      "sha256": "9155f3e5a2c0f9638026cb199c1ba724a896eb1aa65511602612766ca2c07619",
+      "bytes": 6350
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/changes.py",
+      "sha256": "113de4c0bf4380cc1759c03720af0ea210c0971465cfccb28c045bfdcda6b574",
+      "bytes": 1746
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/diagnostico.py",
+      "sha256": "e42efbc75c9dd150f8bda6d411325057a8e196a0c71a30017c7d8b85f635e986",
+      "bytes": 3101
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/documentation.py",
+      "sha256": "f6ed62e79a12684a994aad2243edf99bb47f656c77d43977de3df2816732daed",
+      "bytes": 16615
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/duplicacion.py",
+      "sha256": "61c6b824ad21924a004c8afab492a2b921a5dfbaba6791a8cb20a2116375f1d0",
+      "bytes": 6648
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/estado.py",
+      "sha256": "88d5e8db4c9501ec9a49aa2d95951efebd133cb8a7d3045b560a141d2905c6f1",
+      "bytes": 2374
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/infraestructura.py",
+      "sha256": "06fb9ea21be3fa9da1cc85a9802b7ecfa53a330e645c8ac8a17cd79aa56d723b",
+      "bytes": 4566
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/security.py",
+      "sha256": "ae71b17105fa8a171c7efcf7b9abbc77e417623f202e574662f5dd8e759da661",
+      "bytes": 25657
+    },
+    {
+      "ruta": "NORMA/norma/analyzers/security_excepciones.py",
+      "sha256": "eb3d73586df475c138f961da27cc8086c561b8645d63399294954beb8ed66365",
+      "bytes": 2735
+    },
+    {
+      "ruta": "NORMA/norma/catalog/__init__.py",
+      "sha256": "1edd58d965de16e23deb7036463c2be83c8c79e9db9c2e174293b9c02b166932",
+      "bytes": 860
+    },
+    {
+      "ruta": "NORMA/norma/catalog/applicability.py",
+      "sha256": "0a6d4139b3b268c3ef272eb9290d19d762ab81ab35566b9093df58460019e437",
+      "bytes": 13060
+    },
+    {
+      "ruta": "NORMA/norma/catalog/loader.py",
+      "sha256": "4bde02beb362ef8482421ab26743dbf4d3563af8bd7d46c3a9fa931eeb3d43a3",
+      "bytes": 1997
+    },
+    {
+      "ruta": "NORMA/norma/catalog/loader_ens_ai.py",
+      "sha256": "90e0468eceb1b993df7d52f0a01dc048459d92398ec6e0e65e6bf0fc8afeb434",
+      "bytes": 14118
+    },
+    {
+      "ruta": "NORMA/norma/catalog/loader_instruments.py",
+      "sha256": "e0c0c5acb4124309b0936a5a12e22c204904678c1382e05bfe9c38a00089564b",
+      "bytes": 10214
+    },
+    {
+      "ruta": "NORMA/norma/catalog/loader_rgpd_rules.py",
+      "sha256": "ee2229229692df7092c077a5ee7b65549af6cdc0f13595ff97aa3cf8e6402050",
+      "bytes": 10341
+    },
+    {
+      "ruta": "NORMA/norma/catalog/models.py",
+      "sha256": "38e378f92774edc7963f612fcc31f51348ac40d031d98d83acfccc4093058037",
+      "bytes": 10027
+    },
+    {
+      "ruta": "NORMA/norma/catalog/service.py",
+      "sha256": "1b2ac964b1d28e1ec71460f5bc2b262222634344c0105e40ec7e7caf496062f6",
+      "bytes": 19037
+    },
+    {
+      "ruta": "NORMA/norma/cli.py",
+      "sha256": "7226c1e2c946fb048085d5700ae826df4db5555c7ffa580cc9220e8e684a4c87",
+      "bytes": 5903
+    },
+    {
+      "ruta": "NORMA/norma/cli_formatos.py",
+      "sha256": "454f9595985f7ee0ba103f42d64cfd8f2b507e7bb88efa1e40f109db3d2b34a4",
+      "bytes": 9435
+    },
+    {
+      "ruta": "NORMA/norma/cli_gobernanza_json.py",
+      "sha256": "66099a771f36498e0971a8e540797305c08cd109acc32407db81182f0960ee5f",
+      "bytes": 10008
+    },
+    {
+      "ruta": "NORMA/norma/cli_handlers.py",
+      "sha256": "62c98160a76229225459b0dd4d67a0a3af5073b3c2ef02e783175c2629eac92d",
+      "bytes": 9635
+    },
+    {
+      "ruta": "NORMA/norma/cli_handlers_gobernanza.py",
+      "sha256": "6ebde31ac9f1a53e4ca5dd885e2e683cc63bfd48c6847830717907163f008d54",
+      "bytes": 15696
+    },
+    {
+      "ruta": "NORMA/norma/cli_handlers_sistema.py",
+      "sha256": "f2f9de289d826f37a62feb3d3ce24e328560a3349951072506d57b063bd22053",
+      "bytes": 5807
+    },
+    {
+      "ruta": "NORMA/norma/cli_parsers.py",
+      "sha256": "7ee1bc8faf03926a676748bbf44826b1dc3a8aa2f772cf06009a9d1849d4fdaf",
+      "bytes": 22485
+    },
+    {
+      "ruta": "NORMA/norma/comparar.py",
+      "sha256": "d5ee5b97c6c6a9eed38b00b9b1e457c961b987539cce67a6a5f8e5ac421287b5",
+      "bytes": 3032
+    },
+    {
+      "ruta": "NORMA/norma/contexto.py",
+      "sha256": "d5016969857b312dc93d5a1cafd8567d1f56a8c8f68d670db59378c789642b86",
+      "bytes": 11928
+    },
+    {
+      "ruta": "NORMA/norma/core/__init__.py",
+      "sha256": "a59b2587c458714f34be05fa8940214827964adcfc3f7575005bdc948bdaf1dc",
+      "bytes": 148
+    },
+    {
+      "ruta": "NORMA/norma/core/aceleradores.py",
+      "sha256": "607e7e9cafff4383c6fd47b02008b1b0ef88ccf96eec13bbcb4ff4334c26d601",
+      "bytes": 2885
+    },
+    {
+      "ruta": "NORMA/norma/core/actualizador_normativo.py",
+      "sha256": "23c92c490a455e4e82c665f896c379145fc03a5bd8266574e5d4cfadd50ae61d",
+      "bytes": 17437
+    },
+    {
+      "ruta": "NORMA/norma/core/cadena_runs.py",
+      "sha256": "cc4331c4caf4c1531dea59a6dd498c0744b5b640b568909d805aaf4b772dfef8",
+      "bytes": 5139
+    },
+    {
+      "ruta": "NORMA/norma/core/comandos.py",
+      "sha256": "3e6cc87bfc20f1537c7d31c23971c7ebe527040653bef816c692ba58b3f03d95",
+      "bytes": 5848
+    },
+    {
+      "ruta": "NORMA/norma/core/config.py",
+      "sha256": "b6df819ed6b04d865e682632a55434c13b587dabe35ed8bdd02b78dd9d2ac0a3",
+      "bytes": 5733
+    },
+    {
+      "ruta": "NORMA/norma/core/config_esquema.py",
+      "sha256": "79d8ac491f009d6d9b8cc50762f08caae6c46f5175586ac550c1f6a15db8807b",
+      "bytes": 9255
+    },
+    {
+      "ruta": "NORMA/norma/core/doc_tecnico.py",
+      "sha256": "4b2aee5060a5e6ad01f937c74717357c1a7d1783bb2bf9809fc4415cc145f649",
+      "bytes": 7276
+    },
+    {
+      "ruta": "NORMA/norma/core/flujos.py",
+      "sha256": "208ab307ebc405b12d5792ff507de18d520d62012007bd11033047f5d32075c2",
+      "bytes": 12810
+    },
+    {
+      "ruta": "NORMA/norma/core/git.py",
+      "sha256": "aa35da6a9d5363715d7c27b424a51bb144880179b3b3aad6aee152691b561cc3",
+      "bytes": 1462
+    },
+    {
+      "ruta": "NORMA/norma/core/git_setup.py",
+      "sha256": "3bf6f4928b55ad167d4503373369f0d40948c604f2f6e3de646ec5d4a713d7ea",
+      "bytes": 6549
+    },
+    {
+      "ruta": "NORMA/norma/core/gobernanza_json.py",
+      "sha256": "0220c1ad8acfc89610c3734b5898567dfbc5a25bb8789a5bb240f56dacbc5c6e",
+      "bytes": 8206
+    },
+    {
+      "ruta": "NORMA/norma/core/herramientas_dev.py",
+      "sha256": "3ad8356dd10301e353edaa4dc3ca5cf2ff77086a13e383c114b275909b975239",
+      "bytes": 3464
+    },
+    {
+      "ruta": "NORMA/norma/core/jobs.py",
+      "sha256": "3071dc4e83fdb3673502b8206013dc6000c5b81e2f8b63ec8d03dde75cc38fd7",
+      "bytes": 11660
+    },
+    {
+      "ruta": "NORMA/norma/core/locks.py",
+      "sha256": "79f7cb5d169f94decb45c63538925ef2fbe64c886d1f204204a7e0ff851cc2d5",
+      "bytes": 1991
+    },
+    {
+      "ruta": "NORMA/norma/core/memoria_vibecoding.py",
+      "sha256": "e3dfe3c81a8baa804e661623ac409b3500b9c868059039ca898257194c36ac90",
+      "bytes": 5689
+    },
+    {
+      "ruta": "NORMA/norma/core/metricas.py",
+      "sha256": "6ee1c74be6c8e5185b1355535fc69d037270441e29f01281511b408dc12b0017",
+      "bytes": 13281
+    },
+    {
+      "ruta": "NORMA/norma/core/normativa_http.py",
+      "sha256": "f4d89694895a308972c5c6ae8660c00f478c618aba8b0af289792190c6c096f7",
+      "bytes": 2812
+    },
+    {
+      "ruta": "NORMA/norma/core/output.py",
+      "sha256": "b0293a7744dd89b70367c7060c2497983236b4fba0871ae215d3cc50f492770f",
+      "bytes": 10582
+    },
+    {
+      "ruta": "NORMA/norma/core/output_detalle.py",
+      "sha256": "dce628a6ee02476fb4e84ecc5e7aa0f26626df88bf28314fe733bf22964615b2",
+      "bytes": 4603
+    },
+    {
+      "ruta": "NORMA/norma/core/politicas.py",
+      "sha256": "c458cae836f83ff89ddf72a3910855037702eb4a19ef384bccbd269c0ad43422",
+      "bytes": 1724
+    },
+    {
+      "ruta": "NORMA/norma/core/preferencias.py",
+      "sha256": "0002e80330db2c892885b6fcab76088a278db235a98c7e4f17db2cb402a9f32a",
+      "bytes": 6315
+    },
+    {
+      "ruta": "NORMA/norma/core/preflight.py",
+      "sha256": "281448fe7742ccc5ef9378babff2c25a47919bf06bcca7ed5789cf8c88875263",
+      "bytes": 9406
+    },
+    {
+      "ruta": "NORMA/norma/core/puertos.py",
+      "sha256": "7a0de461f0051ede711c1bb44422d7eba0b2a6ed3d48d23cd5bc78f7682a9731",
+      "bytes": 2286
+    },
+    {
+      "ruta": "NORMA/norma/core/render_md.py",
+      "sha256": "421b11c9d5aae7692e10577aa8af17943c70868ce9ecc354acb5d9cd00000f53",
+      "bytes": 8882
+    },
+    {
+      "ruta": "NORMA/norma/core/roadmap_fuente.py",
+      "sha256": "30030062fe80c0cb965ae23995a040cb2b496ecaa6888cc86c47b2ea6a4786a9",
+      "bytes": 6565
+    },
+    {
+      "ruta": "NORMA/norma/core/runs.py",
+      "sha256": "dc422a10976f03d1fa6c63315e7856d4f7eaa8c69229b8bcc0ed61e490367784",
+      "bytes": 9639
+    },
+    {
+      "ruta": "NORMA/norma/core/sbom.py",
+      "sha256": "576e8af26d1abc76caa70790919a788989f72b3d33b2a6a04418f7c3edeb63e7",
+      "bytes": 22202
+    },
+    {
+      "ruta": "NORMA/norma/core/sbom_base.py",
+      "sha256": "dd2ae50b9b848df93a13d2bcb7fc24681d86e38a459d9ae97fd444f812dcdd6e",
+      "bytes": 5194
+    },
+    {
+      "ruta": "NORMA/norma/core/sbom_ecosistemas.py",
+      "sha256": "937e628566baa242fc44f72d264b3f5397adca8b8cc4d68e477c64d1cda8589e",
+      "bytes": 10995
+    },
+    {
+      "ruta": "NORMA/norma/core/sbom_npm.py",
+      "sha256": "74f39f96d65255cc4e23a09bc2ca5e828135c062d6dbd3815c9679f147b8b7dc",
+      "bytes": 4527
+    },
+    {
+      "ruta": "NORMA/norma/core/sbom_py.py",
+      "sha256": "49d303a04923a02e4f618d1cc0e6352becb7603a79753bd7615eb36d8a3ce72d",
+      "bytes": 14506
+    },
+    {
+      "ruta": "NORMA/norma/core/sbom_vulns.py",
+      "sha256": "202e79f92771ca55f11dbfb33e72b90ffbd7d253cba43ae7d8c0a9b01195824a",
+      "bytes": 6013
+    },
+    {
+      "ruta": "NORMA/norma/core/sello.py",
+      "sha256": "89967c27913518a780cb674f52d09bd54c1e4033bf9ea13e18a63ca9cdd66f60",
+      "bytes": 14360
+    },
+    {
+      "ruta": "NORMA/norma/core/versionado.py",
+      "sha256": "21bd22959dde633d64b223d9644c16f7360fa6f50d9df2bdb53e0d4517f524bb",
+      "bytes": 10651
+    },
+    {
+      "ruta": "NORMA/norma/core/walker.py",
+      "sha256": "bc1b92fa7f38626a01c54de489c988a45a9b91e86ae9c0d653a75d8d133c421f",
+      "bytes": 11728
+    },
+    {
+      "ruta": "NORMA/norma/dependencias.py",
+      "sha256": "aebf3755e96b305f4270d7efd0169ad924af6c2948392cdfd4f4a66921594c6e",
+      "bytes": 23701
+    },
+    {
+      "ruta": "NORMA/norma/documentar.py",
+      "sha256": "cb5ce105d1ed0cd845cd9402bb3704ce4563f70f8484559e9f6d7a05fa83fb93",
+      "bytes": 1208
+    },
+    {
+      "ruta": "NORMA/norma/domain/__init__.py",
+      "sha256": "c8917859ae69b290819b62462b76f4d383a9a80d444d252db6827357a20e2714",
+      "bytes": 2991
+    },
+    {
+      "ruta": "NORMA/norma/domain/contracts.py",
+      "sha256": "9e5f6e519cc834717463ff2e87f5d8a8d420684afdaa2014c8f82a9d47287a65",
+      "bytes": 19821
+    },
+    {
+      "ruta": "NORMA/norma/domain/criticality.py",
+      "sha256": "b1a61fc8dcfe0dff04c109bf00b577d62ee5f126a2bde427072e484bf0186e4f",
+      "bytes": 11620
+    },
+    {
+      "ruta": "NORMA/norma/domain/entities.py",
+      "sha256": "ea0204e7852d57766cc8c0a3b93e9460f7fa5bef6b166a817adc2725d77c3955",
+      "bytes": 28030
+    },
+    {
+      "ruta": "NORMA/norma/domain/identifiers.py",
+      "sha256": "3fceb5ea97f114db0a794c53085ae83a058da0778e3ca23e1c84481ce4adaf2a",
+      "bytes": 3193
+    },
+    {
+      "ruta": "NORMA/norma/domain/relationships.py",
+      "sha256": "857d34193b62e43775aa2773ff7ee4056fe09598371c580c91cb5c07517f10ba",
+      "bytes": 15398
+    },
+    {
+      "ruta": "NORMA/norma/domain/states.py",
+      "sha256": "27a04ee12c1dcd14c687cadfd6536fdfd8c5a0e221ea79deaf9d99459907aee4",
+      "bytes": 10403
+    },
+    {
+      "ruta": "NORMA/norma/ecosistema.py",
+      "sha256": "c1333a2dceb7f0379d2efcdb62b7c1c6d09331c2edcd40587fd7e4074abc1ba3",
+      "bytes": 11427
+    },
+    {
+      "ruta": "NORMA/norma/estructura.py",
+      "sha256": "4f265c66bba9cf010b65c428bfeaa3aafd8c4937e1426ed2083b67a8c2f1d2d7",
+      "bytes": 7700
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/__init__.py",
+      "sha256": "58de08077a830ab681fd7b29006826830fe9f94d20f001862a7201d453b3c7a8",
+      "bytes": 1207
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/critical_controls.py",
+      "sha256": "04956ef00d910b91a1ef33647cb724aa0d35fe295c5acb092cdb8afe75344c59",
+      "bytes": 16956
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/decision.py",
+      "sha256": "28b20a80e47f55fb03fef9d5120fc08e29772919871c4c96213b342aaf1bb450",
+      "bytes": 16769
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/engine.py",
+      "sha256": "889a786de71ebbcd69c853223cb4c0f4858e4dfa3e5aaae6039e9a877c21385f",
+      "bytes": 27110
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/evidence.py",
+      "sha256": "f108248bf66d37f51efcc7a8cdb953ad69a84c38818379e415923ed75daefdb3",
+      "bytes": 17941
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/evidence_requirements.py",
+      "sha256": "ce0b0c593734b0ecb2caf7b4308a63d8b5a0e6f28fbb1684db65ecc58564c658",
+      "bytes": 7750
+    },
+    {
+      "ruta": "NORMA/norma/evaluation/reevaluation.py",
+      "sha256": "6566fc3b73e1cade3c6c6d9a140d3fdd56a980779cf62c799e240109cf5656b9",
+      "bytes": 14084
+    },
+    {
+      "ruta": "NORMA/norma/generadores/__init__.py",
+      "sha256": "c5c79418666b8daee0cf6c8a8c8bc1fc72747bb2f761b977a1a0132d17196517",
+      "bytes": 136
+    },
+    {
+      "ruta": "NORMA/norma/generadores/documento.py",
+      "sha256": "f269d032912f81341992136c72367acadcdcf8a9493cf6306f59115a14037428",
+      "bytes": 2152
+    },
+    {
+      "ruta": "NORMA/norma/licencias.py",
+      "sha256": "ee2778429a077112ab275ebc55af96af806cae0cb827aa5802a2839d53b9bbd2",
+      "bytes": 13391
+    },
+    {
+      "ruta": "NORMA/norma/mcp/__init__.py",
+      "sha256": "3ff1a101982d26a9f32b93c57c55320de141bf1e0a77f2c8a4639eb3096e5531",
+      "bytes": 131
+    },
+    {
+      "ruta": "NORMA/norma/mcp/server.py",
+      "sha256": "53ae04c7db0a6bc4429b723fbbfc3612aa19e4616b7bd07edb3aa039e7f0e4f5",
+      "bytes": 17834
+    },
+    {
+      "ruta": "NORMA/norma/mcp/tools.py",
+      "sha256": "0432313f36bfdd1627310af5bf0dda815b75d93de1f282ec562e5cb34a612f00",
+      "bytes": 12741
+    },
+    {
+      "ruta": "NORMA/norma/msda/__init__.py",
+      "sha256": "511384265e35c1da39251114d75e5975a58c3d7254bac16783af6fa5aa8de2b2",
+      "bytes": 1426
+    },
+    {
+      "ruta": "NORMA/norma/msda/ejecutor.py",
+      "sha256": "0d27649b1c352d5fbe68775318e9b2ac717d05c5112c54c8740a00f477bed7d3",
+      "bytes": 22151
+    },
+    {
+      "ruta": "NORMA/norma/msda/eventos.py",
+      "sha256": "2e7cf92871a54f6f34ddcedd186c6b911243d12d92af476cf9d545824e5f1a6f",
+      "bytes": 16201
+    },
+    {
+      "ruta": "NORMA/norma/msda/modelos.py",
+      "sha256": "8129616c0202a90ec5d0715b5be141edd7ad7c63e30712e5fc54a7a160e055b7",
+      "bytes": 13302
+    },
+    {
+      "ruta": "NORMA/norma/msda/motor.py",
+      "sha256": "fcd04f0fcb7236271953848fe6702c5ad67ad7e91a7142461bd88fac9bbba49b",
+      "bytes": 18294
+    },
+    {
+      "ruta": "NORMA/norma/msda/outbox.py",
+      "sha256": "f8db8adb2b49e41862c10b062d7542d5014c419e083e4516a4247a2b7fbed126",
+      "bytes": 19165
+    },
+    {
+      "ruta": "NORMA/norma/msda/planificador.py",
+      "sha256": "d5a24218e8265b04a0171eb949c5c76a58507698f2aed01abff8fd6d4e824efb",
+      "bytes": 11580
+    },
+    {
+      "ruta": "NORMA/norma/msda/recuperacion.py",
+      "sha256": "b3583042cc91d2c4020d740492e2afadf7e45d79c15b529b6943885310776016",
+      "bytes": 16702
+    },
+    {
+      "ruta": "NORMA/norma/msda/reglas.py",
+      "sha256": "35f79a2c9d161edbf50e233df739101e5cda3a0f914d6ffd765d3e1aa249c66f",
+      "bytes": 12686
+    },
+    {
+      "ruta": "NORMA/norma/msda/validacion.py",
+      "sha256": "d4e262b050e673135946d07d70bb62200d2c8f5ea90c437165fe549bf0334f6e",
+      "bytes": 24925
+    },
+    {
+      "ruta": "NORMA/norma/persistence/__init__.py",
+      "sha256": "4317d9eb717c2eeffdc9a1d6a63e1353b211f387caf03cf23c0dcb1ac8ccd8ed",
+      "bytes": 1947
+    },
+    {
+      "ruta": "NORMA/norma/persistence/connection.py",
+      "sha256": "037cf8272f86f07a0111ff1fb53d03763204ba5af2152b42287aab47d5a1aaec",
+      "bytes": 44889
+    },
+    {
+      "ruta": "NORMA/norma/persistence/events.py",
+      "sha256": "cd8591186090afc5b8e8f0a520e1486902b0c8380d4ceaa36ded66ca8cd9e089",
+      "bytes": 3225
+    },
+    {
+      "ruta": "NORMA/norma/persistence/factories.py",
+      "sha256": "1dd9954b16624b7a4e134b5a2b189931aa63c04393991b60f78bf8e575c4bbfe",
+      "bytes": 16023
+    },
+    {
+      "ruta": "NORMA/norma/persistence/migrations.py",
+      "sha256": "be6196df8d087abc717f9a756e9f0a255591bdf09dd9f9270445a0e4156c6ec9",
+      "bytes": 12479
+    },
+    {
+      "ruta": "NORMA/norma/persistence/repositories.py",
+      "sha256": "cf5d3d374ee19aa70bae7266c80de33cf94a3b55655e82f5af2d5bb963c66597",
+      "bytes": 52998
+    },
+    {
+      "ruta": "NORMA/norma/personalizar.py",
+      "sha256": "b02aeb443f3fde3476fdc189aaa7600f1a7cc9b46349aea143d5d7f900b87944",
+      "bytes": 2031
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/DCO",
+      "sha256": "f7ac75b443f4ca16b503241344b41aeff9503b0c30bedc2b119551d83cb0fa90",
+      "bytes": 1366
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/__init__.py",
+      "sha256": "a1976a3987b648b8f66a1c621d2d33849c55ed45b58aa866cce2c1a1960ec5a3",
+      "bytes": 157
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/integraciones/antigravity/norma.md",
+      "sha256": "7875dd01986e5bc1ef98fcf9b71d089c823e2fce9e91f46650df36c19e1a164d",
+      "bytes": 1644
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/integraciones/claude_code/norma.md",
+      "sha256": "7875dd01986e5bc1ef98fcf9b71d089c823e2fce9e91f46650df36c19e1a164d",
+      "bytes": 1644
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/integraciones/codex/norma.md",
+      "sha256": "7875dd01986e5bc1ef98fcf9b71d089c823e2fce9e91f46650df36c19e1a164d",
+      "bytes": 1644
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/integraciones/cursor/norma.mdc",
+      "sha256": "3414211ad8975a0daa50787911ebdcf95ef050adf6900af7d98ee140e4573074",
+      "bytes": 1650
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/integraciones/deepseek_harness/norma.md",
+      "sha256": "7875dd01986e5bc1ef98fcf9b71d089c823e2fce9e91f46650df36c19e1a164d",
+      "bytes": 1644
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/integraciones/opencode/norma.md",
+      "sha256": "7875dd01986e5bc1ef98fcf9b71d089c823e2fce9e91f46650df36c19e1a164d",
+      "bytes": 1644
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/licencias/LICENSE-AGPL-3.0.txt",
+      "sha256": "6f1e622c82a380075843bb084a7ec3b1f1d12a4a02526d75e78b0924a860aa75",
+      "bytes": 35184
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/licencias/LICENSE-EUPL-1.2.txt",
+      "sha256": "b697f5edaa9b6a67324895ebf86017bd4a674815856822c62474615a0209bf1a",
+      "bytes": 17208
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/licencias/LICENSE-MIT.txt",
+      "sha256": "0dd3d9051db09e53809db0a1222eda2c0e93aa2183ff24e36d8a5006e22bc94a",
+      "bytes": 1066
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/licencias/LICENSES/AGPL-3.0-only.txt",
+      "sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
+      "bytes": 34020
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/licencias/LICENSES/EUPL-1.2.txt",
+      "sha256": "dce6910813505cd7c57b7dc47ce902602f0d74bc3755e3fb2257efc968df4c66",
+      "bytes": 16170
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/licencias/__init__.py",
+      "sha256": "2131547d57f787ac995a4c37491884d7534bcc160d5a5f86c091b50155cfc0e2",
+      "bytes": 142
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/verificar_dco.py",
+      "sha256": "8f842be9e14f2d18ffd723aa45ea8a314d97822a3a8b9f012ccb25bc0eff4b16",
+      "bytes": 3201
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/web/informe.css",
+      "sha256": "c0155f9295141af0b2431a6ff77fe5742189359279f8d3a6285eeab390b1edb7",
+      "bytes": 4712
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/web/informe.html",
+      "sha256": "5db3177a290d0c5d7158ef27530ce86b105bb41f63573547860d812e3bd6ad89",
+      "bytes": 3823
+    },
+    {
+      "ruta": "NORMA/norma/plantillas/web/informe.js",
+      "sha256": "511972f6b784c21a1ea874f0b88d3f65ec1ff991fcda6d3db48906f3b2a0c81a",
+      "bytes": 746
+    },
+    {
+      "ruta": "NORMA/norma/renombrar.py",
+      "sha256": "3b953e183760c4abb9087f65f8771e19626a3a7d5b2e20b2af8252ffe4e3e0ab",
+      "bytes": 3555
+    },
+    {
+      "ruta": "NORMA/norma/reporting/__init__.py",
+      "sha256": "c499a092beb173e8a29d2670500e5d6d1776480fd37261b3972ccd346e62ad98",
+      "bytes": 696
+    },
+    {
+      "ruta": "NORMA/norma/reporting/executive.py",
+      "sha256": "b4d158b22da5800e9dfe80ce36d13823496e050b2937d55d7e2a57fee6ae504b",
+      "bytes": 15394
+    },
+    {
+      "ruta": "NORMA/norma/reporting/html.py",
+      "sha256": "9a418b5f589897a692ea9a2de59cf32be860bbb67430dd8315f1930169cf8454",
+      "bytes": 11028
+    },
+    {
+      "ruta": "NORMA/norma/reporting/roadmap.py",
+      "sha256": "3fc9fa9fba5f973b99aee910886981d4c62edc68e7fc194db400bf55d7be3147",
+      "bytes": 14167
+    },
+    {
+      "ruta": "NORMA/norma/reporting/roadmap_sync.py",
+      "sha256": "4c2eb9c1040b2592a3e8ceabdd1a3916efc7ab64d62024eb309475a4df791950",
+      "bytes": 25080
+    },
+    {
+      "ruta": "NORMA/norma/reporting/summary.py",
+      "sha256": "429bf5c046313322a4b397b1e7141e833194154c276c2f9c075b68b4a3c4a070",
+      "bytes": 4811
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/__init__.py",
+      "sha256": "618153adaf9e08d290a0dd7b5ecd3338f80c54321448641e70ed2c7e1fd7de3f",
+      "bytes": 912
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/ast_retrieval.py",
+      "sha256": "abd91fbf913fd0bc563d5753c0082ce90c4beadc6c7611f35c25c966f1abe7e1",
+      "bytes": 16669
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/embedding_retrieval.py",
+      "sha256": "8af6fc8914d607d1ef93accd4a33c1fc70f55ed970a7bb607666026f9449a453",
+      "bytes": 11309
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/fts_retrieval.py",
+      "sha256": "f2e59515f3c72afeafc7bdb091847ec01f598c6a3e20c5169477f59cf073161c",
+      "bytes": 13283
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/graph_retrieval.py",
+      "sha256": "5a3d81481b25a3d55e9daa80cbe4f7903e497d3f509b041ca6d24a9619c23299",
+      "bytes": 10513
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/hybrid.py",
+      "sha256": "4248a64ea76cd2d14558e44fd4c98488d9b90207dc42a4e25ab592cc2498754a",
+      "bytes": 21522
+    },
+    {
+      "ruta": "NORMA/norma/retrieval/sql_retrieval.py",
+      "sha256": "9d8a5f494b07dedfcab6c1b94dd5424dc0580a673cf3c3932a6bdaebdf3f624b",
+      "bytes": 13297
+    },
+    {
+      "ruta": "NORMA/norma/runners/__init__.py",
+      "sha256": "5f62bf78cefb761780fcb7d98a332c0fccbb5fb52f0abaeacfd019b52eabe0fa",
+      "bytes": 160
+    },
+    {
+      "ruta": "NORMA/norma/runners/baterias.py",
+      "sha256": "ad77dbc6d7c0d4732ec8dae1ad61d761ca2bd4478167ead2769503ff70f301f5",
+      "bytes": 6813
+    },
+    {
+      "ruta": "NORMA/norma/runners/entrega.py",
+      "sha256": "1e22186e59ea2e403e297afcf802602b6a14c2ecacaf94249004b706dd4c5d20",
+      "bytes": 2020
+    },
+    {
+      "ruta": "NORMA/norma/storage/__init__.py",
+      "sha256": "64aa65d6bed7bdd36042379b6c05879318f09ee62676b07eb9ccb89ed9f054bb",
+      "bytes": 1862
+    },
+    {
+      "ruta": "NORMA/norma/storage/backup.py",
+      "sha256": "f8ddbc03a34803b9cb27d202b16bcfce0d10a32e8a9c60e41110b460011947d7",
+      "bytes": 20545
+    },
+    {
+      "ruta": "NORMA/norma/storage/disk_space.py",
+      "sha256": "07aba5aa9fbc94ad682caf29a31a1aa924ca8b21fcfbf5059bf4e43afef82fcd",
+      "bytes": 8199
+    },
+    {
+      "ruta": "NORMA/norma/storage/git_local.py",
+      "sha256": "281575a1a730a45a0b8fba73290016b628d49798713e93c9863857c7219c9c0e",
+      "bytes": 14610
+    },
+    {
+      "ruta": "NORMA/norma/storage/migration.py",
+      "sha256": "6f85bfd97f0c333cb621a1550a1b0acee1cdd266aa649bc78b54cd0fcc2f0a95",
+      "bytes": 19540
+    },
+    {
+      "ruta": "NORMA/norma/storage/paths.py",
+      "sha256": "7164eaf59b2e0092edacfa5290b4823c6594b095191866fd20b4fdb04714c673",
+      "bytes": 9216
+    },
+    {
+      "ruta": "NORMA/norma/tokens.py",
+      "sha256": "18bf149167b84d8b0fa056849ea349c364748493ab3e59d6473db609380b53c3",
+      "bytes": 6338
+    },
+    {
+      "ruta": "NORMA/norma/updater/__init__.py",
+      "sha256": "a11eb0996ddcbb48d05b2f940799d91fd8d69d4ac06c6f34618b7f57f74797bc",
+      "bytes": 1252
+    },
+    {
+      "ruta": "NORMA/norma/updater/connectors.py",
+      "sha256": "545d75929307194d4f0eaeff56b9ec823cb3750d49278b451c8cd35db4a22586",
+      "bytes": 10662
+    },
+    {
+      "ruta": "NORMA/norma/updater/diff.py",
+      "sha256": "022a150268a7a03cfd066f4a1ff4ec5d6efecaa47891e01f23028480f92da3da",
+      "bytes": 12797
+    },
+    {
+      "ruta": "NORMA/norma/updater/models.py",
+      "sha256": "de00a1004afd26eb1bb799a8eaa6f1b53be2885a7dec6a4c04bafbf92dc391ad",
+      "bytes": 11961
+    },
+    {
+      "ruta": "NORMA/norma/updater/scheduler.py",
+      "sha256": "bbc5790a51740abcd72a3371c3e3ee6752f23399aa18696eb4b38671ab74d91a",
+      "bytes": 10576
+    },
+    {
+      "ruta": "NORMA/norma/updater/service.py",
+      "sha256": "c6a37fa2dfebb856fbff96934d8e3df939fd7b6b8ce18f87bf8b16da5f472185",
+      "bytes": 22676
+    },
+    {
+      "ruta": "NORMA/norma/verificar.py",
+      "sha256": "2352021e101b981be1b5b5b653f4895afc6345e6be372d98d44378d10d0f1525",
+      "bytes": 8334
+    },
+    {
+      "ruta": "NORMA/pyproject.toml",
+      "sha256": "2a9d3897413ca0069fe2912f5d8b9383aedaac9270a3ca75e9e532174089a58b",
+      "bytes": 1523
+    },
+    {
+      "ruta": "NORMA/scripts/norma.cmd",
+      "sha256": "6992f77cdf033b716ef8cbcea346ac9819b6d3b29d570342ab3b82d01a49340e",
+      "bytes": 29
+    },
+    {
+      "ruta": "NORMA/scripts/norma.ps1",
+      "sha256": "4e985c709951b2f7aa6ed9468da003bf443a0c765d4c6961bf904dec36732661",
+      "bytes": 54
+    },
+    {
+      "ruta": "NORMA/tests/__init__.py",
+      "sha256": "3c67a4593f71e147aae519ae4cbdff29db4cfdae7ee99b5b0a11950d58865e64",
+      "bytes": 226
+    },
+    {
+      "ruta": "NORMA/tests/test_actualizador_desinstalar.py",
+      "sha256": "03a884ff85afb58a211a3d1c0a53e82f1356e6d74cb824964bfa797760b82c4e",
+      "bytes": 1673
+    },
+    {
+      "ruta": "NORMA/tests/test_actualizador_integraciones.py",
+      "sha256": "808d26c46213058207059dd592017ee33a642e4eeb4abcfb15d79d8bc6976ce3",
+      "bytes": 1421
+    },
+    {
+      "ruta": "NORMA/tests/test_actualizador_normativo.py",
+      "sha256": "8dce6dfada9e57626fab3cfd299bc7578cee1376285768b30b24642fb3244610",
+      "bytes": 5814
+    },
+    {
+      "ruta": "NORMA/tests/test_arquitectura.py",
+      "sha256": "69c253925ab29bfea1515a8088daa450b0f1c7defbafda67e9baac30382ca745",
+      "bytes": 11034
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria.py",
+      "sha256": "cc2947727faeae3f30d9734a5b31283b1e4686aab0d1b098b5ef886fbf6bc72a",
+      "bytes": 47723
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria_fixes.py",
+      "sha256": "3931f0619719d60cfee2ac687774ce215125a7c2eee04161d0a97c488f0f969f",
+      "bytes": 3017
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria_fixes_2.py",
+      "sha256": "3406afac842b78aee744961beee5607f6876313cf952859d030da36fe7817a37",
+      "bytes": 2501
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria_fixes_3.py",
+      "sha256": "95fc770ad7c2ed03a8c125ad8e304aba149d0d4f64d255f96f157220067cc123",
+      "bytes": 1701
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria_fixes_4.py",
+      "sha256": "f40b10d97f01fca9281485c25e2260e5fcead5d34823ec84252cdd4277f4bf24",
+      "bytes": 3186
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria_fixes_5.py",
+      "sha256": "4cd044d25644e60ffc4f130b0eb574d557a1f529fd0e630e5d81090a9b5c9395",
+      "bytes": 4173
+    },
+    {
+      "ruta": "NORMA/tests/test_auditoria_fixes_6.py",
+      "sha256": "c4abcdfa953e1b57b181d90fef15eef41abfbdf81eaab478cf24195537426dd6",
+      "bytes": 5358
+    },
+    {
+      "ruta": "NORMA/tests/test_bloque1_exigencia.py",
+      "sha256": "b032b0d77f61f940b64c4bae1f4b13e1bb56c065bd64d07c94896898e7742db3",
+      "bytes": 3041
+    },
+    {
+      "ruta": "NORMA/tests/test_bloque2_convergencia.py",
+      "sha256": "a9943a1d25ab14264dc35a1ff97dde8eb237e454c0ba10ed7459bfc905070187",
+      "bytes": 2702
+    },
+    {
+      "ruta": "NORMA/tests/test_bloque3_dx.py",
+      "sha256": "57db50032915c070f5d2ac3d7ff8d8b8e878c0e0752e71fe91e759f74b1bf528",
+      "bytes": 1692
+    },
+    {
+      "ruta": "NORMA/tests/test_cadena_runs.py",
+      "sha256": "78c30452c573efff3445077f7e937b3d8ea2f839cd56965e432957af65bbaaae",
+      "bytes": 3007
+    },
+    {
+      "ruta": "NORMA/tests/test_catalog.py",
+      "sha256": "9f899fb959f15699f3f0baf018215a49e869aba73831e5fb6a9f18ccca523568",
+      "bytes": 20081
+    },
+    {
+      "ruta": "NORMA/tests/test_catalog_loaders.py",
+      "sha256": "f61ffe0d227428ab8ae3f85178c89367f87067c4d3f2d0cadb6cd495c9d86a96",
+      "bytes": 1347
+    },
+    {
+      "ruta": "NORMA/tests/test_cli_formatos.py",
+      "sha256": "1bced2cbc21537e311800b74d1b84b6fe1bc57fd2c277313a54bc37d48b25ec9",
+      "bytes": 1723
+    },
+    {
+      "ruta": "NORMA/tests/test_cli_handlers.py",
+      "sha256": "0b5823a4b41b2aefbc007e0d9279a701d6de1e0686ce69b3d50cf290dbda41c6",
+      "bytes": 1274
+    },
+    {
+      "ruta": "NORMA/tests/test_cli_handlers_modulos.py",
+      "sha256": "945c1ebc2608337214658a53bce32a50379b0b350c7de2fe099d786ed1e0fd96",
+      "bytes": 1655
+    },
+    {
+      "ruta": "NORMA/tests/test_cli_parsers.py",
+      "sha256": "93f978a79cf076db07c11d02e949c2fd885013882145475d3e6a2d5bc7227606",
+      "bytes": 1274
+    },
+    {
+      "ruta": "NORMA/tests/test_contrato_global.py",
+      "sha256": "47d78da421f5b74a8739e16b27e8b7eb02f0f7ca21d6cf9628456b25ba401eb6",
+      "bytes": 13788
+    },
+    {
+      "ruta": "NORMA/tests/test_controles.py",
+      "sha256": "bb37d845fb45f15e8fc7080b725b1403bf5209562f6535fe61fb744ecf0cb425",
+      "bytes": 10306
+    },
+    {
+      "ruta": "NORMA/tests/test_diagnostico.py",
+      "sha256": "da1459a4ef9a02e9281e08d0de1eec8e84c697466762b714b528a3e41bf8987e",
+      "bytes": 1878
+    },
+    {
+      "ruta": "NORMA/tests/test_doc_tecnico_gen.py",
+      "sha256": "dce177ee0e1dc81c5ac91848473f0c5e7a3443388a037e8c880d79906e4c46d3",
+      "bytes": 1565
+    },
+    {
+      "ruta": "NORMA/tests/test_doc_tecnico_local.py",
+      "sha256": "d9a03573bdb43f601cdb3ff6488699fecf11e912195c95be4c3cd680912d90a9",
+      "bytes": 2133
+    },
+    {
+      "ruta": "NORMA/tests/test_domain.py",
+      "sha256": "2236873593025a8f6dcac6f8613f7641461273b2fed56056810b14ad77ea1d2b",
+      "bytes": 26568
+    },
+    {
+      "ruta": "NORMA/tests/test_ecosistema.py",
+      "sha256": "afbfc4d9f2d005e789ff6b28af31a04b2128ab81624bfdcd121bb091c91bd076",
+      "bytes": 28829
+    },
+    {
+      "ruta": "NORMA/tests/test_evaluation.py",
+      "sha256": "6477681b1924f402a837f3388cb85c6c48c1e27da500ebf7968dc1bf619cfdf4",
+      "bytes": 26906
+    },
+    {
+      "ruta": "NORMA/tests/test_excepciones_cripto.py",
+      "sha256": "cfd047e426d02f0aa53431aaeecb2f9585ec153b0d571014b2487e7fe6a199e4",
+      "bytes": 1979
+    },
+    {
+      "ruta": "NORMA/tests/test_f53_gobernanza_json.py",
+      "sha256": "da5033daa8afbf13210bae76c1fd3e9e77e1d99f52504908352e7552d4dcbd5f",
+      "bytes": 6669
+    },
+    {
+      "ruta": "NORMA/tests/test_f54_personalizacion.py",
+      "sha256": "2a5b91a5558e6bcdb696b879e586a640945a9d24bf28dc114457965c9db21923",
+      "bytes": 3868
+    },
+    {
+      "ruta": "NORMA/tests/test_f55_aceleradores_infra.py",
+      "sha256": "2feb1177cc4bc78402252dd8b5d4359a479320371d102bca7e60c00d41865802",
+      "bytes": 2635
+    },
+    {
+      "ruta": "NORMA/tests/test_flujos_y_detalle.py",
+      "sha256": "84dbd26f8bace5043eac351501f38a74c0c4a2266a22dbf54b05155f7d9d1b54",
+      "bytes": 4140
+    },
+    {
+      "ruta": "NORMA/tests/test_funciones_fusionables.py",
+      "sha256": "64ea2479df1e07f324fc1bb35d30d5dacb06281e62f58ba908232b73af0e5d0d",
+      "bytes": 3484
+    },
+    {
+      "ruta": "NORMA/tests/test_git_setup.py",
+      "sha256": "95fef86d52a309a84c3cfd7dc7f2e86acb7b30aef659e3c32663adf69ea9e41f",
+      "bytes": 2458
+    },
+    {
+      "ruta": "NORMA/tests/test_guarida_mejoras.py",
+      "sha256": "b0b57201315b17ca754ab9c1cc202c446d28c6c19ab9fa2bed344eb8ee05ee19",
+      "bytes": 8881
+    },
+    {
+      "ruta": "NORMA/tests/test_herramientas_dev.py",
+      "sha256": "8c32c289eb4f0c0000f76f83f8306087c805cb201f99b5fdd2197aafc03533bd",
+      "bytes": 1858
+    },
+    {
+      "ruta": "NORMA/tests/test_jobs.py",
+      "sha256": "f49b1f98e2a9176d3e577f0c3a89d7cf40e6d04029cac82fa3c01b06db18de88",
+      "bytes": 4004
+    },
+    {
+      "ruta": "NORMA/tests/test_mcp_capacidades.py",
+      "sha256": "039e3a76b38ac29fbee7be36d58b4d15620fea8a6814993a010b0b1e99b90e4c",
+      "bytes": 1702
+    },
+    {
+      "ruta": "NORMA/tests/test_mcp_tools.py",
+      "sha256": "85f7a8a9879e87b0a1931177a330d1e7aae8d2bb5b5e0122e246ec596f3d453b",
+      "bytes": 969
+    },
+    {
+      "ruta": "NORMA/tests/test_mejoras_raiz.py",
+      "sha256": "3e842fd7d95d801ced657b5a4792797466c6244d5fd3eb6808894b8d2f351fa6",
+      "bytes": 11614
+    },
+    {
+      "ruta": "NORMA/tests/test_metricas.py",
+      "sha256": "cad0c333f9d6c07588aa373ee32c8674a703199dbd0fd619684e38d7b9a85cfd",
+      "bytes": 5082
+    },
+    {
+      "ruta": "NORMA/tests/test_norma.py",
+      "sha256": "40998613a270c27dd7725d70fe975fb912e2312be1fc4517ff26c2dac79e23cf",
+      "bytes": 13949
+    },
+    {
+      "ruta": "NORMA/tests/test_normativa_http.py",
+      "sha256": "1a0da99d249c562af6cbb3c5e900146c929869d65bc781554cc130d225aee30c",
+      "bytes": 1304
+    },
+    {
+      "ruta": "NORMA/tests/test_output_detalle.py",
+      "sha256": "af16778a9435595326242e22da49d15cdbbdd4586bc5fb1f29aa0980d8d98068",
+      "bytes": 6253
+    },
+    {
+      "ruta": "NORMA/tests/test_persistence.py",
+      "sha256": "1ccbe9bb6d9eda751a260bd7ea9533b46c131f09d82a6d9243328d692af99e6e",
+      "bytes": 27545
+    },
+    {
+      "ruta": "NORMA/tests/test_politicas.py",
+      "sha256": "e64a21fc8925b2020eafc76b7461f648e36cdc521fb2afb2b706c1aca4562bd9",
+      "bytes": 1429
+    },
+    {
+      "ruta": "NORMA/tests/test_preferencias_puertos.py",
+      "sha256": "3625096f9aa850dd843dfd953dfa44ed494af8db9fc9028e78f6e9dfc95c1d6e",
+      "bytes": 6322
+    },
+    {
+      "ruta": "NORMA/tests/test_preflight.py",
+      "sha256": "f0f42feace8a84f4b0bd783226551c2f08a682553580c99f7655b949bbe146da",
+      "bytes": 1959
+    },
+    {
+      "ruta": "NORMA/tests/test_publicar_norma.py",
+      "sha256": "ee5b8a322e83ede85259ec77feeb4db168486d2fb59aa08f9bed60f3a97e7f70",
+      "bytes": 4046
+    },
+    {
+      "ruta": "NORMA/tests/test_reporting.py",
+      "sha256": "3c30d83a2fd0db4fd64387e86e074e824ee0185f65549eed47bf196ad2af590f",
+      "bytes": 16593
+    },
+    {
+      "ruta": "NORMA/tests/test_resultados_cli.py",
+      "sha256": "8fc63dc2567e5d8d70ea85a7c9fa7908bfbf0b5d6ec300f242b2c412487a6827",
+      "bytes": 2523
+    },
+    {
+      "ruta": "NORMA/tests/test_retrieval.py",
+      "sha256": "d096c25e0d5b2327414a3ff0acf17fe671acd541d838e1ac7c5171255ee0df11",
+      "bytes": 34777
+    },
+    {
+      "ruta": "NORMA/tests/test_roadmap_fuente.py",
+      "sha256": "ff7a16d49cf458763935b1b10892873d95304fc379a81ec66428e636a2da476a",
+      "bytes": 2927
+    },
+    {
+      "ruta": "NORMA/tests/test_roadmap_sync.py",
+      "sha256": "ac659b700d0b5e3cd76a9e801a47a47d6ce71ad5f48f1106721881eccdd88d1e",
+      "bytes": 15601
+    },
+    {
+      "ruta": "NORMA/tests/test_sbom.py",
+      "sha256": "bd726a5949a7e38491d72cc29501fd6a882ed7d3b21358cea336a1edd33bb7c9",
+      "bytes": 18481
+    },
+    {
+      "ruta": "NORMA/tests/test_sbom_ecosistemas.py",
+      "sha256": "98731f890572a5238f749f979b7de5fd2453f8fcbdb9acf23b324fee4a065bd3",
+      "bytes": 3750
+    },
+    {
+      "ruta": "NORMA/tests/test_sbom_vulns.py",
+      "sha256": "337c57207d3fe636f3b01091c0c4b126a90d07f4edc7f0977cce1f6e04d84072",
+      "bytes": 2895
+    },
+    {
+      "ruta": "NORMA/tests/test_sello.py",
+      "sha256": "6accc8b2cd4edf563aa08fc74df98e20af245cdb2fcd78a343741a78eb8101bb",
+      "bytes": 5106
+    },
+    {
+      "ruta": "NORMA/tests/test_sello_fase2.py",
+      "sha256": "01e9886d278752b62515c7e15340e74466b4deddd6dad5c57af9ad0da0f83ce8",
+      "bytes": 2205
+    },
+    {
+      "ruta": "NORMA/tests/test_sobrefragmentacion.py",
+      "sha256": "2063c699a8146ae9e3f5c05093d6bc62b691ea655aadd7db40688d972062d95c",
+      "bytes": 1024
+    },
+    {
+      "ruta": "NORMA/tests/test_storage.py",
+      "sha256": "39cd2d675ee808466378ca1a3562534d1a6a246f4980928bdf7f3a05b33fcfbf",
+      "bytes": 16303
+    },
+    {
+      "ruta": "NORMA/tests/test_updater.py",
+      "sha256": "0463f3d1c939a0e62b172e2f030cf2c35efe8e63f5aa360ab9d0a9c0ff0e454b",
+      "bytes": 19300
+    },
+    {
+      "ruta": "NORMA/tests/test_ver014_versionado.py",
+      "sha256": "e60d3247d8c80e1ede0e9bc86f9024a0712fc79bfc859bf7e090c886b365f38a",
+      "bytes": 2712
+    },
+    {
+      "ruta": "NORMA/tests/test_versionado.py",
+      "sha256": "0e3a9931ecb9da5f435cd9cd2e5896690f1b67108b242507880622fef3572e0a",
+      "bytes": 3842
+    },
+    {
+      "ruta": "NOTICE",
+      "sha256": "9baeddc5ea46b372d3cca71c7ab452c9b70a9914f320f18bd0c2b0af272e43a9",
+      "bytes": 1537
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/actualizar-documentacion.md",
+      "sha256": "1129d05f28e1ae291c970c21928a4b0c7f5569dd0064fbbb336151c5853445ab",
+      "bytes": 198
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/auditoria.md",
+      "sha256": "95b7d6e71c0c46cc76ff9254f57cb73c28d9dcf5334cdc13959fa826f734d5e1",
+      "bytes": 144
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/auditoria_seguridad.md",
+      "sha256": "44c7ab5ad59a5f1719c1864104a3caeca9a1ecb6332be3d8d015c688890985d6",
+      "bytes": 1248
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/gestion_claves.md",
+      "sha256": "d2e70515490ec852dc3631fafe238460cdc7cabac120525b7737ef7ae743db0c",
+      "bytes": 1157
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/gestion_excepciones_seguridad.md",
+      "sha256": "48b6655ac12b05b4408703ef3858cdf2579e74b03a5d9888d1851822d23627dd",
+      "bytes": 1004
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/gestion_vulnerabilidades.md",
+      "sha256": "587b9c226a9cde5975a97850959ccc0d2455113c5cac3295e766d995abcc9878",
+      "bytes": 971
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/publicar.md",
+      "sha256": "86440931411a513f0d51f8e6ca62fa1baa16d27dee2a6b1b83c96eb00ab1ff90",
+      "bytes": 1431
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/respuesta_incidentes.md",
+      "sha256": "8dfdea768609afd2ea3818aa1024028e51e94aeef6cd487df4f79029e23c98ac",
+      "bytes": 986
+    },
+    {
+      "ruta": "PROCEDIMIENTOS/verificar-cambios.md",
+      "sha256": "dcb47e67449de0b7181d1247866af85e108073a5b3c3e6e1734696eaa8edc1df",
+      "bytes": 379
+    },
+    {
+      "ruta": "README.md",
+      "sha256": "5d2da169e0a9532e1188be57ae188f001d6c129f14d99b16e4b341ede91da526",
+      "bytes": 12471
+    },
+    {
+      "ruta": "REUSE.toml",
+      "sha256": "f9bf1826d44d43778cdeb052cbbc86517169ff3636945bea49717a2feb55dc43",
+      "bytes": 236
+    },
+    {
+      "ruta": "SIVP.md",
+      "sha256": "756c73ad40765c4577b317ab34b55f5815e0294efb1b33c803545dc1725ea6ab",
+      "bytes": 10177
+    },
+    {
+      "ruta": "TECNOLOGIAS/NORMA_DEV.md",
+      "sha256": "dfc9c722e72932a54755db43d4ab3ff32c045774647f971e5df009ed338b974a",
+      "bytes": 6818
+    },
+    {
+      "ruta": "TECNOLOGIAS/c.md",
+      "sha256": "24c285beabe2121ba75d9e59ff03bc24c836bed2276dd83c9729004596fbfdbd",
+      "bytes": 4122
+    },
+    {
+      "ruta": "TECNOLOGIAS/cpp.md",
+      "sha256": "ac04ffed8d7679abf15d7b3531794121e1e8cc2c5453929197d70691d7b45ae9",
+      "bytes": 4039
+    },
+    {
+      "ruta": "TECNOLOGIAS/csharp.md",
+      "sha256": "ba5b997fca239ae7bd579c466786d2bc5511648d80afd51f220e3e2d456d8aeb",
+      "bytes": 3780
+    },
+    {
+      "ruta": "TECNOLOGIAS/css.md",
+      "sha256": "9215e565a586f0bd2069daa98d92be6cd6357b9b1f6d9a8e89028ae9559801cf",
+      "bytes": 4055
+    },
+    {
+      "ruta": "TECNOLOGIAS/docker.md",
+      "sha256": "a6bf7e03d078c3e14acf773f1c6bfd6983d18ee25d1225b10b06abb6d02d2881",
+      "bytes": 1782
+    },
+    {
+      "ruta": "TECNOLOGIAS/go.md",
+      "sha256": "76f5352d1db4e769a6594ffe9ad52415e69f84c56ff4fefdcb588664bab4ac31",
+      "bytes": 3739
+    },
+    {
+      "ruta": "TECNOLOGIAS/html.md",
+      "sha256": "0d17cb0065d01cd23f73a366a46b3471aca325615b9ccc190790d2f8b3aeb082",
+      "bytes": 4311
+    },
+    {
+      "ruta": "TECNOLOGIAS/java.md",
+      "sha256": "08e59517258bfbb4dd1d017908e0883db6a83a1d5d39852be9c2c50f699ac52d",
+      "bytes": 3796
+    },
+    {
+      "ruta": "TECNOLOGIAS/javascript.md",
+      "sha256": "8cea31a6f63a9a27f6504458e806e337187335921a4b62da4eb10f9bffeb58a2",
+      "bytes": 6079
+    },
+    {
+      "ruta": "TECNOLOGIAS/php.md",
+      "sha256": "7ea20fe4f5b352730a1c67883873415dfca5775c77cc6fe6b018724191eeef89",
+      "bytes": 3751
+    },
+    {
+      "ruta": "TECNOLOGIAS/python.md",
+      "sha256": "79c2df259249048695c63a400d81a39d7aee1a2ac685bea6c473a7e01f876e37",
+      "bytes": 8976
+    },
+    {
+      "ruta": "TECNOLOGIAS/rust.md",
+      "sha256": "09cd6d03dc4f361d6821aca479ddb9acb301c099f6b450323ad1de2ad213ff84",
+      "bytes": 5346
+    },
+    {
+      "ruta": "TECNOLOGIAS/shell.md",
+      "sha256": "eb12f23a5dd35a054e80e7cec3f284fccebfe726375a905439c585a4d199d2e1",
+      "bytes": 4458
+    },
+    {
+      "ruta": "TECNOLOGIAS/sql.md",
+      "sha256": "59666b424b51c0644984cedecc8f2221c531f82d86ee4a3e6efdde663816f376",
+      "bytes": 4249
+    },
+    {
+      "ruta": "TECNOLOGIAS/typescript.md",
+      "sha256": "85023276bf056866ffc18d578a51037531a3c500cedef8b44ce06b6c6bf42985",
+      "bytes": 7109
+    },
+    {
+      "ruta": "TRADEMARK.md",
+      "sha256": "9608dd041634b0cb9cecf3663a1917dca1f61595276caf009b77b04da14d88d7",
+      "bytes": 1923
+    },
+    {
+      "ruta": "UNIVERSALES/arquitectura.md",
+      "sha256": "9e41a3fb63b1417091ba9457097d2b3a54f917604a9707e88b78b0a31ee090da",
+      "bytes": 1311
+    },
+    {
+      "ruta": "UNIVERSALES/arquitectura_modular.md",
+      "sha256": "babf3018eec035225d000b4b25637ae968f74dda9f46941d1b326fde3ac3a758",
+      "bytes": 5640
+    },
+    {
+      "ruta": "UNIVERSALES/auditoria_seguridad.md",
+      "sha256": "514eded08c56bc192c4ebb582d73a5ef8f7aee4bf6a404a3ddbaa3edd5a9f7da",
+      "bytes": 1438
+    },
+    {
+      "ruta": "UNIVERSALES/cadena_suministro.md",
+      "sha256": "3ddeb52c8bb8ec886ff7b7ec9a93051e311f797efc4e9a22e964d273220329b8",
+      "bytes": 4687
+    },
+    {
+      "ruta": "UNIVERSALES/codigo.md",
+      "sha256": "6a19d478e0a88fa4cc92fb730745ca3104d5ddb0d166684a064256312ae072f6",
+      "bytes": 2013
+    },
+    {
+      "ruta": "UNIVERSALES/comunicaciones_seguras.md",
+      "sha256": "6850966e8259bbd05d44f529e8e3604ca2136cac10a1667b10c7e600c40e74bf",
+      "bytes": 1283
+    },
+    {
+      "ruta": "UNIVERSALES/criptografia.md",
+      "sha256": "4b17284fac3438cf2275a706c724ac43c2a2ea1ba3c302d8ae419fd32a48b579",
+      "bytes": 5501
+    },
+    {
+      "ruta": "UNIVERSALES/cumplimiento.md",
+      "sha256": "9f083a5de8b8d9bbacca1c3bbe538cca5d69c49edda4ee6ec4963d55c87e9f25",
+      "bytes": 320
+    },
+    {
+      "ruta": "UNIVERSALES/datos.md",
+      "sha256": "1f0ac5c93e31428f69ac181c8387fe286691713a54749886bbe3a836c41d2955",
+      "bytes": 341
+    },
+    {
+      "ruta": "UNIVERSALES/desarrollo_seguro.md",
+      "sha256": "3346c4647982b17314f8f97c9a2683eb436e437650a89fbdefc34bac707669bc",
+      "bytes": 1814
+    },
+    {
+      "ruta": "UNIVERSALES/documentacion.md",
+      "sha256": "9a505ec987d9f0630a20ab6dd75352398aa37d1569bf8ff5e692414ad89c4e4a",
+      "bytes": 2117
+    },
+    {
+      "ruta": "UNIVERSALES/equidad.md",
+      "sha256": "20048c254bbd9325ffb2ec1e771567d5899dcafeafb53fd753737a0a46abcdf3",
+      "bytes": 2411
+    },
+    {
+      "ruta": "UNIVERSALES/ficheros_grandes.md",
+      "sha256": "116ac902c87c6e7be01d35db081b56d707a66266d6615d61046db19a95c9c040",
+      "bytes": 3860
+    },
+    {
+      "ruta": "UNIVERSALES/gobernanza.md",
+      "sha256": "e333cc2348093cf67ecb4ddd92b83035d47d6f4eff6bca279dcf49a0fb4bc54c",
+      "bytes": 267
+    },
+    {
+      "ruta": "UNIVERSALES/ia.md",
+      "sha256": "08974817662f0d118c5dcf1d24d472f5f3d7a90d44289a11e1caccc03cea6c53",
+      "bytes": 3799
+    },
+    {
+      "ruta": "UNIVERSALES/identidad_y_acceso.md",
+      "sha256": "5636e03c30cce2c74fe8aec87a0532f809785229bc70fc4591ad6c87a926584d",
+      "bytes": 2156
+    },
+    {
+      "ruta": "UNIVERSALES/independencia_operativa.md",
+      "sha256": "de2e14f6aebe30fea61530396eb18975f35d7bec4aec951df0da1de760bf14c6",
+      "bytes": 1347
+    },
+    {
+      "ruta": "UNIVERSALES/infraestructura_segura.md",
+      "sha256": "7fdfb9e244b8f56342db6991ea2aed5ce18b06bb41817a41d20cb926779ea283",
+      "bytes": 1317
+    },
+    {
+      "ruta": "UNIVERSALES/licencias.md",
+      "sha256": "b9ed8ebe2238fc1e7a1dc50a007958e2192cde27cc624015f5a0c7b4a34109fe",
+      "bytes": 1895
+    },
+    {
+      "ruta": "UNIVERSALES/proteccion_datos.md",
+      "sha256": "570307b1a636f3a856d9842e22608baa54f33fa8c1d28c173c06471e62e95e1e",
+      "bytes": 1384
+    },
+    {
+      "ruta": "UNIVERSALES/pruebas.md",
+      "sha256": "8d4136f57e8535b0077d0db82a031165851ad12c23fea574f2afe78fb5ffbc0a",
+      "bytes": 2143
+    },
+    {
+      "ruta": "UNIVERSALES/repositorio.md",
+      "sha256": "efe9d2b769bfdf8b6f751f556d26aeae51c017a4dede3bd9e5e94c062c97e6f2",
+      "bytes": 2219
+    },
+    {
+      "ruta": "UNIVERSALES/resiliencia.md",
+      "sha256": "73e8a5b3a91ace9d3177c3c381608d8000af08eb25949a74f1a3eff008bd8eea",
+      "bytes": 1199
+    },
+    {
+      "ruta": "UNIVERSALES/seguridad.md",
+      "sha256": "c6cb31b33fc0873fdc58a4ba1dfc351cc515b4cbdc1889642bb8d5ffd3454116",
+      "bytes": 8608
+    },
+    {
+      "ruta": "UNIVERSALES/seguridad_fisica.md",
+      "sha256": "277effbc33b38514c49bbfccdcf3b2424a765eac4691113cb9baed3b1e3deab4",
+      "bytes": 978
+    },
+    {
+      "ruta": "UNIVERSALES/seguridad_ia.md",
+      "sha256": "bda5cadb863404db3bfd79b0233944c5f99ae43332cdd4082a0de5b295d7a2c4",
+      "bytes": 2051
+    },
+    {
+      "ruta": "UNIVERSALES/trazabilidad.md",
+      "sha256": "ed8ab938dbdb4b970c29d7a9fb126963afe5e8814423231c3ff52ec3c819a529",
+      "bytes": 774
+    },
+    {
+      "ruta": "UNIVERSALES/versionado.md",
+      "sha256": "59914961784e6c5f20398b82de9935d182aa9b6821d4576e673104025e9e93bd",
+      "bytes": 2958
+    },
+    {
+      "ruta": "VERIFICACION/SECURITY/catalogo.md",
+      "sha256": "112327320755af7b7b27f881241b7dcf34c2ee212ba6aa73ede65602a5c34acd",
+      "bytes": 3359
+    },
+    {
+      "ruta": "VERIFICACION/baterias.md",
+      "sha256": "c440245fa1d4d0bb7850af5fe21d2b08892ff43965586f610eceb1e1fef51c9e",
+      "bytes": 1051
+    },
+    {
+      "ruta": "VERIFICACION/catalogo-pruebas.md",
+      "sha256": "8f96e768b159020a869ce5aa72fb9cb7edd38a86fcbf4407d3a9d52abb82fe5e",
+      "bytes": 232
+    },
+    {
+      "ruta": "VERIFICACION/criterios-aceptacion.md",
+      "sha256": "6c4f1bd4a2ffb66af8ac3924f3589581f263150ced9e4325ab57e9678b9f4c0e",
+      "bytes": 254
+    },
+    {
+      "ruta": "docs/ARQUITECTURA.md",
+      "sha256": "b57fe98ff30bc6096505d708ea41a1a3c3d746aeb8fb6a8631f96ba63c193292",
+      "bytes": 61374
+    },
+    {
+      "ruta": "docs/ARQUITECTURA_MSDA.md",
+      "sha256": "7a814be4af6a748371b0b46dc141f0c14bf8767bb2c1270a6154630816217a6e",
+      "bytes": 31217
+    },
+    {
+      "ruta": "docs/AUDITORIA_COMPLETA.md",
+      "sha256": "43c841bc49e836908f0a6488e74cd53b42480275baca58f617c159b9109f49b4",
+      "bytes": 28442
+    },
+    {
+      "ruta": "docs/AUDITORIA_SEGURIDAD.md",
+      "sha256": "82e4cfe6c002da65cded98386e55b55e1328656a12dabdb221a30f12008ea32b",
+      "bytes": 3960
+    },
+    {
+      "ruta": "docs/BENCHMARK_AB.md",
+      "sha256": "4746dd9acd01c7e669e642e85aa9fa8369ef5bc91a7a7154d4e0efea572d224b",
+      "bytes": 15811
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0001-limite-de-ficheros.md",
+      "sha256": "057c43804d73a5567889a77a368be3dcb009abd8cd3d7b0821e99c1185835f9b",
+      "bytes": 1804
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0002-fragmentacion-por-niveles.md",
+      "sha256": "d3d76b6f2e13e166695d1f94e53361eeb0e71bf10a686984cb9f661559d7e393",
+      "bytes": 2305
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0003-rediseño-arquitectónico.md",
+      "sha256": "d97975c66571d142f2e83bf4feb2981d17ad125f9ced85099ce464fd53617e83",
+      "bytes": 19285
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0004-roadmap-changelog-automatizacion.md",
+      "sha256": "a6e3ac0d754b6bae04215fdb5a8974d995ebf489d1974de5e99a840c60641df8",
+      "bytes": 5328
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0005-modularidad-idiomatica-por-lenguaje.md",
+      "sha256": "ac79892b6f2ce998c848f32fdca361c0fa2a21161fdc4a1b162c15f2b6274e4b",
+      "bytes": 4695
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0006-convergencia-v1-v2.md",
+      "sha256": "b31aeef3ef02f866cc465d096acf30d68ebbc3305b1ea69236949034be0e186b",
+      "bytes": 4948
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0007-motor-flujos-y-detalle.md",
+      "sha256": "5ba1b832333c1deaf3592ccfeaf79c405ffc99ab9fc34a527fa4e024de7837fa",
+      "bytes": 2769
+    },
+    {
+      "ruta": "docs/DECISIONES/ADR-0008-arquitectura-datos-git-first.md",
+      "sha256": "61e4342c66a6773a9174f51f406a60e586c520c7844708da172f83d22a486c8c",
+      "bytes": 4604
+    },
+    {
+      "ruta": "docs/FICHA_ROADMAP_F4.1.md",
+      "sha256": "dcd00a486b252a4774ba91541bd7f195a278c0b3e7f8dc76423c8fe292db20f5",
+      "bytes": 3855
+    },
+    {
+      "ruta": "docs/IDEAS/NORMA_API.md",
+      "sha256": "4c8abf6ea6712a550ac67f20b82539247497e0051885136627e080b0ed159e64",
+      "bytes": 6914
+    },
+    {
+      "ruta": "docs/IDEAS/NORMA_MEMORIA.md",
+      "sha256": "904e52a46ee3273823e49a02fd8cdd837c1886904887789a3778295dc50199b8",
+      "bytes": 4667
+    },
+    {
+      "ruta": "docs/IDEAS/NORMA_SALIDA.md",
+      "sha256": "76b27e244c7ef309f7f2350f054b0defe485dd065a53bb472fe07d1cfa83d135",
+      "bytes": 1038
+    },
+    {
+      "ruta": "docs/IDEAS/SELLO.md",
+      "sha256": "25fcb4b207e302c2673d42334bb9051a9e63c1a99c77ce9154cef238998bb2c1",
+      "bytes": 3365
+    },
+    {
+      "ruta": "docs/INVENTARIO_FASE0.md",
+      "sha256": "4631dc93061860b9ae3fbf38555d2a1a1a4396a510257769a8449354c69c1ffb",
+      "bytes": 18318
+    },
+    {
+      "ruta": "docs/PERSONALIZACION.md",
+      "sha256": "fe5b0a0c250a643c715ef4285a7ae926051d676a9cb3c0892429b1c916124b80",
+      "bytes": 4764
+    },
+    {
+      "ruta": "docs/PLANTILLAS/FICHA_IDEA.md",
+      "sha256": "45c0b6cdeed64ecff3c45bb6c3527915b251ad6b907b822245e1fddea9498a82",
+      "bytes": 1452
+    },
+    {
+      "ruta": "docs/PLANTILLAS/FICHA_ROADMAP.md",
+      "sha256": "09f22eb2cd786d046f83c655f19aee523bc1c11c80585b9fefc175e99d1fc48c",
+      "bytes": 552
+    },
+    {
+      "ruta": "docs/PLANTILLAS/FICHA_TECNICA.md",
+      "sha256": "4584f54841f1dcc96ca2f37531d99cf8a7efa4baf1663d9fd93303397f9ef4ff",
+      "bytes": 5755
+    },
+    {
+      "ruta": "docs/PLAN_REMEDIACION_AUDITORIA.md",
+      "sha256": "f00f7665d2b4239b623f38e101f644110170bc22f1f3770dba695183154d723c",
+      "bytes": 10868
+    },
+    {
+      "ruta": "docs/ROADMAP.md",
+      "sha256": "5183ae837e70f5beb3ef11497383ce50a6f76f07ff6bb8ec515751ee466b8b21",
+      "bytes": 7612
+    },
+    {
+      "ruta": "docs/experimento-real-2026-12-11.jsonl",
+      "sha256": "b54f37d7dffc78da75a78d70597e61b49fa8525116f125d1e908965d64975076",
+      "bytes": 67180
+    },
+    {
+      "ruta": "docs/experimento-v2-2026-12-11.jsonl",
+      "sha256": "67c203b0c5b75d6012d7219894822f16e9437297a3543331e495c6ef22f5fba0",
+      "bytes": 67618
+    },
+    {
+      "ruta": "docs/seguridad/excepciones.md",
+      "sha256": "af2f991625d1b7a6891dda60539489b34b6b5cea06ae9861e8d67f2df7d92619",
+      "bytes": 612
+    },
+    {
+      "ruta": "docs/seguridad/matriz_ens.md",
+      "sha256": "0caeedc7bab6ded8d2d14a1a24536e64b835056dacd0a357132efa971159a2fd",
+      "bytes": 12231
+    },
+    {
+      "ruta": "instalar.ps1",
+      "sha256": "681d1a67d1f3a156c58bd8048be39d045a0bf33e9bfe27bbb24f822bd382b279",
+      "bytes": 3543
+    },
+    {
+      "ruta": "instalar.sh",
+      "sha256": "3e5facdce44008fd1bf6a12b1288516fbb324fc335d8389519adb234fed215b1",
+      "bytes": 2623
+    },
+    {
+      "ruta": "ruff.toml",
+      "sha256": "f431ffa330087179a5d9886132f4aee331a6a7f801ecbb0d90387daa81eaad7f",
+      "bytes": 247
+    },
+    {
+      "ruta": "sbom.spdx.json",
+      "sha256": "661876f7656590d59bdc4f6d2414a89871a9a46a198e32dfe293855a74585852",
+      "bytes": 8535
+    },
+    {
+      "ruta": "scripts/benchmark_ab.py",
+      "sha256": "165a051ebe2f2f672ed2a2c72cc41aab0afcdc61609cd005e32fdea4f0f9723a",
+      "bytes": 7703
+    },
+    {
+      "ruta": "scripts/check_ficheros_grandes.py",
+      "sha256": "91d0ee38066b01a74f0f5abb84fc19f0a9892be9da25087d8ba3c068bd6b6f66",
+      "bytes": 10209
+    },
+    {
+      "ruta": "scripts/experimento_v2.py",
+      "sha256": "694098c61b669c7c99dbe2ddd6b162bd5471ce6318139557d3a0eb25235b554e",
+      "bytes": 6815
+    },
+    {
+      "ruta": "scripts/publicar_norma.py",
+      "sha256": "733d08758abc08562b0fd2f356e2e19ade1281170557fe2fd7e2db75d2216e8e",
+      "bytes": 8780
+    },
+    {
+      "ruta": "scripts/registrar_experimento.py",
+      "sha256": "f26fb7a17a2c9978442615fc51a06b33c26eefaf1223589a80be3b11045b78c2",
+      "bytes": 7315
+    },
+    {
+      "ruta": "scripts/sbom.py",
+      "sha256": "476dfe624afd47606f2bc79d7876905aea18518c0d27215e98bd2ff996960496",
+      "bytes": 2814
+    },
+    {
+      "ruta": "scripts/verificar_dco.py",
+      "sha256": "8f842be9e14f2d18ffd723aa45ea8a314d97822a3a8b9f012ccb25bc0eff4b16",
+      "bytes": 3201
+    }
+  ]
+}

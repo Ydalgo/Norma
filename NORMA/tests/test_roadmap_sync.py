@@ -156,19 +156,17 @@ Fase 0 completada.
         count_2_fases = content.count("## 2. Fases")
         self.assertEqual(count_2_fases, 1)
 
-        # Contiene fases con checkboxes
+        # Contiene solo fases con tareas pendientes y sección Activos (sin Completados)
         self.assertIn("### Fase 0 - Fundacion", content)
         self.assertIn("### Fase 4.1 - Automatizacion roadmap/CHANGELOG", content)
-
-        # Contiene secciones Activos y Completados
+        self.assertNotIn("### Fase 3 - Adopcion", content)
         self.assertIn("## Activos", content)
-        self.assertIn("## Completados", content)
+        self.assertNotIn("## Completados", content)
 
-        # Tareas en secciones correctas
-        # PENDING no muestra estado, IN_PROGRESS y COMPLETED sí
+        # Solo tareas pendientes en ROADMAP.md; COMPLETED no aparece en ROADMAP.md
         self.assertIn("- [ ] Tarea 1 (ALTA) [phase: F0]", content)
         self.assertIn("- [ ] Tarea 2 (ALTA) [phase: F4.1] [milestone: M4.1-sync] (IN_PROGRESS)", content)
-        self.assertIn("- [x] Tarea 3 (ALTA) [phase: F3] [milestone: M3-adoptar] [release: 0.1.0]", content)
+        self.assertNotIn("Tarea 3 (ALTA)", content)
 
     def test_sync_roadmap_md_idempotent(self):
         """Segunda ejecución no cambia el archivo."""
@@ -363,11 +361,11 @@ Todas las modificaciones relevantes se registran aquí.
         self.assertIn("(IN_PROGRESS)", activos_section)
         self.assertIn("(BLOCKED)", activos_section)
 
-        # Completados (COMPLETED, CANCELLED) en ## Completados
-        self.assertIn("## Completados", content)
-        completados_section = content.split("## Completados")[1].split("##")[0]
-        self.assertIn("[x]", completados_section)  # COMPLETED
-        self.assertIn("[x]", completados_section)  # CANCELLED
+        # Completados y cancelados no aparecen en ROADMAP.md (los completados van a CHANGELOG.md)
+        self.assertNotIn("## Completados", content)
+        self.assertNotIn("[x]", content)
+        self.assertNotIn("Tarea 4", content)
+        self.assertNotIn("Tarea 5", content)
 
 
 if __name__ == "__main__":

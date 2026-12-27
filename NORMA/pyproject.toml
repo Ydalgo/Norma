@@ -1,6 +1,6 @@
 [project]
 name = "norma"
-version = "1.0.1"
+version = "1.1.0"
 description = "Herramientas de eficiencia y verificacion para agentes de desarrollo"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -19,6 +19,13 @@ Issues = "https://github.com/Ydalgo/Norma/issues"
 [project.scripts]
 norma = "norma.cli:main"
 norma-mcp = "norma.mcp.server:run_server"
+
+[project.optional-dependencies]
+fast = ["orjson>=3.9", "pathspec>=0.12"]
+ast = ["tree-sitter>=0.23", "tree-sitter-language-pack>=0.4"]
+security = ["pip-audit>=2.7"]
+dev = ["pytest>=8.0", "pytest-xdist>=3.5", "ruff>=0.6"]
+all = ["norma[fast,ast,security,dev]"]
 
 [tool.setuptools]
 include-package-data = true

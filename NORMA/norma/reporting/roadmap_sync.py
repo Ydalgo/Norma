@@ -223,23 +223,19 @@ def format_task_line(task: RoadmapTask, show_state: bool = True) -> str:
 
 
 def generate_phases_section(phases: list[PhaseInfo]) -> str:
-    """Genera la sección '## 2. Fases' con checkboxes."""
+    """Genera la sección '## 2. Fases' únicamente con fases y tareas pendientes."""
     lines = ["## 2. Fases", ""]
-
     for phase in phases:
+        pendientes = [t for t in phase.tasks if t.estado in ACTIVE_STATES]
+        if not pendientes:
+            continue
         lines.append(f"### {phase.name}")
         if phase.description:
-            lines.append(f">{phase.description}")
-            lines.append("")
-
-        if not phase.tasks:
-            lines.append("- [ ] *Sin tareas asignadas*")
-        else:
-            for task in phase.tasks:
-                lines.append(format_task_line(task, show_state=True))
-
+            lines.extend([f">{phase.description}", ""])
+        lines.extend(format_task_line(t, show_state=True) for t in pendientes)
         lines.append("")
-
+    if len(lines) == 2:
+        lines.extend(["*Sin tareas pendientes en el roadmap.*", ""])
     return "\n".join(lines)
 
 
@@ -361,12 +357,11 @@ def sync_roadmap_md(project_root: Path, roadmap_path: Optional[Path] = None, con
 
     phases, all_tasks = load_roadmap_from_db(project_root, conn)
 
-    # Generar secciones automáticas
+    # Generar secciones automáticas (solo pendientes; completados van a CHANGELOG.md)
     phases_section = generate_phases_section(phases)
     active_section = generate_active_section(all_tasks)
-    completed_section = generate_completed_section(all_tasks)
 
-    auto_content = f"{AUTO_START}\n{phases_section}\n{active_section}\n{completed_section}\n{AUTO_END}"
+    auto_content = f"{AUTO_START}\n{phases_section}\n{active_section}\n{AUTO_END}"
 
     # Leer archivo actual
     if roadmap_path.exists():
@@ -543,11 +538,10 @@ def check_sync(project_root: Path, conn: Optional[sqlite3.Connection] = None) ->
     # Simular sincronización en memoria
     phases, all_tasks = load_roadmap_from_db(project_root, conn)
 
-    # ROADMAP.md
+    # ROADMAP.md (solo pendientes; completados van a CHANGELOG.md)
     phases_section = generate_phases_section(phases)
     active_section = generate_active_section(all_tasks)
-    completed_section = generate_completed_section(all_tasks)
-    expected_auto = f"{AUTO_START}\n{phases_section}\n{active_section}\n{completed_section}\n{AUTO_END}"
+    expected_auto = f"{AUTO_START}\n{phases_section}\n{active_section}\n{AUTO_END}"
 
     roadmap_path = repo_root / "docs" / "ROADMAP.md"
     roadmap_ok = True

@@ -7,6 +7,20 @@ import json
 import re
 
 from ..dependencias import SCHEMA, SCHEMA_VERSION
+from .output_detalle import aplicar_detalle_minimo, inyectar_run_id, ordenar_por_severidad
+
+__all__ = [
+    "ESTADOS",
+    "DETALLES_VALIDOS",
+    "TIPOS_CANONICOS",
+    "build_result",
+    "emit",
+    "compactar_evidencia_vibecoding",
+    "compactar",
+    "aplicar_detalle",
+    "inyectar_run_id",
+    "ordenar_por_severidad",
+]
 
 ESTADOS = ("ok", "incidencias", "error")
 DETALLES_VALIDOS = ("minimo", "resumen", "completo")
@@ -47,6 +61,8 @@ TIPOS_CANONICOS = frozenset(
         "puerto",
         "sello",
         "preflight",
+        "gobernanza",
+        "memoria",
     }
 )
 
@@ -218,7 +234,7 @@ def compactar(
     if compactar_evidencia:
         resultado = compactar_evidencia_vibecoding(resultado)
 
-    incidencias = resultado.get("incidencias") or []
+    incidencias = ordenar_por_severidad(list(resultado.get("incidencias") or []))
     if len(incidencias) <= limite:
         return resultado
 
@@ -281,18 +297,7 @@ def aplicar_detalle(resultado: dict, detalle: str = "completo") -> dict:
     if detalle == "completo":
         return resultado
     if detalle == "minimo":
-        ev_orig = resultado.get("evidencia")
-        ev_min = {"run_id": ev_orig["run_id"]} if isinstance(ev_orig, dict) and "run_id" in ev_orig else {}
-        return {
-            "schema": resultado.get("schema", SCHEMA),
-            "ok": resultado.get("ok"),
-            "version": resultado.get("version", SCHEMA_VERSION),
-            "tipo": resultado.get("tipo"),
-            "estado": resultado.get("estado"),
-            "resumen": resultado.get("resumen"),
-            "incidencias": resultado.get("incidencias") or [],
-            "evidencia": ev_min,
-        }
+        return aplicar_detalle_minimo(resultado, schema=SCHEMA, schema_version=SCHEMA_VERSION)
     # resumen: conserva escalares y descarta listas largas si no hay fallos
     ev_orig = resultado.get("evidencia")
     fallidos = int((resultado.get("resumen") or {}).get("fallidos", 0) or 0)

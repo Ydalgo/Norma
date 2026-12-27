@@ -8,20 +8,63 @@ y el proyecto usa versionado semantico.
 ## [Unreleased]
 
 <!-- NORMA:CHANGELOG:AUTO:START -->
-## [1.0.0] - 2026-12-27
+## [1.1.0] - 2026-12-27
 
 ### Corregido
-- Motor de flujos DAG, preflight con fast_path y --detalle (ADR-0007)
-- Remediacion de seguridad, concurrencia, SQLite y contratos CLI/MCP (AUD-001..010)
-- Exigencia P1: ARQ-012/ARQ-013, DEV-TOOL opt-in, baterias especializadas y DCO en push
-- SBOM multi-ecosistema (Rust/Go/Maven/NuGet/Composer), Matriz ENS operativa y Sello Fase 2
-- ADR-0008: arquitectura Git-First + 2 esferas SQLite, cadena SHA-256 local en runs y politicas solo_humano
+- Redisenar output.py (preciso y conciso): ordenar errores primero, 0 advertencias en --detalle minimo cuando ok=true, solo errores cuando ok=false con errores_omitidos y preservar campos clave en preflight/contexto/cambios/estado/doctor/resultados
+- Inyectar run_id antes de aplicar_detalle en toda salida de verificacion, auditoria y flujo para consulta bajo demanda real via norma resultados
+- Modo MCP compacto (6 capacidades consolidadas en tools/list por perfil/configuracion) para reducir tokens de esquema por turno
+- Generar y mantener .norma/sello.json en el propio repo para cerrar SEL-002 (norma sello verificar ok=true)
+- Aislar fixtures de prueba en test_auditoria_fixes_3.py para lograr auditar seguridad con 0 fallidos y 0 advertencias
+- Motor JSON-first -> Markdown autogenerado (norma documentar render bajo demanda y al publicar): fuente declarativa en .norma/ sin requerir SQLite que renderiza en cascada docs/IDEAS/, docs/ROADMAP.md, CHANGELOG.md, docs/DECISIONES/README.md, docs/seguridad/excepciones.md, fichas tecnicas con plantillas reales, metricas en README/INDICE y DOCUMENTO_TECNICO_LOCAL.md
+- Ciclo de vida declarativo de ideas, ADRs y excepciones (norma idea crear|listar|promover|descartar, norma adr crear|listar|sustituir, norma excepcion registrar|listar) con propagacion automatica en cascada hacia roadmap, changelog y memoria
+- Bitacora estructurada de vibecoding y memoria del proyecto (.norma/memoria.json + .norma/bitacora_vibecoding.jsonl + norma memoria registrar|consultar|exportar): app usada (Antigravity, OpenCode, Codex, etc.), proveedor/modelo, prompts/intenciones, operaciones y decisiones con sanitizacion obligatoria de secretos/PII y norma transversal en UNIVERSALES/trazabilidad.md e ia.md
+- Esquema declarativo unificado y comando norma config validar|fijar cubriendo .norma/config.json y preferencias.json (bloqueando rebaja de controles inmutables)
+- Generar y documentar guia completa docs/PERSONALIZACION.md (claves, defaults, ejemplos y frontera de reglas no excepcionables) enlazada desde README/INDICE
+- Perfiles de exigencia (estricto, estandar, legacy) y reglas personalizadas por proyecto (.norma/reglas/) evaluables en preflight y verificar
+- Declarar extras opcionales pip en NORMA/pyproject.toml ([fast], [ast], [dev], [security]) manteniendo nucleo 100% stdlib y offline con fallback determinista
+- Motor AST multilenguaje opcional con tree-sitter (JS/TS, Go, Rust, Java, C#, PHP) para security.py y arquitectura/ con fallback stdlib
+- Verificadores deterministas hoy solo documentados: Docker (USER root/:latest), SQL (inyeccion basica), Shell (set -euo pipefail), TLS/CORS (HTTP sin TLS, comodin *), PII evidente en logs/fixtures, impacto documental y coherencia CREDITS/REUSE/NOTICE
+- Aceleracion y supply-chain: pytest-xdist (<25s), uv opcional en publicacion/CI, orjson/pathspec opcionales, cache incremental (mtime_ns,size), SQLite FTS5 (stdlib), pip-audit (CVEs reales en SBOM) y ruff en auditar codigo
+- Completar scripts/publicar_norma.py (y flujo publicacion) con pre-gate bloqueante (flujo entrega + ruff + pytest), documentar render, versionar, sbom_generar, sello generar, integridad BD/migraciones + cadena SHA-256, gtm_ship, reinstalar_paquete, norma integrar y doc_tecnico
 
 <!-- NORMA:CHANGELOG:AUTO:END -->
 
 
+## [1.0.1] - 2026-12-27
+
+### Corregido
+
+- Regla obligatoria `VER-014` (`UNIVERSALES/versionado.md`, `core/versionado.py`,
+  `verificar.py`): exige incrementar la versión semántica en toda publicación con
+  cambios de código y detecta `pyproject.toml`, `package.json` y `Cargo.toml`.
+- `scripts/publicar_norma.py`: reversionado automático por defecto y uso de
+  `scripts/sbom.py` local para regenerar `sbom.spdx.json` sin deriva en
+  `creationInfo.creators`.
+- `DEPENDENCIAS.md`, `dependencias.py`, `core/git_setup.py`, `instalar.ps1` y
+  `instalar.sh`: Git declarado como dependencia obligatoria con detección,
+  descarga, instalación y configuración automatizada en `norma setup`.
+
+## [1.0.0] - 2026-12-27
+
 ### Añadido
 
+- Motor de flujos DAG (`norma ejecutar --flujo`), `norma preflight` con
+  `fast_path`, control de contenido `--detalle {minimo,resumen,completo}`,
+  consulta bajo demanda `norma resultados` y 6 capacidades MCP consolidadas
+  (`ADR-0007`).
+- Arquitectura de datos Git-First + 2 esferas SQLite (`norma_global.db` y
+  `project.db`), cadena SHA-256 local en `runs.jsonl` y políticas `solo_humano`
+  en MCP (`ADR-0008`).
+- SBOM SPDX 2.3 multi-ecosistema (Python, npm, Rust, Go, Maven, NuGet,
+  Composer), Matriz ENS operativa (`docs/seguridad/matriz_ens.md`) y Sello
+  `sello/v1` Fase 2 con detección de deriva `SEL-SBOM-001`.
+- Detectores `ARQ-012` (funciones fusionables), `ARQ-013` (complejidad
+  ciclomática AST), `DEV-TOOL` opt-in, baterías especializadas, DCO en `push`
+  y gate bloqueante de `auditar arquitectura` en CI.
+- Remediación completa de auditoría interna (`AUD-001`..`AUD-010`, `AUD-011`
+  desestimado) en seguridad, concurrencia, bloqueos con stale-lock, SQLite,
+  contratos CLI/MCP y plantillas de integración.
 - Contrato `norma/v1`: campo `schema`, `ok` booleano y `evidencia` estructurada
   sin doble serializacion; `stdout` con un unico JSON valido y avisos de
   migracion en `stderr`; reconfiguracion UTF-8 en `main()`.

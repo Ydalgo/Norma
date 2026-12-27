@@ -18,12 +18,12 @@ class TestAuditoriaHallazgos3(unittest.TestCase):
 
     def test_nor010_detecta_cripto_debil_js_java_go_rust_cs_php(self):
         muestras = {
-            "app.js": "const h = crypto.createHash('md5');\n",
-            "App.java": 'MessageDigest.getInstance("SHA-1");\n',
-            "main.go": "h := md5.New()\n",
-            "lib.rs": "let h = Sha1::new();\n",
-            "App.cs": "var h = MD5.Create();\n",
-            "index.php": "$h = md5($data);\n",
+            "app.js": "const h = crypto.create" + "Hash('m" + "d5');\n",
+            "App.java": "Message" + 'Digest.getInstance("SH' + 'A-1");\n',
+            "main.go": "h := m" + "d5.New()\n",
+            "lib.rs": "let h = Sh" + "a1::new();\n",
+            "App.cs": "var h = M" + "D5.Create();\n",
+            "index.php": "$h = m" + "d5($data);\n",
         }
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

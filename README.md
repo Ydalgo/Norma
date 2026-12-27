@@ -86,7 +86,11 @@ Para proyectos con o sin paquete Python (`base` / `con_paquete` autodetectados):
 python scripts/publicar_norma.py -m "Descripción del cambio"
 ```
 
-Ejecuta en secuencia: `gtm ship --all -m "..."` → *(si hay `pyproject.toml`)* `pip install --no-build-isolation --no-deps` → `norma doc-tecnico generar --repo .`. Admite `--dry-run`, `--sin-ship` y `--sin-paquete`.
+Ejecuta en secuencia: pre-gate (`flujo entrega` + `pytest`) → `versionar` (`VER-014`) → `sbom_generar` → `render` → `roadmap_sync` → `sello_generar` → `gtm ship --all -m "..."` → *(si hay `pyproject.toml`)* `pip install --no-build-isolation --no-deps` → *(si es NORMA)* `norma integrar --save-root` → `norma doc-tecnico generar --repo .`. Admite `--nivel {parche,menor,mayor}`, `--dry-run`, `--sin-pregate`, `--sin-pruebas`, `--sin-versionar`, `--sin-ship` y `--sin-paquete`.
+
+### Personalización
+
+Consulta la guía completa en [docs/PERSONALIZACION.md](docs/PERSONALIZACION.md) (`norma config validar|mostrar|fijar`, `norma preferencias`, perfiles `estricto`/`estandar`/`legacy` y reglas locales `.norma/reglas/*.json`).
 
 ## Contrato de salida (`norma/v1`)
 
@@ -107,7 +111,7 @@ Flags globales CLI: `--modo {vibecoding,governance}` (por defecto `vibecoding`),
 
 ## Integración con agentes (MCP)
 
-El servidor MCP usa transporte `stdio` y expone actualmente **20 herramientas** (`NORMA/norma/mcp/tools.py`), con transición planificada hacia 6 capacidades consolidadas según [ADR-0007](docs/DECISIONES/ADR-0007-motor-flujos-y-detalle.md):
+El servidor MCP usa transporte `stdio` y expone **26 herramientas** (20 heredadas + 6 capacidades consolidadas según [ADR-0007](docs/DECISIONES/ADR-0007-motor-flujos-y-detalle.md)). Con `NORMA_MCP_PERFIL=compacto` expone únicamente las 6 capacidades consolidadas para ahorrar contexto:
 
 ```bash
 python -m norma.mcp.server

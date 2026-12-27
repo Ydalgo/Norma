@@ -3,14 +3,14 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "sbom-norma",
-  "documentNamespace": "https://spdx.org/spdxdocs/norma-1.0.1",
+  "documentNamespace": "https://spdx.org/spdxdocs/norma-1.1.0",
   "creationInfo": {
-    "created": "2026-12-27T10:34:02Z",
+    "created": "2026-12-27T19:15:21Z",
     "creators": [
-      "Tool: norma-sbom 1.0.1"
+      "Tool: norma-sbom 1.1.0"
     ]
   },
-  "comment": "SBOM generado por norma-sbom. Alcance: dependencias declaradas en manifiestos del arbol (runtime, desarrollo y construccion). Estados: declarada (solo manifiesto), resuelta (version fijada en lockfile), verificada (fichero local analizado con SHA-256). Campo temporal unico: creationInfo.created. Resumen: 1 paquete (1 declarada, 0 resueltas, 0 verificadas).",
+  "comment": "SBOM generado por norma-sbom. Alcance: dependencias declaradas en manifiestos del arbol (runtime, desarrollo y construccion). Estados: declarada (solo manifiesto), resuelta (version fijada en lockfile), verificada (fichero local analizado con SHA-256). Campo temporal unico: creationInfo.created. Resumen: 10 paquetes (10 declaradas, 0 resueltas, 0 verificadas).",
   "documentDescribes": [
     "SPDXRef-Package-norma"
   ],
@@ -24,7 +24,112 @@
       "licenseDeclared": "EUPL-1.2 OR AGPL-3.0-only",
       "licenseConcluded": "EUPL-1.2 OR AGPL-3.0-only",
       "comment": "Paquete raiz del arbol analizado (manifiesto: NORMA/pyproject.toml)",
-      "versionInfo": "1.0.1"
+      "versionInfo": "1.1.0"
+    },
+    {
+      "name": "norma",
+      "SPDXID": "SPDXRef-Package-python-norma",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/norma"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; alcance: desarrollo; extras: ast, dev, fast, security"
+    },
+    {
+      "name": "orjson",
+      "SPDXID": "SPDXRef-Package-python-orjson",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/orjson"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=3.9; alcance: desarrollo"
+    },
+    {
+      "name": "pathspec",
+      "SPDXID": "SPDXRef-Package-python-pathspec",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/pathspec"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=0.12; alcance: desarrollo"
+    },
+    {
+      "name": "pip-audit",
+      "SPDXID": "SPDXRef-Package-python-pip-audit",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/pip-audit"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=2.7; alcance: desarrollo"
+    },
+    {
+      "name": "pytest",
+      "SPDXID": "SPDXRef-Package-python-pytest",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/pytest"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=8.0; alcance: desarrollo"
+    },
+    {
+      "name": "pytest-xdist",
+      "SPDXID": "SPDXRef-Package-python-pytest-xdist",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/pytest-xdist"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=3.5; alcance: desarrollo"
+    },
+    {
+      "name": "ruff",
+      "SPDXID": "SPDXRef-Package-python-ruff",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/ruff"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=0.6; alcance: desarrollo"
     },
     {
       "name": "setuptools",
@@ -40,6 +145,36 @@
         }
       ],
       "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=61; alcance: construccion"
+    },
+    {
+      "name": "tree-sitter",
+      "SPDXID": "SPDXRef-Package-python-tree-sitter",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/tree-sitter"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=0.23; alcance: desarrollo"
+    },
+    {
+      "name": "tree-sitter-language-pack",
+      "SPDXID": "SPDXRef-Package-python-tree-sitter-language-pack",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "externalRefs": [
+        {
+          "category": "PACKAGE-MANAGER",
+          "type": "purl",
+          "value": "pkg:pypi/tree-sitter-language-pack"
+        }
+      ],
+      "comment": "estado: declarada; origen: NORMA/pyproject.toml; especificador declarado: >=0.4; alcance: desarrollo"
     }
   ],
   "files": [
@@ -49,7 +184,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "value": "fb38979d3db3c07ba0f691f26d0c4b1227d95651223ab0ed81c0f872c1409a12"
+          "value": "2a9d3897413ca0069fe2912f5d8b9383aedaac9270a3ca75e9e532174089a58b"
         }
       ]
     }
@@ -68,7 +203,52 @@
     {
       "spdxElementId": "SPDXRef-Package-norma",
       "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-norma"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-orjson"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-pathspec"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-pip-audit"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-pytest"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-pytest-xdist"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-ruff"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
       "relatedSpdxElement": "SPDXRef-Package-python-setuptools"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-tree-sitter"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-norma",
+      "relationshipType": "DEV_DEPENDENCY",
+      "relatedSpdxElement": "SPDXRef-Package-python-tree-sitter-language-pack"
     }
   ]
 }
