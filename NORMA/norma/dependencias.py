@@ -42,7 +42,7 @@ from typing import Any, Optional
 APP_NOMBRE: str = "NORMA"
 APP_SLUG: str = "norma"
 APP_DIR_NAME: str = "norma"
-APP_VERSION: str = "1.1.1"
+APP_VERSION: str = "1.1.2"
 APP_URL: str = "https://github.com/Ydalgo/Norma"
 APP_AUTOR: str = "Ydalgo"
 APP_LICENCIA: str = "EUPL-1.2 OR AGPL-3.0-only"

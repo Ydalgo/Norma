@@ -1,6 +1,6 @@
 [project]
 name = "norma"
-version = "1.1.1"
+version = "1.1.2"
 description = "Herramientas de eficiencia y verificacion para agentes de desarrollo"
 readme = "README.md"
 requires-python = ">=3.9"

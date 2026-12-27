@@ -33,7 +33,7 @@ from .core.actualizador_normativo import (
     listar_fuentes,
     marcar_adaptada,
 )
-from .reporting.roadmap_sync import sync_all, check_sync
+from .core.roadmap_fuente import resultado_roadmap_sync
 
 from .cli_parsers import construir_parser
 
@@ -232,53 +232,9 @@ def despachar_gobernanza(args, repo: str, compact: bool, pretty: bool, _salida):
         return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "roadmap":
-        sub = getattr(args, "sub", None)
-        if sub == "sync":
-            if getattr(args, "check_only", False):
-                roadmap_ok, changelog_ok = check_sync(Path(repo))
-                resultado = build_result(
-                    tipo="roadmap_sync",
-                    estado="ok" if (roadmap_ok and changelog_ok) else "incidencias",
-                    resumen={
-                        "verificados": 2 if (roadmap_ok and changelog_ok) else 1,
-                        "superados": 2 if (roadmap_ok and changelog_ok) else 1,
-                        "fallidos": 0 if (roadmap_ok and changelog_ok) else 1,
-                        "advertencias": 0,
-                    },
-                    incidencias=[] if (roadmap_ok and changelog_ok) else [
-                        {
-                            "identificador": "ROADMAP-SYNC-001",
-                            "tipo": "roadmap",
-                            "severidad": "error",
-                            "referencia": "ROADMAP.md/CHANGELOG.md",
-                            "detalle": f"Deriva detectada: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
-                        }
-                    ],
-                    evidencia={
-                        "check_only": True,
-                        "roadmap_ok": roadmap_ok,
-                        "changelog_ok": changelog_ok,
-                    },
-                )
-                return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
-            else:
-                r_changed, c_changed = sync_all(Path(repo))
-                resultado = build_result(
-                    tipo="roadmap_sync",
-                    estado="ok",
-                    resumen={
-                        "verificados": 2,
-                        "superados": 2,
-                        "fallidos": 0,
-                        "advertencias": 0,
-                    },
-                    incidencias=[],
-                    evidencia={
-                        "roadmap_changed": r_changed,
-                        "changelog_changed": c_changed,
-                    },
-                )
-                return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
+        if getattr(args, "sub", None) == "sync":
+            resultado = resultado_roadmap_sync(repo, check_only=bool(getattr(args, "check_only", False)))
+            return _salida(resultado, args.modo, repo, compact=compact, pretty=pretty)
 
     if args.comando == "normativa":
         sub = getattr(args, "sub", None)

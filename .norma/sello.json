@@ -1,14 +1,14 @@
 {
   "schema": "sello/v1",
-  "generado_en": "2026-12-27T19:19:37.843791+00:00",
+  "generado_en": "2026-12-27T19:30:56.490051+00:00",
   "herramienta": {
     "nombre": "norma",
-    "version": "1.1.1"
+    "version": "1.1.2"
   },
   "licencia": "EUPL-1.2 OR AGPL-3.0-only",
   "procedencia": {
     "es_git": true,
-    "commit": "c38659726085b542155cfb3fa8e0c664edcc99fa",
+    "commit": "2e0569673b8867ed2b82307b14014cf372c53275",
     "rama": "main",
     "arbol_limpio": false
   },
@@ -19,14 +19,14 @@
     "incidencias": 1
   },
   "atestacion": {
-    "ultimo_run_id": "ca136cc5354642489c872f0f019c0eeb",
+    "ultimo_run_id": "075653bd013a44d9a97dd51c3cd7b69f",
     "ultimo_run_tipo": "roadmap_sync",
     "ultimo_run_estado": "ok",
     "sbom_ruta": "sbom.spdx.json",
-    "sbom_sha256": "4661a365857ae7abf51ed2f5a2cec8cf899e4c0fb0fcacf6729292c7e27a22e1"
+    "sbom_sha256": "13b470702a1b5f8611d13b959a38a9eb59f6039a1b17fe9e5a83181a55e5a290"
   },
   "total_artefactos": 373,
-  "digest_raiz": "8ea70a6e746fd1fb2a446c14338f31c4e2955e10ff4f4ccff9fba53c455ead0f",
+  "digest_raiz": "9b1b012bee4551259706fdc832a3e4b9a9da6f4feb8d11ad4866fccf9b5021df",
   "artefactos": [
     {
       "ruta": ".editorconfig",
@@ -60,8 +60,8 @@
     },
     {
       "ruta": ".norma/baseline_arquitectura.json",
-      "sha256": "9b8ae5f81d75cd2a5f8eb32d09c499c6d68fdf1ca9519d4788949c9f7f4dbadc",
-      "bytes": 9792
+      "sha256": "c106889d6a75c427ea12157564fe024a3f1834382612ab47d882e57156a39577",
+      "bytes": 9390
     },
     {
       "ruta": ".norma/bitacora_vibecoding.jsonl",
@@ -310,8 +310,8 @@
     },
     {
       "ruta": "NORMA/norma/analyzers/security.py",
-      "sha256": "ae71b17105fa8a171c7efcf7b9abbc77e417623f202e574662f5dd8e759da661",
-      "bytes": 25657
+      "sha256": "39b7cc6acc3ae3f41befeb302164e9bc6332782fcd5736f691855e483b4c45ad",
+      "bytes": 25613
     },
     {
       "ruta": "NORMA/norma/analyzers/security_excepciones.py",
@@ -380,8 +380,8 @@
     },
     {
       "ruta": "NORMA/norma/cli_handlers_gobernanza.py",
-      "sha256": "6ebde31ac9f1a53e4ca5dd885e2e683cc63bfd48c6847830717907163f008d54",
-      "bytes": 15696
+      "sha256": "cf597d3035ea989b211c36b3791d2f525f42242c0012ac6a9ee037bce7de1114",
+      "bytes": 13640
     },
     {
       "ruta": "NORMA/norma/cli_handlers_sistema.py",
@@ -430,8 +430,8 @@
     },
     {
       "ruta": "NORMA/norma/core/config.py",
-      "sha256": "b6df819ed6b04d865e682632a55434c13b587dabe35ed8bdd02b78dd9d2ac0a3",
-      "bytes": 5733
+      "sha256": "20b8baef21e1796b92ae649dc45a5eede877da95a061d5c0d2251dbf5fa0cd8b",
+      "bytes": 6368
     },
     {
       "ruta": "NORMA/norma/core/config_esquema.py",
@@ -440,8 +440,8 @@
     },
     {
       "ruta": "NORMA/norma/core/doc_tecnico.py",
-      "sha256": "4b2aee5060a5e6ad01f937c74717357c1a7d1783bb2bf9809fc4415cc145f649",
-      "bytes": 7276
+      "sha256": "9e8352768d158d91ada976e0668d86485cc005b8c268c6c84d1c325e6ab1af6c",
+      "bytes": 7101
     },
     {
       "ruta": "NORMA/norma/core/flujos.py",
@@ -500,8 +500,8 @@
     },
     {
       "ruta": "NORMA/norma/core/output_detalle.py",
-      "sha256": "dce628a6ee02476fb4e84ecc5e7aa0f26626df88bf28314fe733bf22964615b2",
-      "bytes": 4603
+      "sha256": "bcb744b00f85939f16c4902e75423a73e71a9e6d26f96d2943efd15474c6a7c0",
+      "bytes": 6588
     },
     {
       "ruta": "NORMA/norma/core/politicas.py",
@@ -530,8 +530,8 @@
     },
     {
       "ruta": "NORMA/norma/core/roadmap_fuente.py",
-      "sha256": "30030062fe80c0cb965ae23995a040cb2b496ecaa6888cc86c47b2ea6a4786a9",
-      "bytes": 6565
+      "sha256": "7a9ae9c300689fbfa022035f532b506578af7e2803b5a4d90f7ace0d032a7a97",
+      "bytes": 7696
     },
     {
       "ruta": "NORMA/norma/core/runs.py",
@@ -585,7 +585,7 @@
     },
     {
       "ruta": "NORMA/norma/dependencias.py",
-      "sha256": "c9607434dfc7d0834ecdfd2a63f05911b6a25e7f73cfd80c01b6cf166608c65a",
+      "sha256": "ebcb515d11def9bc28c53fd409481b84510e9a6249a61b171a9a5d36b4dd1a49",
       "bytes": 23701
     },
     {
@@ -635,8 +635,8 @@
     },
     {
       "ruta": "NORMA/norma/estructura.py",
-      "sha256": "4f265c66bba9cf010b65c428bfeaa3aafd8c4937e1426ed2083b67a8c2f1d2d7",
-      "bytes": 7700
+      "sha256": "8285cc34e2af14f575eb360bbf25dbdeaf66c20fdd431dd2646b6419137aeb0a",
+      "bytes": 6559
     },
     {
       "ruta": "NORMA/norma/evaluation/__init__.py",
@@ -685,8 +685,8 @@
     },
     {
       "ruta": "NORMA/norma/licencias.py",
-      "sha256": "ee2778429a077112ab275ebc55af96af806cae0cb827aa5802a2839d53b9bbd2",
-      "bytes": 13391
+      "sha256": "5ac2b76b27be547ae1772e27d34d5d892126c882240683c6dc15101370b12a9a",
+      "bytes": 12267
     },
     {
       "ruta": "NORMA/norma/mcp/__init__.py",
@@ -695,8 +695,8 @@
     },
     {
       "ruta": "NORMA/norma/mcp/server.py",
-      "sha256": "53ae04c7db0a6bc4429b723fbbfc3612aa19e4616b7bd07edb3aa039e7f0e4f5",
-      "bytes": 17834
+      "sha256": "58f2cd9385cb9f0d4d46a8ba963c5f92eab39d947d09028b5e0cf84f1811e6c2",
+      "bytes": 16525
     },
     {
       "ruta": "NORMA/norma/mcp/tools.py",
@@ -785,8 +785,8 @@
     },
     {
       "ruta": "NORMA/norma/personalizar.py",
-      "sha256": "b02aeb443f3fde3476fdc189aaa7600f1a7cc9b46349aea143d5d7f900b87944",
-      "bytes": 2031
+      "sha256": "bdc2d007608c3ee331a5014089eb6ebece62c70485de87c0369fbdbec356705c",
+      "bytes": 1662
     },
     {
       "ruta": "NORMA/norma/plantillas/DCO",
@@ -1035,7 +1035,7 @@
     },
     {
       "ruta": "NORMA/pyproject.toml",
-      "sha256": "be7e57d2932dd390c5195d5f79d44442c010feb24db230f690a7d969b0e2afd6",
+      "sha256": "c9b3d06004445e052aaf6ee2f637e0c3af2228b87247c849675bae9ce638ce2b",
       "bytes": 1523
     },
     {
@@ -1855,7 +1855,7 @@
     },
     {
       "ruta": "sbom.spdx.json",
-      "sha256": "4661a365857ae7abf51ed2f5a2cec8cf899e4c0fb0fcacf6729292c7e27a22e1",
+      "sha256": "13b470702a1b5f8611d13b959a38a9eb59f6039a1b17fe9e5a83181a55e5a290",
       "bytes": 8535
     },
     {

@@ -112,23 +112,25 @@ def _seccion_cli_mcp() -> list[str]:
         return ["- *No disponible fuera del paquete NORMA.*"]
 
 
+def _anexar_lista_enlaces(lineas: list[str], titulo: str, base_url: str, rutas: list[str]) -> None:
+    if rutas:
+        lineas.extend(["", titulo, ""])
+        lineas.extend(f"- {_enlace(base_url, r)}" for r in rutas)
+
+
 def generar_doc_tecnico_markdown(repo: str = ".") -> str:
     """Construye el contenido Markdown actualizado del documento tecnico local."""
     root = Path(repo).resolve()
     base_url = _url_base_github(root)
     tecs = _tecnologias(root)
     herramientas = detectar_herramientas_dev(tecs)
-    adrs = _listar_md(root, "docs/DECISIONES")
-    fichas_tec = _listar_md(root, "TECNOLOGIAS")
-    universales = _listar_md(root, "UNIVERSALES")
 
     lineas: list[str] = [
         f"# {root.name} — Documento Técnico Completo (Local, NO subir a GitHub)",
         "",
         "> **Generado automáticamente por `norma.core.doc_tecnico`.**",
         "> Este archivo está excluido de Git mediante `.gitignore` (`docs/DOCUMENTO_TECNICO_LOCAL.md`).",
-        "> Las altas y bajas de módulos, normas, ADRs, comandos y herramientas se propagan",
-        "> automáticamente al regenerarlo.",
+        "> Las altas y bajas de módulos, normas, ADRs, comandos y herramientas se propagan al regenerarlo.",
         "",
         "## 1. Resumen del repositorio",
         "",
@@ -148,31 +150,15 @@ def generar_doc_tecnico_markdown(repo: str = ".") -> str:
 
     lineas.extend(["", "## 2. Arquitectura y volumen real", ""])
     lineas.extend(_seccion_paquetes(root, base_url))
-
     if (root / "NORMA" / "norma" / "cli.py").is_file():
         lineas.extend(["", "## 3. Interfaces activas (CLI y MCP)", ""])
         lineas.extend(_seccion_cli_mcp())
 
-    lineas.extend(["", "## 4. Documentos clave", ""])
-    for clave in ("AGENTS.md", "INDICE.md", "CREDITS.md", "CHECKLIST.md", "CHANGELOG.md", "docs/ROADMAP.md", "docs/ARQUITECTURA.md", "docs/ARQUITECTURA_MSDA.md"):
-        if (root / clave).is_file():
-            lineas.append(f"- {_enlace(base_url, clave)}")
-
-    if adrs:
-        lineas.extend(["", "## 5. Decisiones arquitectónicas (ADRs)", ""])
-        for adr in adrs:
-            lineas.append(f"- {_enlace(base_url, adr)}")
-
-    if fichas_tec:
-        lineas.extend(["", "## 6. Normas por tecnología (`NORMA-DEV`)", ""])
-        for ficha in fichas_tec:
-            lineas.append(f"- {_enlace(base_url, ficha)}")
-
-    if universales:
-        lineas.extend(["", "## 7. Normas universales", ""])
-        for uni in universales:
-            lineas.append(f"- {_enlace(base_url, uni)}")
-
+    claves = ("AGENTS.md", "INDICE.md", "CREDITS.md", "CHECKLIST.md", "CHANGELOG.md", "docs/ROADMAP.md", "docs/ARQUITECTURA.md", "docs/ARQUITECTURA_MSDA.md")
+    _anexar_lista_enlaces(lineas, "## 4. Documentos clave", base_url, [k for k in claves if (root / k).is_file()])
+    _anexar_lista_enlaces(lineas, "## 5. Decisiones arquitectónicas (ADRs)", base_url, _listar_md(root, "docs/DECISIONES"))
+    _anexar_lista_enlaces(lineas, "## 6. Normas por tecnología (`NORMA-DEV`)", base_url, _listar_md(root, "TECNOLOGIAS"))
+    _anexar_lista_enlaces(lineas, "## 7. Normas universales", base_url, _listar_md(root, "UNIVERSALES"))
     return "\n".join(lineas) + "\n"
 
 

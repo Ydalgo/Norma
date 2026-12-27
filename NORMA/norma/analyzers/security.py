@@ -134,10 +134,6 @@ def _es_texto(path: Path) -> bool:
     return path.suffix.lower() in _EXT_TEXTO
 
 
-def _config(root: Path) -> dict:
-    return leer_config(root)
-
-
 def _declara_pqc(root: Path) -> bool:
     """PQC completa: inventario + plan de migracion, no solo una declaración."""
     declara = root / "UNIVERSALES" / "criptografia.md"
@@ -148,7 +144,7 @@ def _declara_pqc(root: Path) -> bool:
             texto = ""
         if "inventario" in texto and "migraci" in texto:
             return True
-    datos = _config(root)
+    datos = leer_config(root)
     for seccion in (datos.get("criptografia"), datos.get("seguridad")):
         if (
             isinstance(seccion, dict)
@@ -160,7 +156,7 @@ def _declara_pqc(root: Path) -> bool:
 
 
 def _exclusiones(root: Path) -> list:
-    seguridad = _config(root).get("seguridad") or {}
+    seguridad = leer_config(root).get("seguridad") or {}
     if not isinstance(seguridad, dict):
         return []
     resultado = []
@@ -174,7 +170,7 @@ def _exclusiones(root: Path) -> list:
 
 
 def _exclusiones_sbom(root: Path, base: list) -> list:
-    seguridad = _config(root).get("seguridad") or {}
+    seguridad = leer_config(root).get("seguridad") or {}
     resultado = list(base)
     if isinstance(seguridad, dict) and isinstance(seguridad.get("ignorar_rutas_sbom"), list):
         for p in seguridad["ignorar_rutas_sbom"]:
@@ -192,13 +188,13 @@ from .security_excepciones import (  # noqa: E402, F401 - reexportado por compat
 
 
 def _ruta_sbom_config(root: Path):
-    seguridad = _config(root).get("seguridad") or {}
+    seguridad = leer_config(root).get("seguridad") or {}
     ruta = seguridad.get("sbom") if isinstance(seguridad, dict) else None
     return ruta if isinstance(ruta, str) and ruta else None
 
 
 def _ruta_vulns_config(root: Path):
-    seguridad = _config(root).get("seguridad") or {}
+    seguridad = leer_config(root).get("seguridad") or {}
     ruta = seguridad.get("vulns_db") if isinstance(seguridad, dict) else None
     return ruta if isinstance(ruta, str) and ruta else None
 

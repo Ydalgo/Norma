@@ -146,3 +146,73 @@ def aplicar_detalle_minimo(
         "incidencias": inc_salida,
         "evidencia": ev_min,
     }
+
+
+def build_error(
+    tipo: str,
+    identificador: str,
+    referencia: str,
+    detalle: str,
+    *,
+    evidencia: Any = None,
+) -> dict[str, Any]:
+    """Construye un sobre `norma/v1` de error con una unica incidencia (fuente unica)."""
+    from ..dependencias import SCHEMA, SCHEMA_VERSION
+
+    return {
+        "schema": SCHEMA,
+        "ok": False,
+        "version": SCHEMA_VERSION,
+        "tipo": tipo,
+        "estado": "error",
+        "resumen": {"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
+        "incidencias": [
+            {
+                "identificador": identificador,
+                "tipo": tipo,
+                "severidad": "error",
+                "referencia": referencia,
+                "detalle": detalle,
+            }
+        ],
+        "evidencia": tipo if evidencia is None else evidencia,
+    }
+
+
+def build_resultado_escritura(
+    tipo: str,
+    prefijo_id: str,
+    total_archivos: int,
+    creados: list[str],
+    omitidos: list[str],
+    evidencia: dict[str, Any],
+    *,
+    offset_id: int = 1,
+) -> dict[str, Any]:
+    """Construye un sobre `norma/v1` tras escribir plantillas con avisos por omitidos."""
+    from ..dependencias import SCHEMA, SCHEMA_VERSION
+
+    return {
+        "schema": SCHEMA,
+        "ok": True,
+        "version": SCHEMA_VERSION,
+        "tipo": tipo,
+        "estado": "ok",
+        "resumen": {
+            "verificados": total_archivos + 1,
+            "superados": len(creados) + 1,
+            "fallidos": 0,
+            "advertencias": len(omitidos),
+        },
+        "incidencias": [
+            {
+                "identificador": f"{prefijo_id}-{i + offset_id:03d}",
+                "tipo": tipo,
+                "severidad": "advertencia",
+                "referencia": nombre,
+                "detalle": "ya existia y se ha conservado (usa --force para sobrescribir)",
+            }
+            for i, nombre in enumerate(omitidos)
+        ],
+        "evidencia": evidencia,
+    }

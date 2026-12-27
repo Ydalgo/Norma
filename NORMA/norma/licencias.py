@@ -5,8 +5,9 @@
 from datetime import date
 from pathlib import Path
 
-from .core.config import guardar_config, leer_config
+from .core.config import escribir_archivos, guardar_config, leer_config
 from .core.output import build_result
+from .core.output_detalle import build_error, build_resultado_escritura
 from .dependencias import CONFIG_FILE_NAME, NORMA_DIR_NAME, PLANTILLAS_DIR
 
 TIPO = "licencia"
@@ -253,21 +254,7 @@ de software no conceden derechos de marca.
 
 
 def _error(identificador: str, referencia: str, detalle: str) -> dict:
-    return build_result(
-        tipo=TIPO,
-        estado="error",
-        resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-        incidencias=[
-            {
-                "identificador": identificador,
-                "tipo": TIPO,
-                "severidad": "error",
-                "referencia": referencia,
-                "detalle": detalle,
-            }
-        ],
-        evidencia="licencia",
-    )
+    return build_error(TIPO, identificador, referencia, detalle, evidencia="licencia")
 
 
 def listar_presets(repo: str = ".") -> dict:
@@ -351,16 +338,7 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
     for nombre in definicion["textos"]:
         archivos[nombre] = (PLANTILLAS_LICENCIAS / nombre).read_text(encoding="utf-8")
 
-    creados = []
-    omitidos = []
-    for destino, contenido in sorted(archivos.items()):
-        ruta = root / destino
-        if ruta.exists() and not force:
-            omitidos.append(destino)
-            continue
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_text(contenido, encoding="utf-8", newline="\n")
-        creados.append(destino)
+    creados, omitidos = escribir_archivos(root, archivos, force=force)
 
     config.setdefault("licencia", {})
     config["licencia"].update(
@@ -375,27 +353,9 @@ def aplicar_licencia(preset: str, repo: str = ".", force: bool = False) -> dict:
         config["licencia"]["repositorio_url"] = url
     guardar_config(root, config)
 
-    total = len(archivos) + 1
-    return build_result(
-        tipo=TIPO,
-        estado="ok",
-        resumen={
-            "verificados": total,
-            "superados": len(creados) + 1,
-            "fallidos": 0,
-            "advertencias": len(omitidos),
-        },
-        incidencias=[
-            {
-                "identificador": f"LIC-{i + 1:03d}",
-                "tipo": TIPO,
-                "severidad": "advertencia",
-                "referencia": nombre,
-                "detalle": "ya existia y se ha conservado (usa --force para sobrescribir)",
-            }
-            for i, nombre in enumerate(omitidos)
-        ],
-        evidencia={
+    return build_resultado_escritura(
+        TIPO, "LIC", len(archivos), creados, omitidos,
+        {
             "preset": preset,
             "creados": creados,
             "omitidos": omitidos,

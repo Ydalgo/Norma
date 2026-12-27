@@ -10,7 +10,6 @@ permitiendo que agentes como Antigravity y Codex consuman `norma` de forma nativ
 import json
 import sys
 from collections.abc import Callable
-from pathlib import Path
 
 from ..adoptar import adoptar
 from ..analyzers.arquitectura import auditar_arquitectura
@@ -37,8 +36,7 @@ from ..runners.baterias import ejecutar_bateria
 from ..runners.entrega import preparar_entrega
 from ..tokens import medir_tokens
 from ..verificar import verificar
-from ..reporting.roadmap_sync import sync_all, check_sync
-
+from ..core.roadmap_fuente import resultado_roadmap_sync
 from ..dependencias import APP_SLUG, APP_VERSION
 from .tools import TOOLS, seleccionar_tools_mcp
 
@@ -76,38 +74,7 @@ def _tool_estructura(args: dict) -> dict:
 
 
 def _tool_roadmap_sync(args: dict) -> dict:
-    repo = args.get("repo", ".")
-    if bool(args.get("check_only", False)):
-        roadmap_ok, changelog_ok = check_sync(Path(repo))
-        ok = roadmap_ok and changelog_ok
-        return build_result(
-            tipo="roadmap_sync",
-            estado="ok" if ok else "incidencias",
-            resumen={
-                "verificados": 2 if ok else 1,
-                "superados": 2 if ok else 1,
-                "fallidos": 0 if ok else 1,
-                "advertencias": 0,
-            },
-            incidencias=[] if ok else [
-                {
-                    "identificador": "ROADMAP-SYNC-001",
-                    "tipo": "roadmap",
-                    "severidad": "error",
-                    "referencia": "ROADMAP.md/CHANGELOG.md",
-                    "detalle": f"Deriva detectada: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
-                }
-            ],
-            evidencia=f"check_only=true, roadmap_ok={roadmap_ok}, changelog_ok={changelog_ok}",
-        )
-    r_changed, c_changed = sync_all(Path(repo))
-    return build_result(
-        tipo="roadmap_sync",
-        estado="ok",
-        resumen={"verificados": 2, "superados": 2, "fallidos": 0, "advertencias": 0},
-        incidencias=[],
-        evidencia=f"roadmap_changed={r_changed}, changelog_changed={c_changed}",
-    )
+    return resultado_roadmap_sync(args.get("repo", "."), check_only=bool(args.get("check_only", False)))
 
 
 def _error_accion(referencia: str, detalle: str) -> dict:

@@ -5,8 +5,8 @@
 from datetime import date
 from pathlib import Path
 
-from .core.config import guardar_config, leer_config
-from .core.output import build_result
+from .core.config import escribir_archivos, guardar_config, leer_config
+from .core.output_detalle import build_error, build_resultado_escritura
 from .dependencias import CONFIG_FILE_NAME, NORMA_DIR_NAME, PLANTILLAS_DIR
 
 TIPO = "estructura"
@@ -231,21 +231,7 @@ def _archivos(repo: Path, proyecto: str) -> dict:
 
 
 def _error(identificador: str, referencia: str, detalle: str) -> dict:
-    return build_result(
-        tipo=TIPO,
-        estado="error",
-        resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-        incidencias=[
-            {
-                "identificador": identificador,
-                "tipo": TIPO,
-                "severidad": "error",
-                "referencia": referencia,
-                "detalle": detalle,
-            }
-        ],
-        evidencia="estructura",
-    )
+    return build_error(TIPO, identificador, referencia, detalle, evidencia="estructura")
 
 
 def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
@@ -260,16 +246,7 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
     archivos["DCO"] = (PLANTILLAS / "DCO").read_text(encoding="utf-8")
     archivos["scripts/verificar_dco.py"] = (PLANTILLAS / "verificar_dco.py").read_text(encoding="utf-8")
 
-    creados = []
-    omitidos = []
-    for destino, contenido in sorted(archivos.items()):
-        ruta = root / destino
-        if ruta.exists() and not force:
-            omitidos.append(destino)
-            continue
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_text(contenido, encoding="utf-8", newline="\n")
-        creados.append(destino)
+    creados, omitidos = escribir_archivos(root, archivos, force=force)
 
     config.setdefault("estructura", {})
     config["estructura"].update(
@@ -277,30 +254,13 @@ def aplicar_estructura(repo: str = ".", force: bool = False) -> dict:
     )
     guardar_config(root, config)
 
-    total = len(archivos) + 1
-    return build_result(
-        tipo=TIPO,
-        estado="ok",
-        resumen={
-            "verificados": total,
-            "superados": len(creados) + 1,
-            "fallidos": 0,
-            "advertencias": len(omitidos),
-        },
-        incidencias=[
-            {
-                "identificador": f"EST-{i + 2:03d}",
-                "tipo": TIPO,
-                "severidad": "advertencia",
-                "referencia": nombre,
-                "detalle": "ya existia y se ha conservado (usa --force para sobrescribir)",
-            }
-            for i, nombre in enumerate(omitidos)
-        ],
-        evidencia={
+    return build_resultado_escritura(
+        TIPO, "EST", len(archivos), creados, omitidos,
+        {
             "nivel": "basica",
             "creados": creados,
             "omitidos": omitidos,
             "config": f"{NORMA_DIR_NAME}/{CONFIG_FILE_NAME}",
         },
+        offset_id=2,
     )

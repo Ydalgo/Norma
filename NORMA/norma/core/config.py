@@ -48,6 +48,21 @@ def guardar_config(root, datos: dict) -> Path:
     return ruta
 
 
+def escribir_archivos(root: Path, archivos: dict[str, str], *, force: bool = False) -> tuple[list[str], list[str]]:
+    """Escribe archivos declarativos respetando `force` y devuelve `(creados, omitidos)`."""
+    creados: list[str] = []
+    omitidos: list[str] = []
+    for destino, contenido in sorted(archivos.items()):
+        ruta = root / destino
+        if ruta.exists() and not force:
+            omitidos.append(destino)
+            continue
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(contenido, encoding="utf-8", newline="\n")
+        creados.append(destino)
+    return creados, omitidos
+
+
 def nivel_estructura(config: dict) -> str:
     """Nivel de estructura configurado (`basica` o `completa`; defecto completa)."""
     estructura = config.get("estructura") or {}

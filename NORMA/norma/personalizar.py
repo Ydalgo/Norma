@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .core.config import guardar_config, leer_config
 from .core.output import build_result
+from .core.output_detalle import build_error
 
 TIPO = "personalizacion"
 
@@ -17,21 +18,7 @@ def personalizar(proyecto: str, repo: str = ".", config: dict | None = None) -> 
     root = Path(repo).resolve()
 
     def _error(identificador: str, referencia: str, detalle: str) -> dict:
-        return build_result(
-            tipo=TIPO,
-            estado="error",
-            resumen={"verificados": 0, "superados": 0, "fallidos": 1, "advertencias": 0},
-            incidencias=[
-                {
-                    "identificador": identificador,
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": referencia,
-                    "detalle": detalle,
-                }
-            ],
-            evidencia="personalizacion",
-        )
+        return build_error(TIPO, identificador, referencia, detalle, evidencia="personalizacion")
 
     if not root.is_dir():
         return _error("PER-001", str(root), "repositorio no encontrado")

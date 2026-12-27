@@ -105,10 +105,23 @@ def _asegurar_anclas_tareas(conn: sqlite3.Connection) -> tuple[str, str]:
     return req_id, fnd_id
 
 
-def sincronizar_tareas_desde_json(
-    conn: sqlite3.Connection,
-    datos: dict,
-) -> tuple[int, int]:
+_SQL_UPSERT_TAREA = """
+    INSERT INTO roadmap_tasks (
+        id, finding_id, requirement_id, title, description,
+        intrinsic_criticality, effective_priority, state,
+        phase_id, release_version, completed_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+        title = excluded.title, description = excluded.description,
+        intrinsic_criticality = excluded.intrinsic_criticality,
+        effective_priority = excluded.effective_priority, state = excluded.state,
+        phase_id = excluded.phase_id, release_version = excluded.release_version,
+        completed_at = excluded.completed_at
+"""
+_ESTADOS_TAREA_VALIDOS = ("PENDING", "IN_PROGRESS", "BLOCKED", "COMPLETED", "CANCELLED")
+
+
+def sincronizar_tareas_desde_json(conn: sqlite3.Connection, datos: dict) -> tuple[int, int]:
     """Propaga altas, cambios y bajas de `tareas` desde JSON a `roadmap_tasks` (AUD-008)."""
     tareas_raw = datos.get("tareas")
     if not isinstance(tareas_raw, list):
@@ -124,44 +137,14 @@ def sincronizar_tareas_desde_json(
             continue
         ids_activos.add(tid)
         estado = str(item.get("estado") or "PENDING").strip().upper()
-        if estado not in ("PENDING", "IN_PROGRESS", "BLOCKED", "COMPLETED", "CANCELLED"):
-            estado = "PENDING"
-        conn.execute(
-            """
-            INSERT INTO roadmap_tasks (
-                id, finding_id, requirement_id, title, description,
-                intrinsic_criticality, effective_priority, state,
-                phase_id, release_version, completed_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
-                title = excluded.title,
-                description = excluded.description,
-                intrinsic_criticality = excluded.intrinsic_criticality,
-                effective_priority = excluded.effective_priority,
-                state = excluded.state,
-                phase_id = excluded.phase_id,
-                release_version = excluded.release_version,
-                completed_at = excluded.completed_at
-            """,
-            (
-                tid,
-                fnd_id,
-                req_id,
-                str(item["titulo"]),
-                str(item.get("descripcion") or ""),
-                str(item.get("criticidad") or "MEDIA").upper(),
-                int(item.get("prioridad") or 0),
-                estado,
-                item.get("fase_id"),
-                item.get("release_version"),
-                item.get("completada_en"),
-            ),
-        )
+        estado = estado if estado in _ESTADOS_TAREA_VALIDOS else "PENDING"
+        conn.execute(_SQL_UPSERT_TAREA, (
+            tid, fnd_id, req_id, str(item["titulo"]), str(item.get("descripcion") or ""),
+            str(item.get("criticidad") or "MEDIA").upper(), int(item.get("prioridad") or 0),
+            estado, item.get("fase_id"), item.get("release_version"), item.get("completada_en"),
+        ))
 
-    existentes = {
-        str(fila[0])
-        for fila in conn.execute("SELECT id FROM roadmap_tasks").fetchall()
-    }
+    existentes = {str(fila[0]) for fila in conn.execute("SELECT id FROM roadmap_tasks").fetchall()}
     a_borrar = sorted(existentes - ids_activos)
     for tid in a_borrar:
         conn.execute("DELETE FROM roadmap_tasks WHERE id = ?", (tid,))
@@ -182,3 +165,32 @@ def reconstruir_fases_si_existe_json(
     if isinstance(datos.get("tareas"), list):
         sincronizar_tareas_desde_json(conn, datos)
     return res_fases
+
+
+def resultado_roadmap_sync(repo: str | Path, *, check_only: bool = False) -> dict:
+    """Ejecuta `check_sync` o `sync_all` y devuelve el sobre `norma/v1` único (CLI y MCP)."""
+    from ..reporting.roadmap_sync import check_sync, sync_all
+    from .output import build_result
+
+    raiz = Path(repo)
+    if check_only:
+        roadmap_ok, changelog_ok = check_sync(raiz)
+        ok = roadmap_ok and changelog_ok
+        inc = [] if ok else [{
+            "identificador": "ROADMAP-SYNC-001", "tipo": "roadmap", "severidad": "error",
+            "referencia": "ROADMAP.md/CHANGELOG.md",
+            "detalle": f"Deriva detectada: ROADMAP={'OK' if roadmap_ok else 'FALLO'}, CHANGELOG={'OK' if changelog_ok else 'FALLO'}",
+        }]
+        return build_result(
+            tipo="roadmap_sync", estado="ok" if ok else "incidencias",
+            resumen={"verificados": 2 if ok else 1, "superados": 2 if ok else 1, "fallidos": 0 if ok else 1, "advertencias": 0},
+            incidencias=inc,
+            evidencia={"check_only": True, "roadmap_ok": roadmap_ok, "changelog_ok": changelog_ok},
+        )
+    r_changed, c_changed = sync_all(raiz)
+    return build_result(
+        tipo="roadmap_sync", estado="ok",
+        resumen={"verificados": 2, "superados": 2, "fallidos": 0, "advertencias": 0},
+        incidencias=[],
+        evidencia={"roadmap_changed": r_changed, "changelog_changed": c_changed},
+    )

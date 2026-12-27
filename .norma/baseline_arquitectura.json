@@ -121,12 +121,6 @@
         "ejecutar_comandos": 89
       }
     },
-    "NORMA/norma/core/doc_tecnico.py": {
-      "lineas": 185,
-      "funciones": {
-        "generar_doc_tecnico_markdown": 62
-      }
-    },
     "NORMA/norma/core/flujos.py": {
       "lineas": 303,
       "funciones": {
@@ -156,12 +150,6 @@
       "lineas": 300,
       "funciones": {
         "generar_preflight": 99
-      }
-    },
-    "NORMA/norma/core/roadmap_fuente.py": {
-      "lineas": 184,
-      "funciones": {
-        "sincronizar_tareas_desde_json": 62
       }
     },
     "NORMA/norma/core/runs.py": {
@@ -241,12 +229,6 @@
       "lineas": 404,
       "funciones": {
         "aplicar_licencia": 109
-      }
-    },
-    "NORMA/norma/mcp/server.py": {
-      "lineas": 442,
-      "funciones": {
-        "_llamar_tool": 63
       }
     },
     "NORMA/norma/msda/ejecutor.py": {
@@ -406,6 +388,7 @@
     "9e4eb6211b63",
     "a957dda03e69",
     "aade6afdd424",
+    "acea3bcafbe9",
     "cbb91a6fc381",
     "cc2532a059ad",
     "d50320502178",
