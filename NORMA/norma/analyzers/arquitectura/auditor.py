@@ -10,14 +10,8 @@ from pathlib import Path
 
 from ...core.output import build_result
 from ...core.walker import listar_archivos, normalizar_rel
-from .config import (
-    EXTENSIONES_CODIGO,
-    cargar_config_arquitectura,
-    debe_omitir_archivo,
-    es_archivo_test,
-    leer_baseline,
-    leer_duplicados_baseline,
-)
+from .aceptadas import separar_aceptadas
+from .config import (EXTENSIONES_CODIGO, cargar_config_arquitectura, debe_omitir_archivo, es_archivo_test, leer_baseline, leer_duplicados_baseline)
 from .metricas import (
     detectar_bloques_duplicados,
     detectar_ciclos_imports,
@@ -263,11 +257,11 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             severidad="advertencia",
         ))
 
+    incidencias, aceptadas = separar_aceptadas(incidencias, baseline_map, cfg)
     fallidos = sum(1 for i in incidencias if i["severidad"] == "error")
     advertencias = sum(1 for i in incidencias if i["severidad"] == "advertencia")
     verificados = max(1, len(archivos_lineas))
-    superados = max(0, verificados - fallidos)
-    estado = "ok" if not incidencias else "incidencias"
+    superados, estado = max(0, verificados - fallidos), ("ok" if not incidencias else "incidencias")
     top_funciones = sorted(todas_funciones, key=lambda f: f["lineas"], reverse=True)[:10]
 
     return build_result(
@@ -306,8 +300,7 @@ def auditar_arquitectura(repo: str = ".") -> dict:
             "modulos_sin_test": modulos_sin_test,
             "funciones_fusionables": funciones_fusionables,
             "complejidad_alta": complejidad_alta,
-            "boy_scout_pendientes": boy_scout,
-            "sugerencias": sugerencias[:10],
+            "boy_scout_pendientes": boy_scout, "aceptadas_baseline": len(aceptadas), "sugerencias": sugerencias[:10],
         },
     )
 
