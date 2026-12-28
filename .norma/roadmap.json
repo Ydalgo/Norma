@@ -47,7 +47,7 @@
       "id": "F6.2",
       "nombre": "Fase 6.2 - Catalogo gobernado de skills de 3 niveles",
       "orden": 8,
-      "descripcion": "Catalogo unico .norma/skills_catalogo.json (agentskills.io, Anthropic/OpenAI, Awesome) con doble eje (ambito: universal/especializada/proyecto y confianza: oficial/curada/cuarentena), version, licencia SPDX, SHA-256, compatibilidad multi-agente y regla de no duplicar normas existentes"
+      "descripcion": "Catalogo unico .norma/skills_catalogo.json (agentskills.io, Anthropic/OpenAI, Awesome) con doble eje (ambito: universal/especializada/proyecto y confianza: oficial/curada/cuarentena), version, licencia SPDX, atribucion y matriz de tratamiento por licencia, SHA-256, compatibilidad multi-agente y regla de no duplicar normas existentes"
     },
     {
       "id": "F6.3",
@@ -306,6 +306,14 @@
       "estado": "PENDING",
       "criticidad": "MEDIA",
       "prioridad": 80
+    },
+    {
+      "id": "TSK-F62-04",
+      "fase_id": "F6.2",
+      "titulo": "Definir politica de atribucion y matriz de tratamiento por licencia SPDX para skills de terceros (uso externo en CREDITS.md; inclusion/adaptacion en NOTICE, LICENSES/ y REUSE.toml; revision humana para copyleft; bloqueo para no comerciales o sin licencia) y actualizar UNIVERSALES/licencias.md",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 83
     },
     {
       "id": "TSK-F63-01",
