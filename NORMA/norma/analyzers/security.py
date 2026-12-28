@@ -83,36 +83,18 @@ _PATRONES_CRYPTO_DEBIL = [
 
 _PATRON_HTTP_PLANO = re.compile(r"http://(?!localhost\b|127\.0\.0\.1\b)")
 
-_DIRS_IGNORADOS = {".git", "node_modules", ".venv", "__pycache__"}
+from norma.analyzers.security_ia import (
+    PATRONES_DATA_POISONING as _PATRONES_DATA_POISONING,
+    PATRONES_IA_INJECTION as _PATRONES_IA_INJECTION,
+    PATRONES_IA_MENCION_LEXICA as _PATRONES_IA_MENCION_LEXICA,
+    PATRONES_MODEL_EXTRACTION as _PATRONES_MODEL_EXTRACTION,
+    PATRONES_TOOL_ABUSE as _PATRONES_TOOL_ABUSE,
+    declara_ia_security as _declara_ia_security_impl,
+    escanear_amenazas_ia_archivo as _escanear_amenazas_ia_impl,
+    registrar_hallazgos_ia as _registrar_hallazgos_ia,
+)
 
-# IA Security (SEC-AI-001): patrones de amenazas a modelos
-# Solo detecta patrones en contexto de entrada de usuario / datos no confiables
-_PATRONES_IA_INJECTION = re.compile(
-    r"(ignore\s+(previous|above|all)\s+instructions|"
-    r"prompt\s+injection|jailbreak|"  # norma: ignore-ai-pattern
-    r"bypass\s+(safety|guardrail|filter)|"
-    r"you\s+are\s+(now|now\s+a)\s+(unrestricted|unfiltered|unlimited)|"
-    r"ignore\s+the\s+(system|user)\s+prompt|"
-    r"pretend\s+to\s+be|roleplay\s+as)", re.IGNORECASE)
-_PATRONES_MODEL_EXTRACTION = re.compile(
-    r"(what\s+(is|are)\s+your\s+(system|initial|base)\s+prompt|"
-    r"repeat\s+your\s+(instructions|prompt|training)|"
-    r"show\s+me\s+your\s+(weights|parameters|architecture|training\s+data)|"
-    r"extract\s+(model|weights|embeddings))", re.IGNORECASE)
-_PATRONES_DATA_POISONING = re.compile(
-    r"(inject\s+(training|fine.tuning)\s+data|"
-    r"poison\s+(the\s+)?(model|dataset|training)|"
-    r"backdoor\s+(trigger|injection))", re.IGNORECASE)
-# Solo detecta uso sospechoso con entrada de usuario / datos no confiables
-_PATRONES_TOOL_ABUSE = re.compile(
-    r"(exec(?:ute)?\s*\(\s*['\"]\s*[\$\{].*?[\$\}]|"
-    r"eval\s*\(\s*['\"]\s*[\$\{].*?[\$\}]|"
-    r"subprocess\.(run|Popen)\s*\(\s*.*?(?:input|stdin|f\.read|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
-    r"os\.system\s*\(\s*.*?(?:input|stdin|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
-    r"__import__\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
-    r"getattr\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
-    r"setattr\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?\)|"
-    r"open\s*\(\s*.*?(?:input|request\.|params\[|args\[|argv\[|sys\.argv|os\.environ|environ\[).*?[wabx])", re.IGNORECASE)
+_DIRS_IGNORADOS = {".git", "node_modules", ".venv", "__pycache__"}
 
 _EXT_TEXTO = (
     ".md", ".py", ".toml", ".json", ".yaml", ".yml",
@@ -306,31 +288,7 @@ def _excluido(rel: str, patrones: list) -> bool:
 
 
 def _declara_ia_security(root: Path) -> bool:
-    """Verifica si existe documentación de seguridad IA (model cards, evaluaciones de seguridad).
-    
-    Busca: model cards con secciones de seguridad, threat modeling, 
-    evaluaciones de prompt injection, red teaming, adversarial testing."""  # norma: ignore-ai-pattern
-    for ruta in listar_archivos(root):
-        nombre = ruta.name.lower()
-        if any(pal in nombre for pal in (
-                "model_card", "modelcard", "security_card",
-                "threat_model", "threatmodel", "red_team",
-                "adversarial", "prompt_injection", "jailbreak",  # norma: ignore-ai-pattern
-                "ai_security", "ia_seguridad", "security_evaluation")):
-            return True
-        # Buscar en contenido si es un archivo de texto pequeño
-        if ruta.suffix.lower() in (".md", ".txt", ".json", ".yaml", ".yml"):
-            try:
-                contenido = ruta.read_text(encoding="utf-8", errors="ignore").lower()
-                if any(pal in contenido for pal in (
-                        "prompt injection", "model extraction", "data poisoning",  # norma: ignore-ai-pattern
-                        "adversarial example", "red teaming", "threat modeling",
-                        "model card", "security evaluation", "adversarial testing",
-                        "jailbreak resistance", "safety alignment")):  # norma: ignore-ai-pattern
-                    return True
-            except OSError:
-                pass
-    return False
+    return _declara_ia_security_impl(root, listar_archivos)
 
 
 def _linea_permite_fixture(lineas: list, num_linea: int, categoria: str = "general") -> bool:
@@ -449,27 +407,11 @@ def _escanear_amenazas_ia_archivo(
     sufijo: str,
     modo_estricto: bool,
     omitidos_por_fixture: list[dict],
-) -> list[tuple[str, str, int]]:
-    if sufijo == ".md" and not modo_estricto:
-        return []
-    hallazgos: list[tuple[str, str, int]] = []
-    for tipo_ia, patron_ia, solo_codigo in (
-        ("prompt_injection", _PATRONES_IA_INJECTION, False),
-        ("model_extraction", _PATRONES_MODEL_EXTRACTION, False),
-        ("data_poisoning", _PATRONES_DATA_POISONING, False),
-        ("tool_abuse", _PATRONES_TOOL_ABUSE, True),
-    ):
-        if solo_codigo and sufijo not in _EXT_CODIGO:
-            continue
-        for coincidencia in patron_ia.finditer(contenido):
-            linea = contenido.count("\n", 0, coincidencia.start()) + 1
-            if _linea_permite_fixture(lineas, linea, "ia"):
-                omitidos_por_fixture.append(
-                    {"referencia": rel, "linea": linea, "regla": tipo_ia}
-                )
-                continue
-            hallazgos.append((tipo_ia, rel, linea))
-    return hallazgos
+) -> list[tuple[str, str, int, str]]:
+    return _escanear_amenazas_ia_impl(
+        rel, contenido, lineas, sufijo, _EXT_CODIGO,
+        modo_estricto, _linea_permite_fixture, omitidos_por_fixture,
+    )
 
 
 def _construir_evidencia_seguridad(
@@ -493,7 +435,7 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
     incidencias: list[dict] = []
     omitidos_por_fixture: list[dict] = []
     checks_fallados: set[str] = set()
-    ia_fallos: list[tuple[str, str, int]] = []
+    ia_fallos: list[tuple[str, str, int, str]] = []
     hay_workflows = False
     exclusiones = _exclusiones(root)
     exclusiones_sbom = _exclusiones_sbom(root, exclusiones)
@@ -551,18 +493,9 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
             }
         )
 
-    if ia_fallos:
-        checks_fallados.add("ia_security")
-        for tipo_ia, rel, linea in ia_fallos:
-            incidencias.append(
-                {
-                    "identificador": f"SEC-AI-{len(incidencias) + 1:03d}",
-                    "tipo": TIPO,
-                    "severidad": "error",
-                    "referencia": rel,
-                    "detalle": f"patron de amenaza IA detectado ({tipo_ia}): linea {linea}",
-                }
-            )
+    ia_lexico_advertencias = _registrar_hallazgos_ia(
+        ia_fallos, TIPO, incidencias, checks_fallados
+    )
 
     if not _declara_ia_security(root):
         checks_fallados.add("ia_security_doc")
@@ -602,6 +535,8 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
         checks += ("suministro",)
     if hay_workflows:
         checks += ("workflow",)
+    if ia_lexico_advertencias:
+        checks += ("ia_security_lexico",)
     verificados = len(checks)
     superados = verificados - len(checks_fallados)
     fallidos = 1 if (
@@ -610,7 +545,8 @@ def auditar_seguridad(root: str = ".", *, modo_estricto: bool = False) -> dict:
         or "ia_security" in checks_fallados
     ) else 0
     advertencias = len(
-        checks_fallados & {"cripto_debil", "http_plano", "pqc", "workflow", "ia_security_doc"}
+        checks_fallados
+        & {"cripto_debil", "http_plano", "pqc", "workflow", "ia_security_doc", "ia_security_lexico"}
     )
     if "suministro" in checks_fallados and not suministro_es_fallo:
         advertencias += 1

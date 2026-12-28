@@ -36,6 +36,30 @@
       "nombre": "Fase 5.6 - Saneamiento final del repositorio y memoria consolidada",
       "orden": 6,
       "descripcion": "Limpieza integral dejando solo lo versionado y vigente (retiro/archivo de esquemas 01..09.sql, paquetes v2 sin uso, experimentos y plantillas duplicadas) registrando toda la historia y decisiones en la memoria JSON del proyecto"
+    },
+    {
+      "id": "F6.1",
+      "nombre": "Fase 6.1 - Seguridad de admision de skills y servidores MCP externos",
+      "orden": 7,
+      "descripcion": "Gate estatico/politica ADM-001..007 offline sobre SKILL.md (modo estricto) y esquemas MCP, referencias de seguridad (Snyk Agent Scan, Trail of Bits, OWASP, OpenSSF Scorecard), puerto opcional para AntiFugas (sin acoplamiento) y frontera humana en core/politicas.py"
+    },
+    {
+      "id": "F6.2",
+      "nombre": "Fase 6.2 - Catalogo gobernado de skills de 3 niveles",
+      "orden": 8,
+      "descripcion": "Catalogo unico .norma/skills_catalogo.json (agentskills.io, Anthropic/OpenAI, Awesome) con doble eje (ambito: universal/especializada/proyecto y confianza: oficial/curada/cuarentena), version, licencia SPDX, SHA-256, compatibilidad multi-agente y regla de no duplicar normas existentes"
+    },
+    {
+      "id": "F6.3",
+      "nombre": "Fase 6.3 - Flujo de ingenieria disciplinado y verificacion de pruebas",
+      "orden": 9,
+      "descripcion": "Secuencia brainstorming/diseno -> plan -> TDD -> revision (Superpowers) para tareas no fast_path, mas revision determinista de calidad de pruebas PRU-001..004 y budget de rendimiento seguro (JOVD83)"
+    },
+    {
+      "id": "F6.4",
+      "nombre": "Fase 6.4 - Documentacion de arquitectura auditable y ADR-0009",
+      "orden": 10,
+      "descripcion": "ADR-0009 con contrato de interoperabilidad desacoplada entre los 5 proyectos (NORMA, GuarIdA, GTM, GT, AntiFugas) y generacion determinista de diagramas Mermaid/SVG inline respaldados por codigo real (Archify) con deteccion de deriva DOC-ARQ-001"
     }
   ],
   "tareas": [
@@ -234,6 +258,102 @@
       "prioridad": 70,
       "release_version": "1.1.1",
       "completada_en": "2026-12-27"
+    },
+    {
+      "id": "TSK-F61-01",
+      "fase_id": "F6.1",
+      "titulo": "Crear analyzers/admision_skills.py con gate estatico offline ADM-001..007 sobre SKILL.md (modo_estricto=True), scripts/, references/ y assets/ reutilizando security.py y security_ia.py, con puerto opcional para delegar escaneo profundo a AntiFugas sin acoplamiento",
+      "estado": "PENDING",
+      "criticidad": "CRITICA",
+      "prioridad": 98
+    },
+    {
+      "id": "TSK-F61-02",
+      "fase_id": "F6.1",
+      "titulo": "Implementar inspeccion estatica offline de esquemas JSON de servidores MCP externos (name, description, inputSchema) con reglas ADM-002/003/004 sin ejecutar codigo no confiado ni requerir cloud",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 92
+    },
+    {
+      "id": "TSK-F61-03",
+      "fase_id": "F6.1",
+      "titulo": "Ampliar ACCIONES_SOLO_HUMANO en core/politicas.py con aprobar_skill_externa y promover_skill_global, emitiendo veredicto determinista (rechazada, cuarentena, apta_para_aprobacion) con pruebas unitarias",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 90
+    },
+    {
+      "id": "TSK-F62-01",
+      "fase_id": "F6.2",
+      "titulo": "Crear core/skills_catalogo.py con parser stdlib estricto del frontmatter YAML de SKILL.md (agentskills.io), validacion SemVer/SPDX y digest SHA-256 reutilizando core/sello.py",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 88
+    },
+    {
+      "id": "TSK-F62-02",
+      "fase_id": "F6.2",
+      "titulo": "Definir .norma/skills_catalogo.json unico con doble eje (ambito: universal/especializada/proyecto; confianza: oficial/nucleo, curada/equipo, externa/cuarentena), ciclo de vida, compatibilidad multi-agente y principio de skills como capa de activacion sin duplicar normas existentes",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 84
+    },
+    {
+      "id": "TSK-F62-03",
+      "fase_id": "F6.2",
+      "titulo": "Integrar divulgacion progresiva Nivel 1 del catalogo en core/preflight.py y exponer consulta/auditoria dentro de las 6 capacidades MCP compactas (norma_inspeccionar skills, norma_auditar skills)",
+      "estado": "PENDING",
+      "criticidad": "MEDIA",
+      "prioridad": 80
+    },
+    {
+      "id": "TSK-F63-01",
+      "fase_id": "F6.3",
+      "titulo": "Incorporar puertas de fase (diseno, plan, tdd, revision) en core/preflight.py para tareas no fast_path (normal/critico), manteniendo via rapida sin friccion para cambios triviales",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 82
+    },
+    {
+      "id": "TSK-F63-02",
+      "fase_id": "F6.3",
+      "titulo": "Anadir flujo ingenieria y operadores cerrados (tiene_plan_activo, hay_tests_nuevos_o_modificados) en core/flujos.py, mas aviso ENT-PRE-001 en runners/entrega.py si falta preflight previo en .norma/runs.jsonl",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 78
+    },
+    {
+      "id": "TSK-F63-03",
+      "fase_id": "F6.3",
+      "titulo": "Implementar revision determinista de calidad de pruebas PRU-001..004 (aserciones reales, casos negativos, oraculos no tautologicos, trazabilidad requisito-prueba) y budget opcional de rendimiento seguro",
+      "estado": "PENDING",
+      "criticidad": "ALTA",
+      "prioridad": 76
+    },
+    {
+      "id": "TSK-F64-01",
+      "fase_id": "F6.4",
+      "titulo": "Redactar docs/DECISIONES/ADR-0009-skills-admision-y-flujo-ingenieria.md formalizando skills_catalogo.json, ADM-001..007, flujo ingenieria, PRU-001..004, mapas auditables y el contrato de interoperabilidad desacoplada entre NORMA, GuarIdA, GTM, GT y AntiFugas",
+      "estado": "PENDING",
+      "criticidad": "MEDIA",
+      "prioridad": 74
+    },
+    {
+      "id": "TSK-F64-02",
+      "fase_id": "F6.4",
+      "titulo": "Generar diagramas deterministas Mermaid y HTML autocontenido con SVG inline (cero JS externo) desde el grafo real de auditor.py, los DAG de flujos.py y las 6 capacidades MCP de tools.py",
+      "estado": "PENDING",
+      "criticidad": "MEDIA",
+      "prioridad": 72
+    },
+    {
+      "id": "TSK-F64-03",
+      "fase_id": "F6.4",
+      "titulo": "Anadir deteccion de deriva documental de arquitectura (DOC-ARQ-001) en analyzers/documentation.py comparando hash del grafo real y resumen visual de impacto por diff en norma documentar",
+      "estado": "PENDING",
+      "criticidad": "MEDIA",
+      "prioridad": 70
     }
   ]
 }
