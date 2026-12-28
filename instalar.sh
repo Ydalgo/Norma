@@ -63,6 +63,14 @@ fi
     exit 1
 }
 
+if ! "$PY" -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('setuptools') else 1)"; then
+    echo "Dependencia de compilacion 'setuptools' no encontrada (habitual en Python >= 3.12). Instalando setuptools..."
+    "$PY" -m pip install setuptools || {
+        echo "Error: no se pudo instalar 'setuptools'. Instalalo manualmente con '$PY -m pip install setuptools' y vuelve a ejecutar ./instalar.sh." >&2
+        exit 1
+    }
+fi
+
 echo "[2/4] Instalando NORMA en modo global no-editable..."
 "$PY" -m pip install "$NORMA_DIR" --no-build-isolation --no-deps --force-reinstall
 

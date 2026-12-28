@@ -74,6 +74,16 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+& python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('setuptools') else 1)"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Dependencia de compilacion 'setuptools' no encontrada (habitual en Python >= 3.12). Instalando setuptools..."
+    & python -m pip install setuptools
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "No se pudo instalar 'setuptools'. Instalalo manualmente con 'python -m pip install setuptools' y vuelve a ejecutar .\instalar.ps1."
+        exit $LASTEXITCODE
+    }
+}
+
 Write-Host "[2/4] Instalando NORMA en modo global no-editable..."
 & python -m pip install $NormaDir --no-build-isolation --no-deps --force-reinstall
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
